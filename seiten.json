@@ -50,17 +50,7 @@
       "href": "/inspiration-blog/"
     }
   ],
-  "aktionen": [
-    {
-      "text": "Library",
-      "href": "/library/",
-      "art": "blau"
-    },
-    {
-      "text": "Kontakt",
-      "href": "mailto:info@veikovoneckern.org"
-    }
-  ],
+  "aktionen": [],
   "fuss_text": "Künstliche Intelligenz, HR-Strategie und High-Performance-Teams – für einen offenen Dialog darüber, in welcher Welt wir leben wollen.",
   "fuss": [
     {
