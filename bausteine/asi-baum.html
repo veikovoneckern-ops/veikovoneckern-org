@@ -1,0 +1,154 @@
+<!-- ASI Szenario-Tree, live aus daten/asi.json (das Werkstatt schreibt die Datei nach jedem Nachtlauf der ASI-Seite neu).
+     Der Baum zeigt die Weichen (Tempo, Kontrolle, Macht, Anpassung) und die zwölf Szenarien bis zum Stichtag. Strichstärke
+     und die fließenden Lichtpunkte folgen der Wahrscheinlichkeit; die Farbe des Endes sagt, wie gut es für die Menschheit
+     ausginge (grün gut … rot katastrophal). Ohne Daten steht das da -- es wird nichts erfunden.
+     Mehrfach auf einer Seite einsetzbar (Bühne und ASI-Seite); das Skript läuft nur einmal. -->
+<div class="asi-baum" role="img" aria-label="ASI Szenario-Tree: Weichen und Szenarien mit ihren aktuellen Wahrscheinlichkeiten"><p class="asi-leer">Der Szenario-Tree wird geladen …</p></div>
+<style>
+.asi-baum { position: relative; width: 100%; height: 100%; min-height: 360px; background: radial-gradient(120% 90% at 15% 50%, #0d1f6b 0%, #060d33 55%, #03061a 100%); color: #dbe5ff; overflow: hidden; font-family: inherit; }
+.folie-medium .asi-baum { min-height: 0; }
+.asi-baum svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.asi-baum .asi-leer { position: absolute; left: 24px; bottom: 20px; margin: 0; font-size: 15px; opacity: .7; }
+.asi-baum .ast { fill: none; stroke-linecap: round; }
+.asi-baum .zieh .ast { stroke-dasharray: var(--l); stroke-dashoffset: var(--l); animation: asi-ziehen 1.4s cubic-bezier(.2,.7,.2,1) forwards; animation-delay: var(--v); }
+.asi-baum .zieh .blatt, .asi-baum .zieh .knoten, .asi-baum .zieh .schrift { opacity: 0; animation: asi-auf .8s ease forwards; animation-delay: var(--v); }
+@keyframes asi-ziehen { to { stroke-dashoffset: 0; } }
+@keyframes asi-auf { to { opacity: 1; } }
+.asi-baum .kopfzeile { position: absolute; left: 22px; top: 18px; right: 22px; z-index: 1; display: flex; justify-content: space-between; gap: 12px; font-size: 13px; letter-spacing: .04em; color: rgba(219,229,255,.66); pointer-events: none; }
+@media (max-width: 600px) { .asi-baum .kopfzeile { font-size: 11px; left: 14px; right: 14px; top: 12px; } }
+.asi-baum .kopfzeile b { color: #fff; font-weight: 500; letter-spacing: .06em; }
+.asi-baum .schrift, .asi-baum .satz { paint-order: stroke; stroke: #060d33; stroke-width: 5px; stroke-linejoin: round; }
+.asi-baum .lauf { filter: drop-shadow(0 0 4px currentColor); }
+@media (prefers-reduced-motion: reduce) { .asi-baum .lauf { display: none; } }
+</style>
+<script>
+(function () {
+  if (window.__asiBaum) return; window.__asiBaum = true;
+  var TON = { 1: '#4fe0a0', 2: '#7cc0ff', 3: '#ffd36e', 4: '#ff9a5c', 5: '#ff4d6d' };
+  var NS = 'http://www.w3.org/2000/svg';
+  function el(n, a, kind) { var e = document.createElementNS(NS, n); for (var k in a) e.setAttribute(k, a[k]); if (kind) e.textContent = kind; return e; }
+  var pz = function (x) { return (x == null ? '–' : x.toLocaleString('de-DE', { minimumFractionDigits: 1, maximumFractionDigits: 1 })) + ' %'; };
+
+  function zeichnen(box, d) {
+    // schmal = hoher, schmaler Kasten (Telefon, eigene Seite): Baum senkrecht gestreckt. klein = wenig Platz in der
+    // Breite: Zustands- und Kurzsätze fallen weg, die Schrift der Szenarien wird größer, damit sie lesbar bleibt.
+    var klein = box.clientWidth < 560, schmal = klein && box.clientWidth / Math.max(1, box.clientHeight) < .9;
+    // Breite der Zeichenfläche nach dem Seitenverhältnis des Kastens: so bleibt die Schrift in der Bühne (halbe Breite)
+    // genauso groß wie auf der ASI-Seite (volle Breite), statt mitzuschrumpfen.
+    var H = schmal ? 1120 : 780, oben = schmal ? 70 : 70, unten = 30;
+    var W = schmal ? 1000 : Math.max(880, Math.min(1500, Math.round(H * box.clientWidth / Math.max(1, box.clientHeight))));
+    box.innerHTML = '';
+    var kz = document.createElement('div'); kz.className = 'kopfzeile';
+    var tag = new Date(d.zeit * 1000).toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric' });
+    kz.innerHTML = '<span><b>ASI SZENARIO-TREE</b> · bis ' + d.stichtag + '</span><span>Stand ' + tag + '</span>';
+    box.appendChild(kz);
+    var svg = el('svg', { viewBox: '0 0 ' + W + ' ' + H, preserveAspectRatio: 'xMidYMid meet' });
+    box.appendChild(svg);
+    // Baum aus den Wegen der Szenarien. Reihenfolge = Reihenfolge der Szenarien in der Werkstatt (dort schon baumgerecht).
+    var wurzel = { k: '', kinder: [], p: 0, tiefe: 0 }, alle = { '': wurzel };
+    d.szenarien.forEach(function (s) {
+      var knoten = wurzel, key = '';
+      s.weg.forEach(function (st, i) {
+        key += (key ? '|' : '') + st[0] + ':' + st[1];
+        if (!alle[key]) {
+          var w = d.weichen[st[0]] || { zustaende: [] }, z = (w.zustaende.filter(function (q) { return q[0] === st[1]; })[0]) || [st[1], st[1], null];
+          alle[key] = { k: key, kinder: [], p: 0, tiefe: i + 1, name: z[1], weiche: w.name, ast: d.ast_namen[key] };
+          knoten.kinder.push(alle[key]);
+        }
+        knoten = alle[key];
+      });
+      knoten.blatt = s;
+    });
+    (function summe(n) { if (n.blatt) n.p = n.blatt.p || 0; else n.p = n.kinder.reduce(function (a, c) { return a + summe(c); }, 0); return n.p; })(wurzel);
+    // Blätter gleichmäßig senkrecht, innere Knoten in der Mitte ihrer Kinder
+    var blaetter = []; (function samm(n) { if (n.blatt) blaetter.push(n); n.kinder.forEach(samm); })(wurzel);
+    var abst = (H - oben - unten) / blaetter.length;
+    blaetter.forEach(function (b, i) { b.y = oben + abst * (i + .5); });
+    var maxT = 4, xBlatt = schmal ? 470 : W - (klein ? 470 : 410);
+    var spalte = function (t) { return 40 + t * ((xBlatt - 40) / (maxT + 1)); };
+    (function lage(n) { n.kinder.forEach(lage); if (!n.blatt) n.y = n.kinder.reduce(function (a, c) { return a + c.y; }, 0) / n.kinder.length; n.x = n.blatt ? xBlatt : spalte(n.tiefe); })(wurzel);
+    var ebene = el('g', { 'class': 'zieh' }); svg.appendChild(ebene);
+    var pfade = {};
+    function farbe(n) { if (n.blatt) return TON[n.blatt.ton] || '#fff'; return 'rgba(219,229,255,.55)'; }
+    (function kanten(n, pfadBis) {
+      n.kinder.forEach(function (c) {
+        var mx = (n.x + c.x) / 2, seg = 'C' + mx + ',' + n.y + ' ' + mx + ',' + c.y + ' ' + c.x + ',' + c.y;
+        var dd = 'M' + n.x + ',' + n.y + ' ' + seg;
+        var p = el('path', { d: dd, 'class': 'ast', stroke: farbe(c), 'stroke-width': (0.8 + Math.sqrt(c.p) * 1.05).toFixed(2), 'stroke-opacity': c.blatt ? .85 : .5 });
+        ebene.appendChild(p);
+        var l = p.getTotalLength ? p.getTotalLength() : 600; p.style.setProperty('--l', l); p.style.setProperty('--v', (c.tiefe * .22) + 's');
+        var weiter = pfadBis + ' ' + seg; pfade[c.k] = weiter;
+        kanten(c, weiter);
+      });
+    })(wurzel, 'M' + wurzel.x + ',' + wurzel.y);
+    // Knoten mit Beschriftung des Zustands (und Astname, wo das Werkstatt einen führt)
+    Object.keys(alle).forEach(function (k) {
+      var n = alle[k];
+      if (n.blatt) return;
+      var g = el('g', { 'class': 'knoten' }); g.style.setProperty('--v', (n.tiefe * .22 + .2) + 's');
+      g.appendChild(el('circle', { cx: n.x, cy: n.y, r: n.tiefe ? 4 : 7, fill: n.tiefe ? '#dbe5ff' : '#fff' }));
+      if (!n.tiefe) g.appendChild(el('circle', { cx: n.x, cy: n.y, r: 13, fill: 'none', stroke: 'rgba(255,255,255,.35)' }));
+      ebene.appendChild(g);
+      if (!klein && n.tiefe) {
+        var t = el('text', { x: n.x + 8, y: n.y - 9, 'class': 'schrift', fill: 'rgba(219,229,255,.62)', 'font-size': 12.5 });
+        if (n.ast) t.appendChild(el('tspan', { x: n.x + 8, dy: -15, fill: '#fff', 'font-size': 13.5, 'font-weight': 500 }, n.ast));
+        t.appendChild(el('tspan', { x: n.x + 8, dy: n.ast ? 15 : 0 }, n.name + ' · ' + Math.round(n.p) + ' %'));
+        t.style.setProperty('--v', (n.tiefe * .22 + .4) + 's'); ebene.appendChild(t);
+      }
+    });
+    if (!klein) { var h = el('text', { x: wurzel.x - 6, y: wurzel.y + 32, fill: 'rgba(255,255,255,.8)', 'font-size': 13, 'class': 'schrift' }, 'Heute'); ebene.appendChild(h); }
+    // Blätter: Wahrscheinlichkeit, Name, Kurzsatz, Balken
+    var maxP = Math.max.apply(null, blaetter.map(function (b) { return b.p; }));
+    blaetter.forEach(function (b, i) {
+      var s = b.blatt, f = TON[s.ton] || '#fff', g = el('g', { 'class': 'blatt' }); g.style.setProperty('--v', (1 + i * .06) + 's');
+      g.appendChild(el('circle', { cx: b.x, cy: b.y, r: 5.5, fill: f }));
+      g.appendChild(el('rect', { x: b.x + 14, y: b.y + (klein ? 12 : 26), height: 2.5, rx: 1.2, width: Math.max(4, (s.p / maxP) * (W - b.x - 40)), fill: f, opacity: .45 }));
+      g.appendChild(el('text', { x: b.x + 14, y: b.y + 1, fill: '#fff', 'font-size': klein ? 24 : 17, 'font-weight': 600 }, pz(s.p)));
+      var name = el('text', { x: b.x + (klein ? 104 : 84), y: b.y + 1, fill: '#fff', 'font-size': klein ? 24 : 16.5 }, s.name.replace(/:.*$/, ''));
+      g.appendChild(name);
+      if (!klein) g.appendChild(el('text', { x: b.x + 84, y: b.y + 19, fill: 'rgba(219,229,255,.6)', 'font-size': 13, 'class': 'satz' }, s.satz));
+      var tr = s.vor30 == null ? null : s.p - s.vor30;
+      if (!klein && tr != null && Math.abs(tr) >= .3) {
+        g.appendChild(el('text', { x: W - 18, y: b.y + 1, 'text-anchor': 'end', fill: tr > 0 ? '#ffb0a0' : '#9fe7c4', 'font-size': klein ? 19 : 13 }, (tr > 0 ? '▲ ' : '▼ ') + Math.abs(tr).toLocaleString('de-DE', { maximumFractionDigits: 1 })));
+      }
+      var titel = el('title', {}, s.name + ': ' + pz(s.p) + ' – ' + s.satz); g.appendChild(titel);
+      ebene.appendChild(g);
+    });
+    // Fließende Lichtpunkte: je Szenario so viele, wie es Gewicht hat -- der Baum „atmet“ mit den Wahrscheinlichkeiten
+    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      var fluss = el('g', {}); svg.appendChild(fluss);
+      blaetter.forEach(function (b) {
+        var n = Math.max(1, Math.round(b.blatt.p / 3.2)), f = TON[b.blatt.ton] || '#fff';
+        for (var j = 0; j < n; j++) {
+          var c = el('circle', { r: 2.2, fill: f, 'class': 'lauf', color: f, opacity: 0 });
+          var dauer = 5.5 + Math.random() * 2.5, start = 1.8 + Math.random() * dauer;
+          var am = el('animateMotion', { dur: dauer + 's', begin: start + 's', repeatCount: 'indefinite', path: pfade[b.k], calcMode: 'spline', keyTimes: '0;1', keySplines: '.4 0 .6 1' });
+          var an = el('animate', { attributeName: 'opacity', values: '0;.95;.95;0', keyTimes: '0;.1;.85;1', dur: dauer + 's', begin: start + 's', repeatCount: 'indefinite' });
+          c.appendChild(am); c.appendChild(an); fluss.appendChild(c);
+        }
+      });
+    }
+  }
+
+  function neuZeichnen(d) {
+    document.querySelectorAll('.asi-baum').forEach(function (box) {
+      var b = box.clientWidth;
+      if (box.__breite && Math.abs(box.__breite - b) < 40 && box.__hoch === box.clientHeight) return;
+      box.__breite = b; box.__hoch = box.clientHeight; zeichnen(box, d);
+    });
+  }
+  function los(d) {
+    neuZeichnen(d);
+    var t; addEventListener('resize', function () { clearTimeout(t); t = setTimeout(function () { neuZeichnen(d); }, 250); });
+    // In der Bühne: jedes Mal, wenn die Folie erscheint, wächst der Baum neu
+    document.addEventListener('folie-an', function (e) {
+      var box = e.target.querySelector && e.target.querySelector('.asi-baum'); if (box) { box.__breite = 0; zeichnen(box, d); box.__breite = box.clientWidth; }
+    });
+  }
+  if (window.ASI_DATEN) los(window.ASI_DATEN);
+  else document.addEventListener('asi-daten', function (e) { los(e.detail); }, { once: true });
+  document.addEventListener('asi-fehler', function () {
+    document.querySelectorAll('.asi-baum .asi-leer').forEach(function (p) { p.textContent = 'Der aktuelle Stand des Szenario-Trees ist gerade nicht abrufbar.'; });
+  }, { once: true });
+})();
+</script>

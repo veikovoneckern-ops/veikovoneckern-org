@@ -11,7 +11,8 @@ inhalt/…/*.html   Texte der Seiten (je Seite eine Datei)
 vorlage/          Rahmen: Kopf, Menü, Fuß, Gestaltung (stil.css)
 seiten.json       Menü, Name, Mailadresse
 bausteine/        interaktive Bausteine (Fragen, Personen, Lernverfahren …)
-bilder/, schrift/ Bilder, Videos, Schrift Outfit
+bilder/, schrift/ Bilder, Videos, Schriften Inter und Outfit
+daten/            kleine Daten für Bausteine (asi.json, nachts von der Werkstatt)
 bauen.js          setzt alles zu fertigen Seiten in _site/ zusammen
 ```
 
@@ -56,6 +57,38 @@ H2 42 px, H3 32 px, Text 18 px. Abweichende Größen stehen direkt am Element
 Der Dateipfad ist die Adresse: `inhalt/ki-ani-agi-asi/alignment.html` wird zu
 `/ki-ani-agi-asi/alignment`, `inhalt/x/index.html` zu `/x/`.
 Neue Menüpunkte trägt man in `seiten.json` ein.
+
+## Bausteine der Gestaltung 2027 (WEF-Richtung)
+
+Seit dem Neuaufbau (Zweig `neu/2027`) gibt es zusätzlich diese Bausteine. Alles bleibt normales HTML im Inhalt;
+die Technik (Wechsel, Reiter-Knöpfe, Pfeile) setzt die Vorlage selbst dazu.
+
+- **Bühne mit wechselnden Folien** (Startseite oben). `data-takt` = Sekunden je Folie. Je Folie Farbe
+  `blau`, `nacht` oder `schwarz`; rechts ein Video, ein Bild oder ein Baustein:
+  ```html
+  <section class="buehne" data-takt="9">
+    <article class="folie" data-farbe="blau">
+      <div class="folie-text"><div><p class="folie-ober">Oberzeile</p><h2>Große Aussage</h2><p class="folie-unter">Satz darunter</p></div>
+        <p class="folie-link"><a href="/ziel">Linktext</a></p></div>
+      <div class="folie-medium"><video src="/bilder/x.mp4" poster="/bilder/x.png" muted loop playsinline preload="metadata"></video></div>
+    </article>
+  </section>
+  ```
+- **Abschnitt mit Kopf** (großer Titel, graue Unterzeile, Link rechts):
+  `<section class="abschnitt"><div class="abschnitt-kopf"><div><h2>Titel</h2><p>Unterzeile</p></div><a class="mehr" href="/x">Mehr</a></div> … </section>`
+- **Leitsatz**: `<p class="leitsatz">Dunkler Teil. <span>Grauer Teil.</span></p>`
+- **Reiter** (Pillen-Umschalter): `<div class="reiter"><div class="reiter-teil" data-name="Name">…</div>…</div>`
+- **Kartenband** (wischbar): `<div class="kartenband"><a class="bildkarte" href="/x"><img src="/bilder/x.jpg" alt=""><span><small>Kategorie</small>Titel</span></a>…</div>`
+- **Themenblock**: `<div class="thema">` mit `thema-kopf`, `thema-buehne` (Farbfeld + Bild) und `thema-liste` (Einträge mit Vorschaubild).
+- **Zahlenleiste**: `<div class="zahlen"><div><b>42</b><span>Beschreibung</span><small>Quelle</small></div>…</div>`
+- **Aufruf-Band** am Seitenende: `<section class="aufruf"><div class="aufruf-innen"><div><h2>…</h2><p>…</p></div><a class="pille hell" href="/x">Knopf</a></div></section>`
+- **Neueste Beiträge** (Spotlight): `<!--blogauswahl 5-->`; im Blogkopf optional `"kategorie": "…"` (Vorgabe „Inspiration“).
+- **ASI live**: `<!--baustein asi-baum-->` zeichnet den Szenario-Tree aus `daten/asi.json` (das Werkstatt erneuert
+  die Datei nachts). Jede Stelle mit `data-asi="…"` bekommt einen Live-Wert: `top-name`, `top-p`, `zweit-name`,
+  `zweit-p`, `stand`, `meldungen`, `fazit`, `stichtag`, `stunden`, `eci`, `diffusion` (je mit `-beleg`).
+
+In `seiten.json` stehen außerdem die Knöpfe oben rechts (`aktionen`, `art: "blau"` für den Hauptknopf), der Text
+links im Fuß (`fuss_text`) und die Fußspalten (`fuss`).
 
 ## Blogartikel
 

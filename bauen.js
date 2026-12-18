@@ -97,6 +97,29 @@ function blogliste(artikel) {
   return `<div class="blogliste">\n${liste}\n</div>`;
 }
 
+// Kopfknöpfe rechts oben (Pillen wie „Join us“ / „Sign in“) und Fußspalten kommen aus seiten.json, damit sie im
+// WebSpace über das Menü-Fenster änderbar bleiben. art: "blau" (Hauptknopf) oder leer (schwarz).
+function aktionen() {
+  return (cfg.aktionen || []).filter(a => a && a.text && a.href)
+    .map((a, n) => `<a class="pille${a.art === 'blau' ? ' blau' : ''}${n > 0 ? ' nur-breit' : ''}" href="${esc(a.href)}">${esc(a.text)}</a>`).join('');
+}
+function fuss() {
+  return (cfg.fuss || []).map(sp => `    <div><h5>${esc(sp.titel)}</h5><ul>${(sp.links || []).map(l =>
+    `<li><a href="${esc(l.href)}"${/^https?:/.test(l.href) ? ' target="_blank" rel="noopener"' : ''}>${esc(l.text)}</a></li>`).join('')}</ul></div>`).join('\n');
+}
+
+// Spotlight auf der Startseite: <!--blogauswahl 5--> setzt die neuesten Beiträge ein (Reihenfolge wie in der
+// Blogübersicht). Der erste erscheint als blaue Karte, die ersten beiden groß -- wie „Spotlight“ bei weforum.org.
+function blogauswahl(artikel, anzahl) {
+  const liste = [...artikel].sort((a, b) => (a.kopf.blog.reihe ?? 999) - (b.kopf.blog.reihe ?? 999)).slice(0, anzahl);
+  return '<div class="spot">' + liste.map((a, n) => {
+    const b = a.kopf.blog, gross = n < 2, kat = esc(b.kategorie || 'Inspiration');
+    const bild = b.bild ? `<img src="${esc(b.bild)}" alt="" loading="lazy">` : '';
+    if (n === 0) return `<a class="gross blau-karte" href="${adresse(a.rel)}"><div class="spot-bild">${bild}<b>${esc(a.kopf.titel)}</b></div><small>${kat}</small><strong>${esc(b.auszug || '').slice(0, 140)}${(b.auszug || '').length > 140 ? ' …' : ''}</strong></a>`;
+    return `<a${gross ? ' class="gross"' : ''} href="${adresse(a.rel)}"><div class="spot-bild">${bild}</div><small>${kat}</small><strong>${esc(a.kopf.titel)}</strong></a>`;
+  }).join('') + '</div>';
+}
+
 function seiteBauen(s, artikel) {
   let inhalt = s.inhalt;
   if (s.kopf.blog && s.kopf.blog.kopfbild && s.kopf.blog.bild) {
@@ -108,6 +131,7 @@ function seiteBauen(s, artikel) {
   } else if (s.kopf.blog) {
     inhalt = `<div class="blogkopf"><a href="/inspiration-blog/">← Alle Beiträge</a><h1>${esc(s.kopf.titel)}</h1></div>\n` + inhalt;
   }
+  inhalt = inhalt.replace(/<!--blogauswahl(?: (\d+))?-->/g, (m, n) => blogauswahl(artikel, Number(n) || 5));
   if (inhalt.includes('<!--blogliste-->')) inhalt = inhalt.replace('<!--blogliste-->', blogliste(artikel));
   // Interaktive Bausteine liegen in bausteine/<name>.html; in der Seite steht nur
   // <!--baustein name-->. So bleibt die Seite für den Editor und für den Assistenten kurz.
@@ -116,6 +140,12 @@ function seiteBauen(s, artikel) {
     if (!fs.existsSync(f)) throw new Error(`${s.rel}: Baustein "${name}" fehlt (bausteine/${name}.html)`);
     return `<div class="baustein">\n${fs.readFileSync(f, 'utf8').replace(/\n$/, '')}\n</div>`;
   });
+  // ASI-Daten direkt in die Seite (nur wo sie gebraucht werden): die abgeschottete Vorschau in der Werkstatt darf keine
+  // Datei nachladen, und auf GitHub Pages wird ohnehin bei jeder neuen daten/asi.json neu gebaut.
+  if (/data-asi=|class="asi-baum"/.test(inhalt)) {
+    const f = path.join(WURZEL, 'daten', 'asi.json');
+    if (fs.existsSync(f)) inhalt = `<script>window.ASI_ROH=${fs.readFileSync(f, 'utf8').trim().replace(/</g, '\\u003c')};</script>\n` + inhalt;
+  }
   const st = stufe(s.kopf);
   if (VORSCHAU && st !== 'oeffentlich') {
     inhalt = `<div style="position:sticky;top:0;z-index:50;background:#7a4b00;color:#fff;font:600 14px/1.4 system-ui,sans-serif;padding:8px 16px;text-align:center">${HINWEIS[st]}</div>\n` + inhalt;
@@ -130,6 +160,9 @@ function seiteBauen(s, artikel) {
     og_bild: (bild ? `<meta property="og:image" content="${cfg.domain}${bild}">` : '')
       + (st !== 'oeffentlich' ? '\n<meta name="robots" content="noindex, nofollow">' : ''),
     navigation: navigation(url),
+    aktionen: aktionen(),
+    fuss: fuss(),
+    fuss_text: esc(cfg.fuss_text || ''),
     inhalt,
     mail: cfg.mail,
     name: esc(cfg.name),
@@ -162,6 +195,8 @@ for (const s of seiten) {
 }
 kopieren(path.join(WURZEL, 'bilder'), path.join(AUS, 'bilder'));
 kopieren(path.join(WURZEL, 'schrift'), path.join(AUS, 'schrift'));
+// daten/: kleine Dateien, die Bausteine zur Laufzeit lesen (z. B. daten/asi.json für den ASI-Baum, nachts von der Werkstatt erneuert)
+kopieren(path.join(WURZEL, 'daten'), path.join(AUS, 'daten'));
 fs.writeFileSync(path.join(AUS, 'stil.css'), mitBasis(fs.readFileSync(path.join(WURZEL, 'vorlage', 'stil.css'), 'utf8')));
 if (fs.existsSync(path.join(WURZEL, 'CNAME'))) fs.copyFileSync(path.join(WURZEL, 'CNAME'), path.join(AUS, 'CNAME'));
 fs.writeFileSync(path.join(AUS, '.nojekyll'), '');

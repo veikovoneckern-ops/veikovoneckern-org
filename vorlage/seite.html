@@ -10,44 +10,193 @@
 <meta property="og:description" content="{{beschreibung}}">
 <meta property="og:url" content="{{kanonisch}}">
 {{og_bild}}
+<meta name="theme-color" content="#fafafa">
 <link rel="icon" href="/bilder/favicon.png">
+<link rel="preload" href="/schrift/inter.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/stil.css?v={{stand}}">
+<script>document.documentElement.classList.add('js')</script>
 </head>
 <body>
 <header class="kopf"><div class="kopf-innen">
   <a class="marke" href="/" aria-label="Startseite"><img src="/bilder/vveorg-logo-white-background.png" alt="VVEORG"></a>
-  <button class="menuknopf" aria-label="Menü" aria-expanded="false" aria-controls="nav"><span></span><span></span><span></span></button>
-  <nav id="nav" class="nav">
+  <nav id="nav" class="nav" aria-label="Hauptmenü">
 {{navigation}}
   </nav>
+  <button class="menuknopf" aria-label="Menü" aria-expanded="false" aria-controls="nav"><span></span><span></span><span></span></button>
+  <div class="aktionen">{{aktionen}}</div>
 </div></header>
 <main>
 {{inhalt}}
 </main>
 <footer class="fuss">
-  <p>© {{jahr}} {{name}} · Alle Rechte vorbehalten · <a href="/impressum">Impressum</a> · <a href="/datenschutz">Datenschutz</a></p>
+  <div class="fuss-innen">
+    <div class="fuss-marke"><img src="/bilder/vveorg-logo-white-background.png" alt="VVEORG"><p>{{fuss_text}}</p></div>
+{{fuss}}
+  </div>
+  <div class="fuss-unten"><p>© {{jahr}} {{name}} · Alle Rechte vorbehalten</p><p><a href="/impressum">Impressum</a> · <a href="/datenschutz">Datenschutz</a> · <a href="mailto:{{mail}}">{{mail}}</a></p></div>
 </footer>
 <script>
-// Menü auf dem Telefon auf- und zuklappen; Untermenüs per Tippen öffnen
+// Kopf: dünne Linie, sobald gescrollt wird. Menü auf Telefon und Tablet; Untermenüs per Tippen.
 (function () {
-  var k = document.querySelector('.menuknopf'), n = document.getElementById('nav');
+  var kopf = document.querySelector('.kopf'), k = document.querySelector('.menuknopf'), n = document.getElementById('nav');
+  addEventListener('scroll', function () { kopf.classList.toggle('gescrollt', scrollY > 8); }, { passive: true });
   k.addEventListener('click', function () {
     var auf = n.classList.toggle('offen');
+    document.documentElement.classList.toggle('menu-offen', auf);
     k.setAttribute('aria-expanded', auf ? 'true' : 'false');
   });
   document.querySelectorAll('.nav .klapp').forEach(function (b) {
     b.addEventListener('click', function () {
-      var li = b.closest("li"), auf = li.classList.toggle("offen");
+      var li = b.closest('li'), auf = li.classList.toggle('offen');
       b.setAttribute('aria-expanded', auf ? 'true' : 'false');
     });
   });
 })();
 
-// Parallax wie im one.com-Original (dieselbe Rechnung): Das Bild ist 1,6-mal so
-// hoch wie das Band (CSS) und wird verschoben, während das Band durch das Fenster
-// läuft — von +Spielraum/2 (Band kommt unten herein) bis -Spielraum/2 (Band geht
-// oben hinaus). Nur am Rechner, wie im Original; die Bedingung ist dieselbe wie
-// im CSS.
+// Bühne: Folien wechseln von selbst (Takt aus data-takt, Vorgabe 8 s). Videos laufen nur auf der sichtbaren Folie.
+// Maus darüber oder Pause-Knopf hält an; Wischen und Pfeiltasten gehen auch. Bei „weniger Bewegung“ kein Selbstlauf.
+(function () {
+  document.querySelectorAll('.buehne').forEach(function (b) {
+    var folien = [].slice.call(b.querySelectorAll('.folie'));
+    if (!folien.length) return;
+    var takt = (parseFloat(b.dataset.takt) || 8) * 1000, i = 0, uhr = null, angehalten = false, tonAn = false;
+    var ruhig = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    b.style.setProperty('--takt', takt / 1000 + 's');
+    var flaeche = document.createElement('div'); flaeche.className = 'buehne-flaeche';
+    folien[0].before(flaeche); folien.forEach(function (f) { flaeche.appendChild(f); });
+    var pfeil = function (r) { return '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="' + (r ? 'M6 3l5 5-5 5' : 'M10 3L5 8l5 5') + '"/></svg>'; };
+    var leiste = document.createElement('div'); leiste.className = 'buehne-leiste';
+    leiste.innerHTML = '<div class="buehne-marken"></div><div class="buehne-titel" aria-live="polite"></div>' +
+      '<button class="rund" data-a="pause" aria-label="Anhalten"></button><button class="rund" data-a="zurueck" aria-label="Vorige Folie">' + pfeil(0) + '</button>' +
+      '<button class="rund" data-a="vor" aria-label="Nächste Folie">' + pfeil(1) + '</button>';
+    b.appendChild(leiste);
+    var marken = leiste.querySelector('.buehne-marken'), titel = leiste.querySelector('.buehne-titel'), pauseK = leiste.querySelector('[data-a="pause"]');
+    folien.forEach(function (f, n) {
+      var m = document.createElement('button'); m.innerHTML = '<i></i>';
+      var t = f.querySelector('h1,h2'); m.setAttribute('aria-label', 'Folie ' + (n + 1) + (t ? ': ' + t.textContent.trim() : ''));
+      m.addEventListener('click', function () { zeigen(n, true); });
+      marken.appendChild(m);
+      if (f.querySelector('.folie-medium video')) {
+        var ton = document.createElement('button'); ton.className = 'ton-knopf'; ton.type = 'button';
+        f.querySelector('.folie-medium').appendChild(ton);
+        ton.addEventListener('click', function () { tonAn = !tonAn; tonZeigen(); });
+      }
+    });
+    function tonZeigen() {
+      b.querySelectorAll('.ton-knopf').forEach(function (k) {
+        k.innerHTML = '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 8v4h3l4 3V5L6 8H3z"/>' +
+          (tonAn ? '<path d="M13 7.5a3.5 3.5 0 010 5M15.5 5a7 7 0 010 10"/>' : '<path d="M13.5 8l4 4M17.5 8l-4 4"/>') + '</svg>' + (tonAn ? 'Ton aus' : 'Ton an');
+      });
+      folien.forEach(function (f, n) { var v = f.querySelector('.folie-medium video'); if (v) v.muted = !(tonAn && n === i); });
+    }
+    function pauseZeigen() {
+      pauseK.innerHTML = angehalten ? '<svg viewBox="0 0 16 16" fill="currentColor"><path d="M4 2.5v11l9-5.5z"/></svg>' : '<svg viewBox="0 0 16 16" fill="currentColor"><path d="M4 2h3v12H4zM9 2h3v12H9z"/></svg>';
+      pauseK.setAttribute('aria-label', angehalten ? 'Weiterlaufen' : 'Anhalten');
+      b.classList.toggle('pause', angehalten);
+    }
+    function zeigen(n, vonHand) {
+      i = (n + folien.length) % folien.length;
+      folien.forEach(function (f, k) {
+        var an = k === i; f.classList.toggle('aktiv', an); f.setAttribute('aria-hidden', an ? 'false' : 'true');
+        var v = f.querySelector('.folie-medium video');
+        if (v) { if (an) { v.currentTime = 0; var p = v.play(); if (p && p.catch) p.catch(function () {}); } else v.pause(); }
+        if (an) f.dispatchEvent(new CustomEvent('folie-an', { bubbles: true }));
+      });
+      [].forEach.call(marken.children, function (m, k) {
+        m.classList.remove('aktiv', 'fertig'); void m.offsetWidth;
+        if (k < i) m.classList.add('fertig'); if (k === i) m.classList.add('aktiv');
+      });
+      var t = folien[i].querySelector('h1,h2'); titel.textContent = (i + 1) + ' / ' + folien.length + (t ? ' · ' + t.textContent.trim() : '');
+      tonZeigen();
+      if (vonHand && ruhig) { angehalten = true; pauseZeigen(); }
+      planen();
+    }
+    function planen() { clearTimeout(uhr); if (!angehalten && !ruhig && !b.matches(':hover')) uhr = setTimeout(function () { zeigen(i + 1); }, takt); }
+    leiste.addEventListener('click', function (e) {
+      var a = e.target.closest('[data-a]'); if (!a) return;
+      if (a.dataset.a === 'vor') zeigen(i + 1, true);
+      if (a.dataset.a === 'zurueck') zeigen(i - 1, true);
+      if (a.dataset.a === 'pause') { angehalten = !angehalten; pauseZeigen(); if (!angehalten) zeigen(i); else clearTimeout(uhr); }
+    });
+    flaeche.addEventListener('mouseenter', function () { clearTimeout(uhr); b.classList.add('pause'); });
+    flaeche.addEventListener('mouseleave', function () { if (!angehalten) { b.classList.remove('pause'); zeigen(i); } });
+    var x0 = null;
+    flaeche.addEventListener('touchstart', function (e) { x0 = e.touches[0].clientX; }, { passive: true });
+    flaeche.addEventListener('touchend', function (e) { if (x0 == null) return; var d = e.changedTouches[0].clientX - x0; if (Math.abs(d) > 50) zeigen(i + (d < 0 ? 1 : -1), true); x0 = null; });
+    b.tabIndex = -1;
+    b.addEventListener('keydown', function (e) { if (e.key === 'ArrowRight') zeigen(i + 1, true); if (e.key === 'ArrowLeft') zeigen(i - 1, true); });
+    document.addEventListener('visibilitychange', function () { if (document.hidden) clearTimeout(uhr); else planen(); });
+    if (ruhig) angehalten = true;
+    pauseZeigen(); zeigen(0);
+  });
+})();
+
+// ASI-Daten (daten/asi.json, nachts von der Werkstatt erneuert): einmal laden, wenn die Seite sie braucht. Jede Stelle mit
+// data-asi="…" bekommt ihren Wert; der Baum-Baustein hört auf das Ereignis „asi-daten“. Fehlt die Datei, bleibt der
+// Text im Editor stehen und es wird nichts geraten.
+(function () {
+  var stellen = document.querySelectorAll('[data-asi]');
+  if (!stellen.length && !document.querySelector('.asi-baum')) return;
+  // Adresse neben stil.css, damit es auch in der Vorschau der Werkstatt (Unterordner) gefunden wird
+  var quelle = (document.querySelector('link[rel="stylesheet"]') || {}).href;
+  quelle = quelle ? quelle.replace(/stil\.css.*$/, 'daten/asi.json') : '/daten/asi.json';
+  (window.ASI_ROH ? Promise.resolve(window.ASI_ROH) : fetch(quelle, { cache: 'no-cache' }).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })).then(function (d) {
+    var zahl = function (x, st) { return x == null ? '–' : x.toLocaleString('de-DE', { minimumFractionDigits: st, maximumFractionDigits: st }); };
+    var sz = d.szenarien.slice().sort(function (a, b) { return b.p - a.p; });
+    var u = d.uhren || {};
+    var werte = {
+      'top-name': sz[0].name.replace(/:.*$/, ''), 'top-p': zahl(sz[0].p, 1) + ' %', 'top-satz': sz[0].satz,
+      'zweit-name': sz[1].name.replace(/:.*$/, ''), 'zweit-p': zahl(sz[1].p, 1) + ' %',
+      'stand': new Date(d.zeit * 1000).toLocaleDateString('de-DE', { day: 'numeric', month: 'long', year: 'numeric' }),
+      'meldungen': zahl(d.meldungen, 0), 'fazit': d.fazit, 'stichtag': d.stichtag,
+      'stunden': u.faehigkeit ? zahl(u.faehigkeit.stunden, 0) : '–', 'stunden-beleg': u.faehigkeit && u.faehigkeit.beleg ? u.faehigkeit.beleg.was + ' (' + u.faehigkeit.beleg.quelle + ')' : '',
+      'eci': u.eci ? zahl(u.eci.eci, 0) : '–', 'eci-beleg': u.eci && u.eci.beleg ? u.eci.beleg.was + ' (' + u.eci.beleg.quelle + ')' : '',
+      'diffusion': u.diffusion ? zahl(u.diffusion.anteil, 0) + ' %' : '–', 'diffusion-beleg': u.diffusion && u.diffusion.beleg ? u.diffusion.beleg.was + ' (' + u.diffusion.beleg.quelle + ')' : ''
+    };
+    stellen.forEach(function (s) { if (s.dataset.asi in werte) s.textContent = werte[s.dataset.asi]; });
+    window.ASI_DATEN = d; document.dispatchEvent(new CustomEvent('asi-daten', { detail: d }));
+  }).catch(function () { document.dispatchEvent(new CustomEvent('asi-fehler')); });
+})();
+
+// Reiter: die Knöpfe entstehen aus data-name der Teile -- im Editor steht nur Inhalt, keine Technik.
+(function () {
+  document.querySelectorAll('.reiter').forEach(function (r) {
+    var teile = [].slice.call(r.querySelectorAll(':scope > .reiter-teil'));
+    if (teile.length < 2) return;
+    var leiste = document.createElement('div'); leiste.className = 'reiter-knoepfe'; leiste.setAttribute('role', 'tablist');
+    teile.forEach(function (t, n) {
+      var k = document.createElement('button'); k.type = 'button'; k.setAttribute('role', 'tab'); k.textContent = t.dataset.name || ('Teil ' + (n + 1));
+      k.addEventListener('click', function () { wahl(n); }); leiste.appendChild(k);
+    });
+    r.prepend(leiste);
+    function wahl(n) { teile.forEach(function (t, k) { t.hidden = k !== n; leiste.children[k].setAttribute('aria-selected', k === n ? 'true' : 'false'); }); }
+    wahl(0);
+  });
+})();
+
+// Kartenbänder: Pfeile zum Weiterschieben (nur wenn es mehr gibt, als sichtbar ist)
+(function () {
+  document.querySelectorAll('.kartenband').forEach(function (band) {
+    var s = document.createElement('div'); s.className = 'band-steuer';
+    s.innerHTML = '<button class="rund" aria-label="Zurück"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M10 3L5 8l5 5"/></svg></button>' +
+      '<button class="rund" aria-label="Weiter"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M6 3l5 5-5 5"/></svg></button>';
+    band.after(s);
+    var schritt = function (r) { band.scrollBy({ left: r * band.clientWidth * .8, behavior: 'smooth' }); };
+    s.children[0].onclick = function () { schritt(-1); }; s.children[1].onclick = function () { schritt(1); };
+    var pruefen = function () { s.style.visibility = band.scrollWidth > band.clientWidth + 4 ? 'visible' : 'hidden'; };
+    addEventListener('resize', pruefen); new MutationObserver(pruefen).observe(band, { attributes: true, subtree: true }); pruefen();
+  });
+})();
+
+// Sanftes Einblenden beim Scrollen
+(function () {
+  var ziele = document.querySelectorAll('main > .abschnitt, main > .karten, main > .balken, main > .aufruf, .spot > a, .thema-liste > a');
+  if (!('IntersectionObserver' in window)) return;
+  var io = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('sichtbar'); io.unobserve(e.target); } }); }, { rootMargin: '0px 0px -8% 0px' });
+  ziele.forEach(function (z) { z.classList.add('wird-sichtbar'); io.observe(z); });
+})();
+
+// Parallax der Bänder (unverändert aus der bisherigen Seite): nur am Rechner.
 (function () {
   var rechner = matchMedia('(hover: hover) and (pointer: fine) and (min-width: 1024px)');
   var bilder = [].slice.call(document.querySelectorAll('.band[data-effekt="parallax"] .band-bild'));
@@ -60,11 +209,8 @@
       if (!rechner.matches) { bild.style.transform = ''; return; }
       var band = bild.parentElement.getBoundingClientRect();
       if (band.bottom < 0 || band.top > vh) return;
-      var bildHoehe = band.height * 1.6;
-      var spielraum = bildHoehe - band.height;
-      var bildOben = band.top - spielraum / 2;                 // ohne Verschiebung
-      var anteil = (vh - bildOben) / (vh + bildHoehe);         // 0 … 1
-      var y = spielraum / 2 - anteil * spielraum;
+      var bildHoehe = band.height * 1.6, spielraum = bildHoehe - band.height, bildOben = band.top - spielraum / 2;
+      var anteil = (vh - bildOben) / (vh + bildHoehe), y = spielraum / 2 - anteil * spielraum;
       bild.style.transform = 'translate3d(0,' + y.toFixed(1) + 'px,0)';
     });
   }

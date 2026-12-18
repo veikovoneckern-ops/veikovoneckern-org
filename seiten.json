@@ -4,10 +4,6 @@
   "mail": "info@veikovoneckern.org",
   "navigation": [
     {
-      "text": "Home",
-      "href": "/"
-    },
-    {
       "text": "Künstliche Intelligenz",
       "href": "/ki-ani-agi-asi/",
       "unter": [
@@ -30,8 +26,16 @@
         {
           "text": "Alignment",
           "href": "/ki-ani-agi-asi/alignment"
+        },
+        {
+          "text": "ASI Szenario-Tree",
+          "href": "/ki-ani-agi-asi/szenario-tree"
         }
       ]
+    },
+    {
+      "text": "ASI live",
+      "href": "/ki-ani-agi-asi/szenario-tree"
     },
     {
       "text": "HR Professionals",
@@ -44,6 +48,83 @@
     {
       "text": "Inspiration",
       "href": "/inspiration-blog/"
+    }
+  ],
+  "aktionen": [
+    {
+      "text": "Library",
+      "href": "/library/",
+      "art": "blau"
+    },
+    {
+      "text": "Kontakt",
+      "href": "mailto:info@veikovoneckern.org"
+    }
+  ],
+  "fuss_text": "Künstliche Intelligenz, HR-Strategie und High-Performance-Teams – für einen offenen Dialog darüber, in welcher Welt wir leben wollen.",
+  "fuss": [
+    {
+      "titel": "Künstliche Intelligenz",
+      "links": [
+        {
+          "text": "Überblick",
+          "href": "/ki-ani-agi-asi/"
+        },
+        {
+          "text": "ANI AGI ASI",
+          "href": "/ki-ani-agi-asi/ani-agi-asi"
+        },
+        {
+          "text": "ASI Szenario-Tree",
+          "href": "/ki-ani-agi-asi/szenario-tree"
+        },
+        {
+          "text": "Zentrale Fragen",
+          "href": "/ki-ani-agi-asi/zentrale-fragen-interaktiv"
+        },
+        {
+          "text": "Alignment",
+          "href": "/ki-ani-agi-asi/alignment"
+        }
+      ]
+    },
+    {
+      "titel": "Arbeit und Organisation",
+      "links": [
+        {
+          "text": "HR Professionals",
+          "href": "/hr-professionals/"
+        },
+        {
+          "text": "Performance",
+          "href": "/boostyourperformance"
+        },
+        {
+          "text": "Inspiration",
+          "href": "/inspiration-blog/"
+        },
+        {
+          "text": "Library",
+          "href": "/library/"
+        }
+      ]
+    },
+    {
+      "titel": "Kontakt",
+      "links": [
+        {
+          "text": "info@veikovoneckern.org",
+          "href": "mailto:info@veikovoneckern.org"
+        },
+        {
+          "text": "Impressum",
+          "href": "/impressum"
+        },
+        {
+          "text": "Datenschutz",
+          "href": "/datenschutz"
+        }
+      ]
     }
   ]
 }
