@@ -4,14 +4,9 @@
   "hell": false,
   "stand": 1797590303.0
  },
- "article|/bilder/agi-video.mp4": {
-  "farbe": "hsl(211 37% 13%)",
+ "article|/bilder/hr-breit-lowres.png": {
+  "farbe": "hsl(30 12% 9%)",
   "hell": false,
-  "stand": 1797590303.0
- },
- "article|/bilder/vve-home-vid.mp4": {
-  "farbe": "hsl(263 3% 100%)",
-  "hell": true,
   "stand": 1797590303.0
  },
  "article|/bilder/performancebackgroundbluelight.jpg": {
@@ -19,14 +14,9 @@
   "hell": false,
   "stand": 1797590303.0
  },
- "a|/bilder/banner-black-hole-new-lowres.png": {
-  "farbe": "hsl(2 16% 9%)",
-  "hell": false,
-  "stand": 1797590303.0
- },
- "a|/bilder/hr-breit-lowres.png": {
-  "farbe": "hsl(32 12% 13%)",
-  "hell": false,
+ "article|/bilder/vve-home-vid.mp4": {
+  "farbe": "hsl(263 3% 100%)",
+  "hell": true,
   "stand": 1797590303.0
  }
 }

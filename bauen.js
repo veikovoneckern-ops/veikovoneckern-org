@@ -96,11 +96,14 @@ function navigation(aktuell) {
 function blogliste(artikel) {
   const liste = artikel
     .sort((a, b) => (a.kopf.blog.reihe ?? 999) - (b.kopf.blog.reihe ?? 999))
-    .map(a => `  <a class="blogeintrag" href="${adresse(a.rel)}">
+    .map(a => `  <a class="blogeintrag" href="${adresse(a.rel)}" data-kat="${esc(a.kopf.blog.kategorie || 'Inspiration')}">
     ${a.kopf.blog.bild ? `<img src="${a.kopf.blog.bild}" alt="" loading="lazy">` : '<span></span>'}
-    <div><h2>${esc(a.kopf.titel)}</h2><p>${esc(a.kopf.blog.auszug || '')}</p></div>
+    <div><small class="artikel-kat">${esc(a.kopf.blog.kategorie || 'Inspiration')}</small><h2>${esc(a.kopf.titel)}</h2><p>${esc(a.kopf.blog.auszug || '')}</p></div>
   </a>`).join('\n');
-  return `<div class="blogliste">\n${liste}\n</div>`;
+  // Filter nach den drei Kategorien (19.12.2026): KI, Arbeit & Organisation, Performance -- in der Reihenfolge des Menüs
+  const kats = ['KI', 'Arbeit & Organisation', 'Performance'].filter(k => artikel.some(x => x.kopf.blog.kategorie === k));
+  const filter = kats.length > 1 ? `<div class="blog-filter" role="group" aria-label="Nach Thema filtern"><button class="an" data-kat="">Alle</button>${kats.map(k => `<button data-kat="${esc(k)}">${esc(k)}</button>`).join('')}</div>\n` : '';
+  return `${filter}<div class="blogliste">\n${liste}\n</div>`;
 }
 
 // Kopfknöpfe rechts oben (Pillen wie „Join us“ / „Sign in“) und Fußspalten kommen aus seiten.json, damit sie im

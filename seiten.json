@@ -4,32 +4,28 @@
   "mail": "info@veikovoneckern.org",
   "navigation": [
     {
-      "text": "Künstliche Intelligenz",
+      "text": "KI verstehen",
       "href": "/ki-ani-agi-asi/",
       "unter": [
         {
-          "text": "ANI AGI ASI",
+          "text": "Grundlagen: ANI, AGI, ASI",
           "href": "/ki-ani-agi-asi/ani-agi-asi"
+        },
+        {
+          "text": "Wie KI lernt",
+          "href": "/ki-ani-agi-asi/ki-lernverfahren"
         },
         {
           "text": "Zentrale Fragen",
           "href": "/ki-ani-agi-asi/zentrale-fragen-interaktiv"
         },
         {
-          "text": "KI Lernverfahren",
-          "href": "/ki-ani-agi-asi/ki-lernverfahren"
-        },
-        {
-          "text": "Personen hinter der KI",
+          "text": "Köpfe hinter der KI",
           "href": "/ki-ani-agi-asi/personen-hinter-der-ki"
         },
         {
           "text": "Alignment",
           "href": "/ki-ani-agi-asi/alignment"
-        },
-        {
-          "text": "ASI Szenario-Tree",
-          "href": "/ki-ani-agi-asi/szenario-tree"
         }
       ]
     },
@@ -38,7 +34,7 @@
       "href": "/ki-ani-agi-asi/szenario-tree"
     },
     {
-      "text": "HR Professionals",
+      "text": "Arbeit & Organisation",
       "href": "/hr-professionals/"
     },
     {

@@ -595,3 +595,11 @@ form.kuendigen[hidden], .kuendigen-ersatz[hidden] { display: none; }
 .monitor-lage { font-size: clamp(17px, 1.3vw, 20px); line-height: 1.55; max-width: 72ch; margin: 0 0 10px; }
 .monitor-kurz { font-size: 15px; color: var(--text-leise); max-width: 72ch; margin: 0; }
 .abschnitt.monitor-baum { padding-top: 18px; }
+
+/* Blogübersicht: Filter nach Kategorie */
+.blog-filter { display: flex; flex-wrap: wrap; gap: 8px; max-width: var(--breite); margin: 0 auto; padding: 40px var(--rand) 0; }
+.blog-filter + .blogliste { padding-top: 28px; }
+.blog-filter button { font: inherit; font-size: 14px; letter-spacing: .04em; text-transform: uppercase; padding: 8px 16px; border-radius: 999px; border: 1px solid var(--linie); background: var(--flaeche); cursor: pointer; }
+.blog-filter button.an { background: var(--schwarz); color: #fff; border-color: var(--schwarz); }
+.blogeintrag[hidden] { display: none; }
+.blogeintrag .artikel-kat { display: block; margin-bottom: 4px; }

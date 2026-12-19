@@ -318,6 +318,15 @@
     addEventListener('resize', function () { pruefen(m); }, { passive: true });
   });
 })();
+// Blogübersicht: Filter nach Kategorie
+(function () {
+  var f = document.querySelector('.blog-filter'); if (!f) return;
+  f.addEventListener('click', function (e) {
+    var k = e.target.closest('button'); if (!k) return;
+    [].forEach.call(f.children, function (x) { x.classList.toggle('an', x === k); });
+    [].forEach.call(document.querySelectorAll('.blogliste .blogeintrag'), function (a) { a.hidden = !!k.dataset.kat && a.dataset.kat !== k.dataset.kat; });
+  });
+})();
 </script>
 </body>
 </html>
