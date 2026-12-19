@@ -7,7 +7,16 @@
 .asi-meldungen { position: relative; background: var(--flaeche); border-radius: 14px; box-shadow: 0 0 0 1px var(--linie); margin: 0 0 18px; overflow-wrap: anywhere; }
 .asi-meldungen .asi-m-leer { margin: 0; padding: 18px 22px; color: var(--text-leise); font-size: 15px; }
 .asi-m-kopf { display: block; width: 100%; padding: 16px 20px; background: none; border: 0; text-align: left; font: inherit; color: inherit; cursor: pointer; }
-.asi-m-ober { display: block; font-size: 12px; letter-spacing: .07em; text-transform: uppercase; color: var(--text-leise); margin-bottom: 4px; }
+.asi-meldungen { overflow: hidden; box-shadow: 0 0 0 1px var(--linie), inset 4px 0 0 var(--blau); }
+.asi-m-ober { display: flex; justify-content: space-between; gap: 12px; }
+.asi-m-zahl { font-variant-numeric: tabular-nums; letter-spacing: .04em; color: var(--blau); font-weight: 600; }
+.asi-m-takt { position: absolute; left: 0; bottom: 0; height: 3px; width: 100%; background: var(--blau); opacity: .55; transform-origin: left; transform: scaleX(0); animation: asi-takt linear forwards; }
+@keyframes asi-takt { to { transform: scaleX(1); } }
+.asi-m-kopf.neu .asi-m-ober, .asi-m-kopf.neu .asi-m-titel, .asi-m-kopf.neu .asi-m-wirkt { animation: asi-rein .55s cubic-bezier(.2,.7,.2,1) both; }
+.asi-m-kopf.neu .asi-m-titel { animation-delay: .06s; } .asi-m-kopf.neu .asi-m-wirkt { animation-delay: .12s; }
+@keyframes asi-rein { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .asi-m-kopf.neu * { animation: none !important; } .asi-m-takt { animation: none; opacity: 0; } }
+.asi-m-ober { font-size: 12px; letter-spacing: .07em; text-transform: uppercase; color: var(--text-leise); margin-bottom: 4px; }
 .asi-m-titel { display: block; font-size: clamp(17px, 1.4vw, 20px); line-height: 1.35; font-weight: 500; }
 .asi-m-kopf:hover .asi-m-titel { color: var(--blau); }
 .asi-m-wirkt { display: flex; flex-wrap: wrap; gap: 6px 14px; margin-top: 6px; font-size: 14px; color: var(--text-leise); }
@@ -73,18 +82,23 @@
   function band(box) {
     var ids = (D.belastbar || []).filter(function (i) { return D.meldungs_texte && D.meldungs_texte[i]; });
     if (!ids.length) { box.innerHTML = '<p class="asi-m-leer">Zurzeit gibt es keine Meldung, die die Szenarien messbar bewegt hat.</p>'; return; }
-    var i = 0, uhr = null, offen = false;
-    function zeigen() {
-      var m = D.meldungs_texte[ids[i]];
-      box.innerHTML = '<button class="asi-m-kopf" aria-expanded="' + offen + '"><span class="asi-m-ober">Meldung · ' + esc(datum(m.zeit)) + (m.quelle ? ' · ' + esc(m.quelle) : '') + '</span>'
+    // Der Wechsel soll auffallen, ohne laut zu werden (19.12.2026, Veiko: „zu unauffällig, dass sich dort etwas ändert“).
+    // Wie bei Nachrichtentickern: Zähler „3 / 12“, ein schmaler Balken unten zeigt die Zeit bis zur nächsten Meldung,
+    // und die neue Meldung schiebt sich kurz von unten herein. Ein blauer Streifen links markiert das Band als Ticker.
+    var i = 0, uhr = null, offen = false, TAKT = 7000;
+    function zeigen(wechsel) {
+      var m = D.meldungs_texte[ids[i]], viele = ids.length > 1;
+      box.innerHTML = '<button class="asi-m-kopf' + (wechsel ? ' neu' : '') + '" aria-expanded="' + offen + '"><span class="asi-m-ober"><span>Meldung · ' + esc(datum(m.zeit)) + (m.quelle ? ' · ' + esc(m.quelle) : '') + '</span>'
+        + (viele ? '<span class="asi-m-zahl">' + (i + 1) + ' / ' + ids.length + '</span>' : '') + '</span>'
         + '<span class="asi-m-titel">' + esc(m.titel) + '</span><span class="asi-m-wirkt">' + wirkungHtml(m.wirkung) + '</span></button>'
+        + (viele && !offen ? '<span class="asi-m-takt" aria-hidden="true" style="animation-duration:' + TAKT + 'ms"></span>' : '')
         + '<div class="asi-m-voll">' + meldungVoll(m) + '<div class="asi-m-navi"><button data-m="zurueck">← Vorige</button><button data-m="vor">Nächste →</button><button data-m="zu">Schließen</button></div></div>';
       box.classList.toggle('offen', offen);
     }
-    function planen() { clearTimeout(uhr); if (!offen && ids.length > 1) uhr = setTimeout(function () { i = (i + 1) % ids.length; zeigen(); planen(); }, 7000); }
+    function planen() { clearTimeout(uhr); if (!offen && ids.length > 1) uhr = setTimeout(function () { i = (i + 1) % ids.length; zeigen(true); planen(); }, TAKT); }
     box.addEventListener('click', function (e) {
       var n = e.target.closest('[data-m]');
-      if (n) { if (n.dataset.m === 'zu') offen = false; else i = (i + (n.dataset.m === 'vor' ? 1 : -1) + ids.length) % ids.length; zeigen(); planen(); return; }
+      if (n) { var blaettern = n.dataset.m !== 'zu'; if (!blaettern) offen = false; else i = (i + (n.dataset.m === 'vor' ? 1 : -1) + ids.length) % ids.length; zeigen(blaettern); planen(); return; }
       if (e.target.closest('.asi-m-kopf')) { offen = !offen; zeigen(); planen(); }
     });
     zeigen(); planen();
