@@ -222,6 +222,11 @@
 // Antwortet er nicht (noch nur im Tailnet), bleibt der Link weg und die Kündigungsseite nennt den Weg per E-Mail.
 (function () {
   var link = document.querySelector('.konto-link[data-pruefen]'), form = document.querySelector('form.kuendigen');
+  function offen() {   // die Library antwortet: Wege dorthin zeigen, den Hinweis „noch nicht freigeschaltet“ ausblenden
+    [].forEach.call(document.querySelectorAll('[data-lib-offen]'), function (e) { e.hidden = false; });
+    [].forEach.call(document.querySelectorAll('[data-lib-zu]'), function (e) { e.hidden = true; });
+  }
+  if (link && !link.hidden) offen();   // Vorschau: dort darf nichts abgefragt werden, der Link steht schon
   var lib = form && form.getAttribute('data-library');
   if (form && !lib) { form.hidden = true; var e = document.querySelector('.kuendigen-ersatz'); if (e) e.hidden = false; }
   var ziel = link ? link.getAttribute('data-pruefen') : (lib ? lib + '/status' : '');
@@ -231,6 +236,7 @@
   fetch(ziel, { mode: 'cors', credentials: 'omit', signal: c && c.signal }).then(function (r) {
     if (!r.ok) throw 0;
     if (link) link.hidden = false;
+    offen();
   }).catch(function () {
     if (form && lib) { form.hidden = true; var e = document.querySelector('.kuendigen-ersatz'); if (e) e.hidden = false; }
   });

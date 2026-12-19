@@ -535,3 +535,4 @@ form.kuendigen[hidden], .kuendigen-ersatz[hidden] { display: none; }
 .folie.flaeche-hell .folie-link a { color: var(--text); }
 .folie.flaeche-hell .folie-text::before { background: radial-gradient(circle, rgba(255,255,255,.5), transparent 60%); }
 .thema-buehne.flaeche-hell { color: var(--text); }
+[data-lib-offen][hidden], [data-lib-zu][hidden] { display: none; }
