@@ -34,6 +34,18 @@
 .asi-steuer { pointer-events: auto; display: inline-flex; gap: 4px; background: rgba(255,255,255,.08); border-radius: 999px; padding: 3px; }
 .asi-steuer button { font: inherit; font-size: 12.5px; letter-spacing: .03em; color: rgba(219,229,255,.85); background: none; border: 0; border-radius: 999px; padding: 5px 12px; cursor: pointer; }
 .asi-steuer button.an { background: #fff; color: #06135c; }
+/* Kopfzeile bei schmalem Kasten (19.12.2026): vorher brachen die Knöpfe in sich um ("nach / Weg"), der Titel lief in
+   zwei Zeilen und die Leiste lag über dem Baum. Jetzt bricht nichts mehr innerhalb eines Eintrags; wird der Kasten
+   schmaler als die drei Einträge nebeneinander brauchen (gemessen rund 820 Punkt), rückt die Knopfleiste in eine eigene zweite Zeile und der Baum
+   darunter um genau diese Zeile nach unten -- gemessen am Kasten selbst (Containerabfrage), nicht am Fenster. */
+.asi-baum { container-type: inline-size; }
+.asi-baum .kopfzeile { flex-wrap: wrap; row-gap: 8px; }
+.asi-baum .kopfzeile > span, .asi-steuer button { white-space: nowrap; }
+@container (max-width: 860px) {
+  .asi-baum .kopfzeile:has(.asi-steuer) { display: grid; grid-template-columns: auto auto; justify-content: space-between; }
+  .asi-baum .kopfzeile .asi-steuer { grid-column: 1 / -1; grid-row: 2; justify-self: start; }
+  .asi-baum:has(.asi-steuer) svg { top: 52px; height: calc(100% - 52px); }
+}
 .asi-regler { position: absolute; z-index: 2; left: 22px; right: 22px; bottom: 14px; accent-color: #fff; }
 .asi-baum .blatt:hover .treffer, .asi-baum .blatt:focus .treffer, .asi-baum .blatt.gewaehlt .treffer { fill: rgba(255,255,255,.07); }
 .asi-baum .blatt:focus { outline: none; }
