@@ -668,11 +668,16 @@ form.kuendigen[hidden], .kuendigen-ersatz[hidden] { display: none; }
    angeschnittene linke Kante (Arm) liegt weiter bündig an der Textfläche, wie am Vormittag entschieden; kein Schleier. */
 .folie-medium.folie-avatar { background: #fff; }
 .folie-medium.folie-avatar::before, .folie-medium.folie-avatar::after { display: none; }
+/* Nachtrag am Abend (Veiko: „so gefällt mir das noch nicht … weiter nach rechts und ein klein wenig größer“): bündig
+   links stand der Avatar gedrängt an der Kante, rechts daneben eine leere weiße Fläche. Der angeschnittene Ärmel läuft
+   jetzt IM VIDEO selbst weich ins Weiß aus (nur die linken 72 Pixel, Weiß bleibt Weiß -- kein Schleier über der Fläche),
+   deshalb darf das Video von der Kante weg. Der Kopf steht bei 43 % der Videobreite; left 54 % setzt ihn knapp rechts
+   der Mitte. Das Video ist höchstens so breit wie das Feld, damit rechts nichts abgeschnitten wird. */
 .folie-medium.folie-avatar > video, .folie.aktiv .folie-medium.folie-avatar > video {
-  inset: auto auto 0 0; height: 86%; width: auto; max-width: 100%; object-fit: contain; object-position: left bottom;
-  transform: none; transition: none; }
+  inset: auto auto 0 54%; height: 94%; width: auto; max-width: none; object-fit: contain;
+  transform: translateX(-43%); transition: none; }
 .folie-medium.folie-avatar .ton-knopf { z-index: 3; }
 @media (max-width: 900px) {
   .folie:has(.folie-avatar) { grid-template-rows: 48% 52%; }
-  .folie-medium.folie-avatar > video, .folie.aktiv .folie-medium.folie-avatar > video { left: 50%; transform: translateX(-50%); height: 92%; }
+  .folie-medium.folie-avatar > video, .folie.aktiv .folie-medium.folie-avatar > video { left: 50%; transform: translateX(-43%); height: 92%; }
 }
