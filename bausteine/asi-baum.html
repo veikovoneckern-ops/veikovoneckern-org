@@ -127,10 +127,12 @@
       n.kinder.forEach(function (c) {
         var mx = (n.x + c.x) / 2, seg = 'C' + mx + ',' + n.y + ' ' + mx + ',' + c.y + ' ' + c.x + ',' + c.y;
         var dd = 'M' + n.x + ',' + n.y + ' ' + seg;
-        // Strichstärke stärker gespreizt als vorher (Wurzel): 1 % ≈ 1,2 px, 10 % ≈ 3,6 px, 50 % ≈ 11 px -- so sieht man
-        // im Verlauf, wie Gewicht von einem Ast zum anderen wandert. Äste ohne eines der drei Top-Szenarien treten zurück.
+        // Strichstärke wie in der Werkstatt (asi.js, dicke(); 19.12.2026, Veiko: „dass sich die Strichdicken ändern … viel
+        // lebendiger“): streng proportional, ein Prozentpunkt = 0,62 Punkt, die Zweige eines Astes ergeben zusammen seine
+        // Dicke. Die gedämpfte Kurve vorher (Potenz 0,75) schluckte gerade die Wochenbewegung. Äste ohne eines der drei
+        // Top-Szenarien treten etwas zurück, bleiben aber sichtbar genug, um ihr Wachsen und Schrumpfen zu zeigen.
         var hoch = mitTop[c.k];
-        var p = el('path', { d: dd, 'class': 'ast' + (hoch && c.blatt ? ' top' : ''), stroke: farbe(c), color: farbe(c), 'stroke-width': (0.6 + Math.pow(Math.max(0, c.p), .75) * .53).toFixed(2), 'stroke-opacity': hoch ? (c.blatt ? .95 : .7) : (c.blatt ? .4 : .28) });
+        var p = el('path', { d: dd, 'class': 'ast' + (hoch && c.blatt ? ' top' : ''), stroke: farbe(c), color: farbe(c), 'stroke-width': Math.max(1, Math.max(0, c.p) * .62).toFixed(2), 'stroke-opacity': hoch ? (c.blatt ? .95 : .7) : (c.blatt ? .55 : .4) });
         ebene.appendChild(p);
         if (c.blatt) { neuD[c.k] = dd; if (altD[c.k] && altD[c.k] !== dd) { p.style.d = 'path("' + altD[c.k] + '")'; gleiten.push(function () { p.style.d = 'path("' + dd + '")'; }); } }
         var l = p.getTotalLength ? p.getTotalLength() : 600; p.style.setProperty('--l', l); p.style.setProperty('--v', (c.tiefe * .22) + 's');
