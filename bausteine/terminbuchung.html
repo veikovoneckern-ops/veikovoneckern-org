@@ -206,7 +206,11 @@
       oninput: function () { z.code = feld.value; }, onkeydown: function (e) { if (e.key === "Enter") ks[0].lastChild.click(); } });
     var ks = knoepfe(function () {
       if (!z.code.trim()) throw new Error("Bitte geben Sie Ihren Zugangscode ein.");
-      return post("/api/katalog", { code: z.code, art: ART }).then(function (k) { z.k = k; z.schritt = 1; zeichnen(); });
+      return post("/api/katalog", { code: z.code, art: ART }).then(function (k) {
+        // Name und Adresse aus der Einladung (19.12.2026): der Code gehoert einer Person; was der Gast schon geaendert hat, bleibt.
+        if (k.gast) { if (!z.name) z.name = k.gast.name || ""; if (!z.email) z.email = k.gast.email || ""; z.ausEinladung = !!(k.gast.name || k.gast.email); }
+        z.k = k; z.schritt = 1; zeichnen();
+      });
     }, "Weiter");
     setTimeout(function () { feld.focus({ preventScroll: true }); }, 0);
     return el("section", { class: "tb-karte" }, [el("div", { class: "tb-start" }, [
@@ -331,7 +335,8 @@
       el("div", { text: "Termin: " + wann(z.termin) }),
       ART === "consult" ? el("div", { text: "Gesprächspartner: " + (a ? a.name : "") + " (digitaler Avatar)" }) : el("div", { text: "Unterlage: " + unterlageTitel() }),
       ART === "consult" && z.dateien.length ? el("div", { text: "Unterlagen: " + z.dateien.map(function (d) { return d.name; }).join(", ") }) : null]);
-    return karte("Ihre Angaben", null, [zus].concat(feld("tb-name", "text", "Name", "name", true, "name"), feld("tb-mail", "email", "E-Mail", "email", true, "email"),
+    var vorbelegt = z.ausEinladung ? el("p", { class: "tb-leise", style: "margin-top:16px", text: "Aus Ihrer Einladung übernommen – bitte prüfen und bei Bedarf ändern." }) : null;
+    return karte("Ihre Angaben", null, [zus, vorbelegt].concat(feld("tb-name", "text", "Name", "name", true, "name"), feld("tb-mail", "email", "E-Mail", "email", true, "email"),
       feld("tb-firma", "text", "Unternehmen", "firma", false, "organization"), [
         el("label", { class: "tb-option", for: "tb-ok", style: "margin-top:22px" }, [ok, el("span", { class: "tb-hinweis" }, [
           "Ich habe verstanden, dass das Gespräch ein digitaler Avatar führt (eine KI, die sich zu Beginn als solche vorstellt und nur mit meiner Zustimmung mitschreibt). Meine Angaben und Unterlagen werden nur für dieses Gespräch verwendet, siehe ",
