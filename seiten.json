@@ -58,52 +58,6 @@
   "fuss_text": "Künstliche Intelligenz, HR-Strategie und High-Performance-Teams – für einen offenen Dialog darüber, in welcher Welt wir leben wollen.",
   "fuss": [
     {
-      "titel": "Künstliche Intelligenz",
-      "links": [
-        {
-          "text": "Überblick",
-          "href": "/ki-ani-agi-asi/"
-        },
-        {
-          "text": "ANI AGI ASI",
-          "href": "/ki-ani-agi-asi/ani-agi-asi"
-        },
-        {
-          "text": "ASI Szenario-Tree",
-          "href": "/ki-ani-agi-asi/szenario-tree"
-        },
-        {
-          "text": "Zentrale Fragen",
-          "href": "/ki-ani-agi-asi/zentrale-fragen-interaktiv"
-        },
-        {
-          "text": "Alignment",
-          "href": "/ki-ani-agi-asi/alignment"
-        }
-      ]
-    },
-    {
-      "titel": "Arbeit und Organisation",
-      "links": [
-        {
-          "text": "HR Professionals",
-          "href": "/hr-professionals/"
-        },
-        {
-          "text": "Performance",
-          "href": "/boostyourperformance"
-        },
-        {
-          "text": "Inspiration",
-          "href": "/inspiration-blog/"
-        },
-        {
-          "text": "Library",
-          "href": "/library/"
-        }
-      ]
-    },
-    {
       "titel": "Kontakt",
       "links": [
         {
@@ -126,18 +80,6 @@
         {
           "text": "Datenschutz",
           "href": "/datenschutz"
-        },
-        {
-          "text": "AGB",
-          "href": "/agb"
-        },
-        {
-          "text": "Widerruf",
-          "href": "/widerruf"
-        },
-        {
-          "text": "Verträge hier kündigen",
-          "href": "/abo-kuendigen"
         }
       ]
     }

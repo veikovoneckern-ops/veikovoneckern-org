@@ -546,3 +546,13 @@ form.kuendigen[hidden], .kuendigen-ersatz[hidden] { display: none; }
 /* Anmelden: Personen-Symbol wie in der Werkstatt, bewusst als Textlink */
 .konto-link { display: inline-flex; align-items: center; gap: 8px; opacity: .85; }
 .konto-link svg { width: 19px; height: 19px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+
+/* Fuß schmal und kompakt (19.12.2026, Veiko): Logo, Kontakt, Rechtliches -- unten nur das Copyright */
+.fuss-innen { grid-template-columns: 1fr auto auto; gap: 24px 72px; padding-top: 28px; padding-bottom: 18px; align-items: start; }
+.fuss .fuss-marke img { height: 34px; margin: 0; }
+.fuss h5 { margin: 0 0 6px; font-size: 12.5px; text-transform: uppercase; letter-spacing: .06em; }
+.fuss li { margin: 0 0 2px; }
+.fuss a { font-size: 15px; }
+.fuss-unten { padding-top: 12px !important; padding-bottom: 18px !important; }
+.fuss-unten p { margin: 0; font-size: 13px; letter-spacing: .06em; color: var(--text-leise); }
+@media (max-width: 640px) { .fuss-innen { grid-template-columns: 1fr 1fr; } .fuss-marke { grid-column: 1 / -1; } }
