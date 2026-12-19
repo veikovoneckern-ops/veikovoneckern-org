@@ -104,9 +104,17 @@
     // nach Wahrscheinlichkeit (wie in der Werkstatt): die Szenarien stehen von oben nach unten nach ihrer Wahrscheinlichkeit,
     // die Äste folgen ihnen (im Verlauf nach dem heutigen Stand, damit die Plätze ruhig bleiben)
     if (nachWkt) blaetter.sort(function (a, c) { return ordnung[c.blatt.id] - ordnung[a.blatt.id]; });
-    // Die drei wahrscheinlichsten Szenarien der gezeigten Woche -- sie und die Äste dorthin werden hervorgehoben
-    var TOP = 3, top = {};
-    blaetter.slice().sort(function (a, c) { return c.p - a.p; }).slice(0, TOP).forEach(function (b, i) { top[b.blatt.id] = i + 1; });
+    // Hervorhebung je Ansicht (19.12.2026 abends, Veiko):
+    //  - nach Weg: der Weg, der sich an der ERSTEN Weiche am stärksten abzeichnet; innerhalb dieses Weges die Top 3.
+    //  - nach Wahrscheinlichkeit: die drei wahrscheinlichsten Szenarien insgesamt (unverändert).
+    //  - Verlauf: die Top 5 der gezeigten Woche, fett und mit Platz 1. bis 5., damit man den Wechsel sieht.
+    var TOP = imVerlauf ? 5 : 3, top = {}, kandidaten = blaetter;
+    if (!imVerlauf && !nachWkt && wurzel.kinder.length) {
+      var staerkster = wurzel.kinder.slice().sort(function (a, c) { return c.p - a.p; })[0], unter = [];
+      (function samm2(n) { if (n.blatt) unter.push(n); n.kinder.forEach(samm2); })(staerkster);
+      kandidaten = unter;
+    }
+    kandidaten.slice().sort(function (a, c) { return c.p - a.p; }).slice(0, TOP).forEach(function (b, i) { top[b.blatt.id] = i + 1; });
     var mitTop = {}; (function mark(n) { var t = n.blatt ? !!top[n.blatt.id] : n.kinder.map(mark).some(Boolean); mitTop[n.k] = t; return t; })(wurzel);
     var abst = (H - oben - unten) / blaetter.length;
     blaetter.forEach(function (b, i) { b.y = oben + abst * (i + .5); });
