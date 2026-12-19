@@ -1,0 +1,25 @@
+<!--seite
+{
+  "titel": "Verträge hier kündigen",
+  "beschreibung": "Das Unterstützer-Abo von veikovoneckern.org kündigen.",
+  "sichtbarkeit": "entwurf"
+}
+-->
+
+<div class="fliess recht">
+<p class="entwurf-marke">Entwurf · rechtlich ungeprüft · nicht in Kraft</p>
+<h1>Verträge hier kündigen</h1>
+<p>Hier kannst Du Dein Unterstützer-Abo jederzeit kündigen, ohne Dich vorher anzumelden. Du bekommst sofort eine Bestätigung auf dem Bildschirm und per E-Mail. Der Zugang bleibt bis zum Ende des bezahlten Zeitraums bestehen.</p>
+<form class="kuendigen" method="post" action="{{library}}/kuendigen" data-library="{{library}}">
+<label>Vor- und Nachname<input name="name" autocomplete="name" required maxlength="120"></label>
+<label>E-Mail-Adresse Deines Kontos<input name="email" type="email" autocomplete="email" required maxlength="190"></label>
+<label>Welcher Vertrag<select name="vertrag"><option value="abo">Unterstützer-Abo (Stufe 1 oder 2)</option></select></label>
+<fieldset><legend>Art der Kündigung</legend>
+<label class="wahl"><input type="radio" name="art" value="ordentlich" checked> Ordentlich, zum nächstmöglichen Zeitpunkt</label>
+<label class="wahl"><input type="radio" name="art" value="ausserordentlich"> Außerordentlich (fristlos)</label></fieldset>
+<label>Grund (nur bei außerordentlicher Kündigung)<textarea name="grund" rows="3" maxlength="2000"></textarea></label>
+<label>Gewünschter Zeitpunkt (leer = nächstmöglich)<input name="zeitpunkt" type="date"></label>
+<p><button class="knopf" type="submit">Jetzt kündigen</button></p>
+</form>
+<p class="kuendigen-ersatz" hidden>Die Kündigung über dieses Formular ist gerade nicht erreichbar. Schreib bitte eine E-Mail an <a href="mailto:info@veikovoneckern.org?subject=K%C3%BCndigung%20Unterst%C3%BCtzer-Abo">info@veikovoneckern.org</a> mit Namen und E-Mail-Adresse Deines Kontos; Du bekommst die Bestätigung per E-Mail.</p>
+</div>

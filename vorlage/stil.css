@@ -124,10 +124,17 @@ p { margin: 0 0 1em; }
 .folie-text {
   position: relative; display: flex; flex-direction: column; justify-content: space-between;
   padding: clamp(28px, 3.4vw, 52px) clamp(24px, 3vw, 48px) clamp(28px, 3vw, 46px);
-  background: var(--blau); color: #fff; overflow: hidden;
+  background: var(--flaechenfarbe, var(--blau)); color: #fff; overflow: hidden; transition: background-color 1.2s var(--weich);
 }
-.folie[data-farbe="nacht"] .folie-text { background: var(--blau-tief); }
-.folie[data-farbe="schwarz"] .folie-text { background: #0c0c0d; }
+/* Farbe der Textfläche (19.12.2026, Veiko: links und rechts sollen sich harmonisch ineinander fügen, nicht zerrissen aussehen):
+   ohne data-farbe misst die Seite das Bild oder Video daneben und nimmt einen dunklen Ton daraus (--flaechenfarbe).
+   Feste Werte bleiben möglich: data-farbe="blau" | "nacht" | "schwarz" | "#2a1408". */
+.folie[data-farbe="blau"], .thema-buehne[data-farbe="blau"] { --flaechenfarbe: var(--blau); }
+.folie[data-farbe="nacht"], .thema-buehne[data-farbe="nacht"] { --flaechenfarbe: var(--blau-tief); }
+.folie[data-farbe="schwarz"], .thema-buehne[data-farbe="schwarz"] { --flaechenfarbe: #0c0c0d; }
+/* Übergang: das Medium läuft an der Kante weich in die Farbe der Textfläche aus */
+.folie-medium::before, .thema-buehne > div:last-child::before { content: ""; position: absolute; z-index: 1; inset: 0 auto 0 0; width: 22%;
+  background: linear-gradient(to right, var(--flaechenfarbe, var(--blau)), transparent); pointer-events: none; transition: background 1.2s var(--weich); }
 .folie-text h1, .folie-text h2 {
   margin: 0; font-size: clamp(36px, 4.1vw, 68px); line-height: 1.07; font-weight: 400; letter-spacing: -.03em; max-width: 15ch;
 }
@@ -253,7 +260,7 @@ p { margin: 0 0 1em; }
 .thema-kopf { display: flex; align-items: baseline; justify-content: space-between; gap: 20px; margin: 0 0 18px; }
 .thema-kopf h3 { margin: 0; font-size: clamp(24px, 2.3vw, 32px); }
 .thema-buehne { display: grid; grid-template-columns: 1fr 1fr; min-height: 380px; text-decoration: none; color: #fff; overflow: hidden; }
-.thema-buehne > div:first-child { background: var(--blau); padding: 36px; display: flex; flex-direction: column; justify-content: flex-end; }
+.thema-buehne > div:first-child { background: var(--flaechenfarbe, var(--blau)); transition: background-color 1.2s var(--weich); padding: 36px; display: flex; flex-direction: column; justify-content: flex-end; }
 .thema-buehne small { font-size: 14px; opacity: .8; }
 .thema-buehne strong { font-weight: 400; font-size: clamp(28px, 2.8vw, 42px); line-height: 1.1; letter-spacing: -.025em; margin-top: 8px; }
 .thema-buehne > div:last-child { position: relative; overflow: hidden; }
@@ -393,7 +400,7 @@ p { margin: 0 0 1em; }
 /* ---------- Fuß ---------- */
 .fuss { margin-top: 0; background: var(--grund); color: var(--text); }
 .aufruf + .fuss, main + .fuss { border-top: 1px solid var(--linie); }
-.fuss-innen { max-width: var(--breite); margin: 0 auto; padding: 56px var(--rand) 36px; display: grid; grid-template-columns: 1.3fr repeat(3, 1fr); gap: 32px; }
+.fuss-innen { max-width: var(--breite); margin: 0 auto; padding: 56px var(--rand) 36px; display: grid; grid-template-columns: 1.3fr repeat(4, 1fr); gap: 32px; }
 .fuss h5 { margin: 0 0 14px; font-size: 14px; font-weight: 500; color: var(--text-leise); letter-spacing: .01em; }
 .fuss ul { list-style: none; margin: 0; padding: 0; }
 .fuss li { margin: 0 0 8px; }
@@ -454,6 +461,7 @@ p { margin: 0 0 1em; }
   .buehne-titel { display: none; }
   .buehne-leiste { padding: 14px var(--rand) 0; }
   .folie-medium { order: -1; }
+  .folie-medium::before { inset: auto 0 0 0; width: auto; height: 26%; background: linear-gradient(to top, var(--flaechenfarbe, var(--blau)), transparent); }
   .buehne-flaeche { height: min(860px, calc(100svh - var(--kopfhoehe) - 70px)); min-height: 560px; }
   .kartenband { grid-auto-columns: 78%; }
   .spot { grid-template-columns: 1fr 1fr; }
@@ -506,3 +514,24 @@ figure.voll img { width: 100%; }
 hr.trenner { border: 0; border-top: 1px solid var(--linie); max-width: var(--breite); margin: 40px auto; }
 .abstand { height: var(--abstand, 48px); }
 .mitte { text-align: center; }
+
+/* Anmelden oben rechts: bewusst nur Text, kein Pillenknopf (Veiko, 18.12.) */
+.konto-link { font-size: 15px; font-weight: 500; color: var(--text, #111); text-decoration: none; padding: 6px 2px; opacity: .78; }
+.konto-link:hover, .konto-link:focus-visible { opacity: 1; text-decoration: underline; text-underline-offset: 4px; }
+.konto-link[hidden] { display: none; }
+
+/* Rechtstexte im Entwurf und die Kündigungsseite */
+.entwurf-marke { display: inline-block; margin: 0 0 18px; padding: 6px 12px; border-radius: 999px; background: #fff4d6; color: #6b4700; font-size: 14px; font-weight: 600; }
+form.kuendigen { display: grid; gap: 16px; max-width: 560px; margin: 28px 0; }
+form.kuendigen label { display: grid; gap: 6px; font-weight: 600; font-size: 15px; }
+form.kuendigen label.wahl { display: flex; align-items: center; gap: 10px; font-weight: 400; }
+form.kuendigen input:not([type=radio]), form.kuendigen select, form.kuendigen textarea { font: inherit; font-weight: 400; padding: 11px 13px; border: 1px solid #c9ccd6; border-radius: 6px; background: #fff; }
+form.kuendigen fieldset { border: 0; padding: 0; margin: 0; display: grid; gap: 8px; }
+form.kuendigen legend { font-weight: 600; font-size: 15px; margin-bottom: 6px; }
+form.kuendigen[hidden], .kuendigen-ersatz[hidden] { display: none; }
+
+/* Helle Textfläche neben hellem Bild: dunkle Schrift */
+.folie.flaeche-hell .folie-text, .thema-buehne.flaeche-hell > div:first-child { color: var(--text); }
+.folie.flaeche-hell .folie-link a { color: var(--text); }
+.folie.flaeche-hell .folie-text::before { background: radial-gradient(circle, rgba(255,255,255,.5), transparent 60%); }
+.thema-buehne.flaeche-hell { color: var(--text); }

@@ -6,7 +6,7 @@ const http = require('http');
 const fs = require('fs');
 const path = require('path');
 const { execFileSync } = require('child_process');
-const WURZEL = path.join(__dirname, '_site');
+const WURZEL = path.join(__dirname, process.env.AUSGABE || '_site');
 const PORT = Number(process.env.PORT) || 4180;
 const TYPEN = { '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.js': 'text/javascript', '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.svg': 'image/svg+xml', '.mp4': 'video/mp4', '.woff2': 'font/woff2', '.xml': 'application/xml', '.txt': 'text/plain' };
 function bauen() { execFileSync(process.execPath, [path.join(__dirname, 'bauen.js')], { stdio: 'inherit' }); }

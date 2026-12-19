@@ -33,7 +33,7 @@
     <div class="fuss-marke"><img src="/bilder/vveorg-logo-white-background.png" alt="VVEORG"><p>{{fuss_text}}</p></div>
 {{fuss}}
   </div>
-  <div class="fuss-unten"><p>© {{jahr}} {{name}} · Alle Rechte vorbehalten</p><p><a href="/impressum">Impressum</a> · <a href="/datenschutz">Datenschutz</a> · <a href="mailto:{{mail}}">{{mail}}</a></p></div>
+  <div class="fuss-unten"><p>© {{jahr}} {{name}} · Alle Rechte vorbehalten</p><p><a href="/impressum">Impressum</a> · <a href="/datenschutz">Datenschutz</a> · <a href="mailto:{{mail}}">{{mail}}</a> · nicht gewinnorientiert</p></div>
 </footer>
 <script>
 // Kopf: dünne Linie, sobald gescrollt wird. Menü auf Telefon und Tablet; Untermenüs per Tippen.
@@ -217,6 +217,85 @@
   addEventListener('scroll', function () { if (!wartet) { wartet = true; requestAnimationFrame(rechnen); } }, { passive: true });
   addEventListener('resize', rechnen);
   rechnen();
+})();
+// Library-Dienst: der Anmelde-Link oben und das Kündigungsformular gibt es nur, wenn der Dienst antwortet.
+// Antwortet er nicht (noch nur im Tailnet), bleibt der Link weg und die Kündigungsseite nennt den Weg per E-Mail.
+(function () {
+  var link = document.querySelector('.konto-link[data-pruefen]'), form = document.querySelector('form.kuendigen');
+  var lib = form && form.getAttribute('data-library');
+  if (form && !lib) { form.hidden = true; var e = document.querySelector('.kuendigen-ersatz'); if (e) e.hidden = false; }
+  var ziel = link ? link.getAttribute('data-pruefen') : (lib ? lib + '/status' : '');
+  if (!ziel || !window.fetch) return;
+  var c = window.AbortController ? new AbortController() : null;
+  if (c) setTimeout(function () { c.abort(); }, 3500);
+  fetch(ziel, { mode: 'cors', credentials: 'omit', signal: c && c.signal }).then(function (r) {
+    if (!r.ok) throw 0;
+    if (link) link.hidden = false;
+  }).catch(function () {
+    if (form && lib) { form.hidden = true; var e = document.querySelector('.kuendigen-ersatz'); if (e) e.hidden = false; }
+  });
+})();
+// Farbe der Textfläche aus dem Bild daneben (19.12.2026): gemessen wird der Teil des Bildes, der an den Text grenzt
+// (Video: das Vorschaubild), daraus ein dunkler, satter Ton, auf dem weiße Schrift immer gut lesbar bleibt.
+(function () {
+  function ton(img, kante, box) {
+    var c = document.createElement('canvas'), n = 36; c.width = c.height = n;
+    var x = c.getContext('2d', { willReadFrequently: true });
+    // object-fit: cover schneidet das Bild zu: gemessen wird nur, was im Kasten wirklich zu sehen ist
+    var w = img.videoWidth || img.naturalWidth, h = img.videoHeight || img.naturalHeight, sx = 0, sy = 0, sw = w, sh = h;
+    if (box && box.width && box.height && w && h) {
+      var f = Math.max(box.width / w, box.height / h); sw = box.width / f; sh = box.height / f; sx = (w - sw) / 2; sy = (h - sh) / 2;
+    }
+    try { x.drawImage(img, sx, sy, sw, sh, 0, 0, n, n); var d = x.getImageData(0, 0, n, n).data; } catch (e) { return null; }
+    var hx = 0, hy = 0, gw = 0, sw = 0, hell = 0, z = 0, naht = [];
+    for (var y = 0; y < n; y++) for (var i = 0; i < n; i++) {
+      if (kante === 'links' && i > n * 0.18) continue;   // nur der Streifen, der wirklich an den Text grenzt
+      if (kante === 'unten' && y < n * 0.82) continue;
+      var p = (y * n + i) * 4, r = d[p] / 255, g = d[p + 1] / 255, b = d[p + 2] / 255;
+      var mx = Math.max(r, g, b), mn = Math.min(r, g, b), l = (mx + mn) / 2, s = mx === mn ? 0 : (mx - mn) / (1 - Math.abs(2 * l - 1));
+      var h = 0; if (mx !== mn) { h = mx === r ? ((g - b) / (mx - mn)) % 6 : mx === g ? (b - r) / (mx - mn) + 2 : (r - g) / (mx - mn) + 4; h *= 60; }
+      if ((kante === 'links' && i < n * 0.08) || (kante === 'unten' && y > n * 0.92)) naht.push(l);   // direkt an der Naht
+      var w = s * mx; hx += Math.cos(h * Math.PI / 180) * w; hy += Math.sin(h * Math.PI / 180) * w; gw += w; sw += s; hell += l; z++;
+    }
+    if (!z) return null;
+    var hue = (Math.atan2(hy, hx) * 180 / Math.PI + 360) % 360, sat = Math.min(0.72, (gw / z) * 1.6 + 0.08), l = hell / z;
+    if (gw / z < 0.04) sat = Math.min(sat, 0.12);      // fast graues Bild: kein erfundener Farbstich
+    // Helle Kante (etwa Video vor weißer Wand): dann eine helle Fläche mit dunkler Schrift -- eine dunkle Fläche
+    // neben Weiß wäre genau der Bruch, der vermieden werden soll.
+    // Typisch für die Naht ist der hellere Teil (oben Wand, unten oft Abdunklung): 70. Perzentil statt Mittelwert
+    naht.sort(function (a, b) { return a - b; });
+    var nl = naht.length ? naht[Math.floor(naht.length * 0.7)] : 0;
+    if (nl > 0.68) l = Math.max(l, nl);   // an der Naht hell: die Fläche wird hell, auch wenn weiter drin Dunkles kommt
+    if (l > 0.68) return { farbe: 'hsl(' + hue.toFixed(0) + ' ' + (sat * 30).toFixed(0) + '% ' + Math.min(96, l * 100).toFixed(0) + '%)', hell: true };
+    var licht = l < 0.2 ? 0.09 : Math.min(0.24, Math.max(0.13, l * 0.42));
+    return { farbe: 'hsl(' + hue.toFixed(0) + ' ' + (sat * 100).toFixed(0) + '% ' + (licht * 100).toFixed(0) + '%)', hell: false };
+  }
+  [].forEach.call(document.querySelectorAll('.folie, .thema-buehne'), function (el) {
+    var f = el.getAttribute('data-farbe');
+    if (f && /^#[0-9a-f]{3,8}$/i.test(f)) { el.style.setProperty('--flaechenfarbe', f); return; }
+    if (f && f !== 'auto') return;
+    var m = el.querySelector('.folie-medium video, .folie-medium img, .thema-buehne > div:last-child img');
+    if (!m) return;
+    function setzen(bild) {
+      var schmal = matchMedia('(max-width: 900px)').matches && el.classList.contains('folie');
+      var t = ton(bild, schmal ? 'unten' : 'links', (m.parentNode || m).getBoundingClientRect());
+      if (!t) return;
+      el.style.setProperty('--flaechenfarbe', t.farbe);
+      el.classList.toggle('flaeche-hell', t.hell);
+    }
+    if (m.tagName === 'VIDEO') {
+      // das laufende Bild zählt, nicht nur das Vorschaubild: beide können verschieden aussehen
+      var vom = function () { setzen(m); };
+      if (m.readyState >= 2) vom(); else m.addEventListener('loadeddata', vom, { once: true });
+      // das erste Bild ist oft eine Abblende: sobald die Folie läuft, noch einmal am echten Bild messen
+      el.addEventListener('folie-an', function () { setTimeout(vom, 900); });
+      if (m.getAttribute('poster')) { var p = new Image(); p.onload = function () { if (m.readyState < 2) setzen(p); }; p.src = m.getAttribute('poster'); }
+      return;
+    }
+    var img = new Image();
+    img.onload = function () { setzen(img); };
+    img.src = m.currentSrc || m.getAttribute('src');
+  });
 })();
 </script>
 </body>

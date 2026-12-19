@@ -43,6 +43,10 @@ const HINWEIS = {
   link: 'Nur per Link: erreichbar, aber nicht im Menü, nicht in der Blogübersicht und nicht bei Google.',
 };
 
+// Library-Dienst (Konto, Kündigung): Adresse aus seiten.json "library" oder für die Vorschau aus der Umgebung.
+// Im Repo bleibt sie leer, solange die Library nur im Tailnet läuft -- dessen Adresse gehört nicht in ein öffentliches Repo.
+const LIB = (process.env.LIBRARY_URL || cfg.library || '').replace(/\/$/, '');
+
 const esc = s => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
 function alleDateien(dir, basis = '') {
@@ -71,6 +75,8 @@ function adresse(rel) {
 
 // Adressen, die nicht ins Menü gehören (Entwurf, nur per Link) -- im öffentlichen Bau.
 let verborgen = new Set();
+// Entwürfe gibt es im öffentlichen Bau gar nicht: ihre Fußlinks fallen dann weg (nur-per-Link-Seiten wie Impressum bleiben).
+let verborgenFuss = new Set();
 function sichtbareNavigation(liste) {
   return liste.filter(p => !verborgen.has(p.href)).map(p => p.unter ? { ...p, unter: sichtbareNavigation(p.unter) } : p)
     .map(p => (p.unter && !p.unter.length) ? (({ unter, ...rest }) => rest)(p) : p);
@@ -100,11 +106,15 @@ function blogliste(artikel) {
 // Kopfknöpfe rechts oben (Pillen wie „Join us“ / „Sign in“) und Fußspalten kommen aus seiten.json, damit sie im
 // WebSpace über das Menü-Fenster änderbar bleiben. art: "blau" (Hauptknopf) oder leer (schwarz).
 function aktionen() {
-  return (cfg.aktionen || []).filter(a => a && a.text && a.href)
+  const knoepfe = (cfg.aktionen || []).filter(a => a && a.text && a.href)
     .map((a, n) => `<a class="pille${a.art === 'blau' ? ' blau' : ''}${n > 0 ? ' nur-breit' : ''}" href="${esc(a.href)}">${esc(a.text)}</a>`).join('');
+  // Anmelden als schlichter Textlink (Veiko, 18.12.: oben darf nichts dominant hervorstechen). Er erscheint erst, wenn der
+  // Library-Dienst antwortet -- in der Vorschau sofort, weil die abgeschottete Vorschau nichts abfragen darf.
+  const konto = LIB ? `<a class="konto-link" href="${esc(LIB)}/" data-pruefen="${esc(LIB)}/status"${VORSCHAU ? '' : ' hidden'}>Anmelden</a>` : '';
+  return knoepfe + konto;
 }
 function fuss() {
-  return (cfg.fuss || []).map(sp => `    <div><h5>${esc(sp.titel)}</h5><ul>${(sp.links || []).map(l =>
+  return (cfg.fuss || []).map(sp => `    <div><h5>${esc(sp.titel)}</h5><ul>${(sp.links || []).filter(l => !verborgenFuss.has(l.href)).map(l =>
     `<li><a href="${esc(l.href)}"${/^https?:/.test(l.href) ? ' target="_blank" rel="noopener"' : ''}>${esc(l.text)}</a></li>`).join('')}</ul></div>`).join('\n');
 }
 
@@ -153,6 +163,7 @@ function seiteBauen(s, artikel) {
     const f = path.join(WURZEL, 'daten', 'asi.json');
     if (fs.existsSync(f)) inhalt = `<script>window.ASI_ROH=${fs.readFileSync(f, 'utf8').trim().replace(/</g, '\\u003c')};</script>\n` + inhalt;
   }
+  inhalt = inhalt.replace(/\{\{library\}\}/g, esc(LIB));
   const st = stufe(s.kopf);
   if (VORSCHAU && st !== 'oeffentlich') {
     inhalt = `<div style="position:sticky;top:0;z-index:50;background:#7a4b00;color:#fff;font:600 14px/1.4 system-ui,sans-serif;padding:8px 16px;text-align:center">${HINWEIS[st]}</div>\n` + inhalt;
@@ -191,6 +202,7 @@ const alle = alleDateien(path.join(WURZEL, 'inhalt')).filter(f => f.endsWith('.h
 // Öffentlicher Bau: Entwürfe gibt es gar nicht; "nur per Link" wird gebaut, aber nirgends verlinkt.
 // Die Startseite ist immer öffentlich -- eine Website ohne Startseite wäre keine.
 const seiten = VORSCHAU ? alle : alle.filter(s => s.rel === 'index.html' || stufe(s.kopf) !== 'entwurf');
+if (!VORSCHAU) verborgenFuss = new Set(alle.filter(s => stufe(s.kopf) === 'entwurf').map(s => adresse(s.rel)));
 if (!VORSCHAU) verborgen = new Set(alle.filter(s => s.rel !== 'index.html' && stufe(s.kopf) !== 'oeffentlich').map(s => adresse(s.rel)));
 const oeffentlich = seiten.filter(s => s.rel === 'index.html' || stufe(s.kopf) === 'oeffentlich');
 const artikel = (VORSCHAU ? seiten : oeffentlich).filter(s => s.kopf.blog);

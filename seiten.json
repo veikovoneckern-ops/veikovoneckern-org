@@ -113,7 +113,12 @@
         {
           "text": "info@veikovoneckern.org",
           "href": "mailto:info@veikovoneckern.org"
-        },
+        }
+      ]
+    },
+    {
+      "titel": "Rechtliches",
+      "links": [
         {
           "text": "Impressum",
           "href": "/impressum"
@@ -121,8 +126,21 @@
         {
           "text": "Datenschutz",
           "href": "/datenschutz"
+        },
+        {
+          "text": "AGB",
+          "href": "/agb"
+        },
+        {
+          "text": "Widerruf",
+          "href": "/widerruf"
+        },
+        {
+          "text": "Verträge hier kündigen",
+          "href": "/abo-kuendigen"
         }
       ]
     }
-  ]
+  ],
+  "library": ""
 }
