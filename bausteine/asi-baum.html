@@ -1,6 +1,6 @@
 <!-- ASI Szenario-Tree, live aus daten/asi.json (das Werkstatt schreibt die Datei nach jedem Nachtlauf der ASI-Seite neu).
      Der Baum zeigt die Weichen (Tempo, Kontrolle, Macht, Anpassung) und die zwölf Szenarien bis zum Stichtag. Strichstärke
-     und die fließenden Lichtpunkte folgen der Wahrscheinlichkeit; die Farbe des Endes sagt, wie gut es für die Menschheit
+     (stark gespreizt, die drei wahrscheinlichsten Szenarien hervorgehoben) und die fließenden Lichtpunkte folgen der Wahrscheinlichkeit; die Farbe des Endes sagt, wie gut es für die Menschheit
      ausginge (grün gut … rot katastrophal). Ohne Daten steht das da -- es wird nichts erfunden.
      Mehrfach auf einer Seite einsetzbar (Bühne und ASI-Seite); das Skript läuft nur einmal. -->
 <div class="asi-baum" role="group" aria-label="ASI Szenario-Tree: Weichen und Szenarien mit ihren aktuellen Wahrscheinlichkeiten"><p class="asi-leer">Der Szenario-Tree wird geladen …</p></div>
@@ -17,11 +17,16 @@
 .asi-baum .kopfzeile { position: absolute; left: 22px; top: 18px; right: 22px; z-index: 1; display: flex; justify-content: space-between; gap: 12px; font-size: 13px; letter-spacing: .04em; color: rgba(219,229,255,.66); pointer-events: none; }
 @media (max-width: 600px) { .asi-baum .kopfzeile { font-size: 11px; left: 14px; right: 14px; top: 12px; } }
 .asi-baum .kopfzeile b { color: #fff; font-weight: 500; letter-spacing: .06em; }
-.asi-baum .schrift, .asi-baum .satz { paint-order: stroke; stroke: #060d33; stroke-width: 5px; stroke-linejoin: round; }
+/* Schrift auf den Ästen (19.12.2026): kein Schattenrand mehr -- der dunkle Rand verschmierte die Buchstaben auf dem
+   helleren Verlauf. Stattdessen liegt hinter jeder Astbeschriftung ein ruhiges, halbdurchsichtiges Schild (.schild). */
+.asi-baum .schild { fill: rgba(5,11,44,.78); stroke: rgba(219,229,255,.10); }
+.asi-baum .ast { transition: stroke-width .3s ease, stroke-opacity .3s ease; }
+.asi-baum .ast.top { filter: drop-shadow(0 0 5px currentColor); }
 .asi-baum .lauf { filter: drop-shadow(0 0 4px currentColor); }
 .asi-baum .blatt, .asi-baum .ast-knopf { cursor: pointer; }
 .asi-baum .ast-knopf:hover circle:not(.treffer), .asi-baum .ast-knopf:focus circle:not(.treffer) { r: 6; }
-.asi-baum text.ast-knopf:hover tspan { fill: #fff; }
+.asi-baum .ast-knopf:hover tspan { fill: #fff; }
+.asi-baum .ast-knopf:hover .schild { fill: rgba(11,30,110,.9); }
 .asi-baum .kopfzeile { align-items: center; }
 .asi-steuer { pointer-events: auto; display: inline-flex; gap: 4px; background: rgba(255,255,255,.08); border-radius: 999px; padding: 3px; }
 .asi-steuer button { font: inherit; font-size: 12.5px; letter-spacing: .03em; color: rgba(219,229,255,.85); background: none; border: 0; border-radius: 999px; padding: 5px 12px; cursor: pointer; }
@@ -45,7 +50,11 @@
   function zeichnen(box, dRoh) {
     var z = zustand(box), d = dRoh, vp = z.punkt != null && dRoh.verlauf && dRoh.verlauf[z.punkt];
     if (vp) d = Object.assign({}, dRoh, { szenarien: dRoh.szenarien.map(function (s) { return Object.assign({}, s, { p: vp[1][s.id] || 0, vor30: null }); }) });
-    var nachWkt = z.modus === 'wkt' || vp;
+    // Im Verlauf bleiben die Szenarien an ihrem Platz (19.12.2026, Veiko: die Positionen wechselten zu oft). Was sich
+    // Woche für Woche ändert, zeigen Strichstärke und die Hervorhebung der drei wahrscheinlichsten Szenarien.
+    // "nach Wahrscheinlichkeit" ordnet im Verlauf nach dem heutigen Stand, nicht nach der jeweiligen Woche.
+    var nachWkt = z.modus === 'wkt', ordnung = {};
+    dRoh.szenarien.forEach(function (s) { ordnung[s.id] = s.p || 0; });
     // schmal = hoher, schmaler Kasten (Telefon, eigene Seite): Baum senkrecht gestreckt. klein = wenig Platz in der
     // Breite: Zustands- und Kurzsätze fallen weg, die Schrift der Szenarien wird größer, damit sie lesbar bleibt.
     var klein = box.clientWidth < 560, schmal = klein && box.clientWidth / Math.max(1, box.clientHeight) < .9;
@@ -89,8 +98,12 @@
     // Blätter gleichmäßig senkrecht, innere Knoten in der Mitte ihrer Kinder
     var blaetter = []; (function samm(n) { if (n.blatt) blaetter.push(n); n.kinder.forEach(samm); })(wurzel);
     // nach Wahrscheinlichkeit (wie in der Werkstatt): die Szenarien stehen von oben nach unten nach ihrer Wahrscheinlichkeit,
-    // die Äste folgen ihnen -- im Verlauf sortiert sich der Baum so Woche für Woche um
-    if (nachWkt) blaetter.sort(function (a, c) { return c.p - a.p; });
+    // die Äste folgen ihnen (im Verlauf nach dem heutigen Stand, damit die Plätze ruhig bleiben)
+    if (nachWkt) blaetter.sort(function (a, c) { return ordnung[c.blatt.id] - ordnung[a.blatt.id]; });
+    // Die drei wahrscheinlichsten Szenarien der gezeigten Woche -- sie und die Äste dorthin werden hervorgehoben
+    var TOP = 3, top = {};
+    blaetter.slice().sort(function (a, c) { return c.p - a.p; }).slice(0, TOP).forEach(function (b, i) { top[b.blatt.id] = i + 1; });
+    var mitTop = {}; (function mark(n) { var t = n.blatt ? !!top[n.blatt.id] : n.kinder.map(mark).some(Boolean); mitTop[n.k] = t; return t; })(wurzel);
     var abst = (H - oben - unten) / blaetter.length;
     blaetter.forEach(function (b, i) { b.y = oben + abst * (i + .5); });
     var maxT = 4, xBlatt = schmal ? 470 : W - (klein ? 470 : 410);
@@ -103,7 +116,10 @@
       n.kinder.forEach(function (c) {
         var mx = (n.x + c.x) / 2, seg = 'C' + mx + ',' + n.y + ' ' + mx + ',' + c.y + ' ' + c.x + ',' + c.y;
         var dd = 'M' + n.x + ',' + n.y + ' ' + seg;
-        var p = el('path', { d: dd, 'class': 'ast', stroke: farbe(c), 'stroke-width': (0.8 + Math.sqrt(c.p) * 1.05).toFixed(2), 'stroke-opacity': c.blatt ? .85 : .5 });
+        // Strichstärke stärker gespreizt als vorher (Wurzel): 1 % ≈ 1,2 px, 10 % ≈ 3,6 px, 50 % ≈ 11 px -- so sieht man
+        // im Verlauf, wie Gewicht von einem Ast zum anderen wandert. Äste ohne eines der drei Top-Szenarien treten zurück.
+        var hoch = mitTop[c.k];
+        var p = el('path', { d: dd, 'class': 'ast' + (hoch && c.blatt ? ' top' : ''), stroke: farbe(c), color: farbe(c), 'stroke-width': (0.6 + Math.pow(Math.max(0, c.p), .75) * .53).toFixed(2), 'stroke-opacity': hoch ? (c.blatt ? .95 : .7) : (c.blatt ? .4 : .28) });
         ebene.appendChild(p);
         var l = p.getTotalLength ? p.getTotalLength() : 600; p.style.setProperty('--l', l); p.style.setProperty('--v', (c.tiefe * .22) + 's');
         var weiter = pfadBis + ' ' + seg; pfade[c.k] = weiter;
@@ -120,10 +136,13 @@
       if (!n.tiefe) g.appendChild(el('circle', { cx: n.x, cy: n.y, r: 13, fill: 'none', stroke: 'rgba(255,255,255,.35)' }));
       ebene.appendChild(g);
       if (!klein && n.tiefe) {
-        var t = el('text', { x: n.x + 8, y: n.y - 9, 'class': 'schrift ast-knopf', 'data-k': n.k, fill: 'rgba(219,229,255,.62)', 'font-size': 12.5 });
-        if (n.ast) t.appendChild(el('tspan', { x: n.x + 8, dy: -15, fill: '#fff', 'font-size': 13.5, 'font-weight': 500 }, n.ast));
-        t.appendChild(el('tspan', { x: n.x + 8, dy: n.ast ? 15 : 0 }, n.name + ' · ' + Math.round(n.p) + ' %'));
-        t.style.setProperty('--v', (n.tiefe * .22 + .4) + 's'); ebene.appendChild(t);
+        var sg = el('g', { 'class': 'schrift ast-knopf', 'data-k': n.k }); sg.style.setProperty('--v', (n.tiefe * .22 + .4) + 's');
+        var t = el('text', { x: n.x + 14, y: n.y - 12, fill: 'rgba(232,238,255,.9)', 'font-size': 12.5 });
+        if (n.ast) t.appendChild(el('tspan', { x: n.x + 14, dy: -15, fill: '#fff', 'font-size': 13.5, 'font-weight': mitTop[n.k] ? 600 : 500 }, n.ast));
+        t.appendChild(el('tspan', { x: n.x + 14, dy: n.ast ? 15 : 0 }, n.name + ' · ' + Math.round(n.p) + ' %'));
+        sg.appendChild(t); ebene.appendChild(sg);
+        // Schild hinter die Schrift, nach der gemessenen Textbreite
+        try { var bb = t.getBBox(); sg.insertBefore(el('rect', { x: bb.x - 7, y: bb.y - 3, width: bb.width + 14, height: bb.height + 6, rx: 6, 'class': 'schild' }), t); } catch (e) {}
       }
     });
     if (!klein) { var h = el('text', { x: wurzel.x - 6, y: wurzel.y + 32, fill: 'rgba(255,255,255,.8)', 'font-size': 13, 'class': 'schrift' }, 'Heute'); ebene.appendChild(h); }
@@ -133,12 +152,15 @@
       var s = b.blatt, f = TON[s.ton] || '#fff', g = el('g', { 'class': 'blatt', 'data-id': s.id, role: 'button', tabindex: '0', 'aria-label': s.name + ', ' + pz(s.p) + ' – Details' });
       // ganze Zeile anklickbar (19.12.2026): öffnet die Details des Szenarios
       g.appendChild(el('rect', { x: b.x - 10, y: b.y - (klein ? 22 : 18), width: W - b.x, height: klein ? 44 : 40, fill: 'transparent', 'class': 'treffer' })); g.style.setProperty('--v', (1 + i * .06) + 's');
-      g.appendChild(el('circle', { cx: b.x, cy: b.y, r: 5.5, fill: f }));
-      g.appendChild(el('rect', { x: b.x + 14, y: b.y + (klein ? 12 : 26), height: 2.5, rx: 1.2, width: Math.max(4, (s.p / maxP) * (W - b.x - 40)), fill: f, opacity: .45 }));
-      g.appendChild(el('text', { x: b.x + 14, y: b.y + 1, fill: '#fff', 'font-size': klein ? 24 : 17, 'font-weight': 600 }, pz(s.p)));
-      var name = el('text', { x: b.x + (klein ? 104 : 84), y: b.y + 1, fill: '#fff', 'font-size': klein ? 24 : 16.5 }, s.name.replace(/:.*$/, ''));
+      var rang = top[s.id], blass = rang ? 1 : .62;
+      g.appendChild(el('circle', { cx: b.x, cy: b.y, r: rang ? 7 : 5, fill: f }));
+      if (rang) g.appendChild(el('circle', { cx: b.x, cy: b.y, r: 11, fill: 'none', stroke: f, 'stroke-opacity': .5 }));
+      g.appendChild(el('rect', { x: b.x + 14, y: b.y + (klein ? 12 : 26), height: rang ? 3.5 : 2.5, rx: 1.2, width: Math.max(4, (s.p / maxP) * (W - b.x - 40)), fill: f, opacity: rang ? .8 : .35 }));
+      g.appendChild(el('text', { x: b.x + 14, y: b.y + 1, fill: '#fff', 'fill-opacity': blass, 'font-size': klein ? 24 : 17, 'font-weight': rang ? 700 : 500 }, pz(s.p)));
+      var name = el('text', { x: b.x + (klein ? 104 : 84), y: b.y + 1, fill: '#fff', 'fill-opacity': blass, 'font-size': klein ? 24 : 16.5, 'font-weight': rang ? 700 : 400 }, (rang ? rang + '. ' : '') + s.name.replace(/:.*$/, ''));
       g.appendChild(name);
       if (!klein) g.appendChild(el('text', { x: b.x + 84, y: b.y + 19, fill: 'rgba(219,229,255,.6)', 'font-size': 13, 'class': 'satz' }, s.satz));
+      // (satz ohne Schattenrand: dort liegt kein Ast darunter, der Rand machte die Schrift nur unscharf)
       var tr = s.vor30 == null ? null : s.p - s.vor30;
       if (!klein && tr != null && Math.abs(tr) >= .3) {
         g.appendChild(el('text', { x: W - 18, y: b.y + 1, 'text-anchor': 'end', fill: tr > 0 ? '#ffb0a0' : '#9fe7c4', 'font-size': klein ? 19 : 13 }, (tr > 0 ? '▲ ' : '▼ ') + Math.abs(tr).toLocaleString('de-DE', { maximumFractionDigits: 1 })));

@@ -44,10 +44,6 @@
     {
       "text": "Inspiration",
       "href": "/inspiration-blog/"
-    },
-    {
-      "text": "Über mich",
-      "href": "/ueber-mich"
     }
   ],
   "aktionen": [],
@@ -57,7 +53,7 @@
       "titel": "Kontakt",
       "links": [
         {
-          "text": "Über mich",
+          "text": "Über VEIKOVONECKERN.ORG",
           "href": "/ueber-mich"
         },
         {
