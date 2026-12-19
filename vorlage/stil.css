@@ -704,3 +704,22 @@ form.kuendigen[hidden], .kuendigen-ersatz[hidden] { display: none; }
   .folie:has(.folie-avatar) { grid-template-columns: 1fr; }
   .folie-medium.folie-avatar > video, .folie.aktiv .folie-medium.folie-avatar > video { left: 0; transform: none; height: 92%; }
 }
+
+/* Newsletter & Library auf der Inspiration-Seite (19.12.2026): ein ruhiger, aber deutlicher Streifen in
+   Signalblau direkt unter der Bühne. Erscheint nur, wenn die Library antwortet (data-lib-offen). */
+.abo-leiste { max-width: var(--breite); margin: 0 auto; padding: 40px var(--rand) 0; }
+.abo-leiste[hidden] { display: none; }
+.abo-innen { display: flex; align-items: center; justify-content: space-between; gap: 28px 48px; flex-wrap: wrap;
+  padding: 30px clamp(22px, 3vw, 44px); border-radius: 14px; background: var(--blau); color: #fff; }
+.abo-text { flex: 1 1 420px; min-width: 0; }
+.abo-ober { margin: 0 0 8px; font-size: 13px; letter-spacing: .1em; text-transform: uppercase; opacity: .8; }
+.abo-titel { margin: 0; font-size: clamp(21px, 2vw, 28px); line-height: 1.25; font-weight: 500; }
+.abo-unter { margin: 8px 0 0; font-size: 15px; line-height: 1.5; opacity: .85; }
+.abo-knoepfe { display: flex; gap: 12px; flex-wrap: wrap; }
+.abo-knopf { display: inline-block; padding: 12px 22px; border-radius: 999px; border: 1px solid rgba(255,255,255,.7);
+  color: #fff; text-decoration: none; font-size: 15px; font-weight: 500; white-space: nowrap; transition: background .2s, color .2s; }
+.abo-knopf.abo-voll { background: #fff; color: var(--blau); border-color: #fff; }
+@media (hover: hover) {
+  .abo-knopf:hover { background: rgba(255,255,255,.14); }
+  .abo-knopf.abo-voll:hover { background: rgba(255,255,255,.88); }
+}
