@@ -12,7 +12,7 @@ vorlage/          Rahmen: Kopf, Menü, Fuß, Gestaltung (stil.css)
 seiten.json       Menü, Name, Mailadresse
 bausteine/        interaktive Bausteine (Fragen, Personen, Lernverfahren …)
 bilder/, schrift/ Bilder, Videos, Schriften Inter und Outfit
-daten/            kleine Daten für Bausteine (asi.json, nachts von der Werkstatt)
+daten/            kleine Daten für Bausteine (asi.json, nachts erneuert)
 bauen.js          setzt alles zu fertigen Seiten in _site/ zusammen
 ```
 
@@ -83,7 +83,7 @@ die Technik (Wechsel, Reiter-Knöpfe, Pfeile) setzt die Vorlage selbst dazu.
 - **Zahlenleiste**: `<div class="zahlen"><div><b>42</b><span>Beschreibung</span><small>Quelle</small></div>…</div>`
 - **Aufruf-Band** am Seitenende: `<section class="aufruf"><div class="aufruf-innen"><div><h2>…</h2><p>…</p></div><a class="pille hell" href="/x">Knopf</a></div></section>`
 - **Neueste Beiträge** (Spotlight): `<!--blogauswahl 5-->`; im Blogkopf optional `"kategorie": "…"` (Vorgabe „Inspiration“).
-- **ASI live**: `<!--baustein asi-baum-->` zeichnet den Szenario-Tree aus `daten/asi.json` (das Werkstatt erneuert
+- **ASI live**: `<!--baustein asi-baum-->` zeichnet den Szenario-Tree aus `daten/asi.json` (wird nachts erneuert
   die Datei nachts). Jede Stelle mit `data-asi="…"` bekommt einen Live-Wert: `top-name`, `top-p`, `zweit-name`,
   `zweit-p`, `stand`, `meldungen`, `fazit`, `stichtag`, `stunden`, `eci`, `diffusion` (je mit `-beleg`).
 

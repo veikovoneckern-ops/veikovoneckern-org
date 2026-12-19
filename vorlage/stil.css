@@ -545,7 +545,7 @@ form.kuendigen[hidden], .kuendigen-ersatz[hidden] { display: none; }
 .abschnitt-kopf h2, .aufruf h2 { text-transform: uppercase; letter-spacing: .015em; font-size: clamp(28px, 3vw, 44px); }
 .thema-kopf h3 { text-transform: uppercase; letter-spacing: .04em; font-size: clamp(18px, 1.6vw, 22px); font-weight: 500; }
 @media (max-width: 1180px) { .nav a, .nav .klapp { font-size: 20px; letter-spacing: .05em; } .nav ul ul a { font-size: 15px; } }
-/* Anmelden: Personen-Symbol wie in der Werkstatt, bewusst als Textlink */
+/* Anmelden: Personen-Symbol, bewusst als Textlink */
 .konto-link { display: inline-flex; align-items: center; gap: 8px; opacity: .85; }
 .konto-link svg { width: 19px; height: 19px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
 

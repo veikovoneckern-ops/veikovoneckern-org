@@ -9,14 +9,14 @@
 // Kleinere "reihe" steht in der Übersicht weiter oben.
 // Optional "sichtbarkeit" (03.11.2026): "oeffentlich" (Vorgabe), "link" (gebaut und per Adresse
 // erreichbar, aber nicht im Menü, nicht in Blogliste und Sitemap, für Suchmaschinen gesperrt) oder
-// "entwurf" (im öffentlichen Bau gar nicht vorhanden, nur in der Vorschau der Werkstatt).
+// "entwurf" (im öffentlichen Bau gar nicht vorhanden, nur in der Vorschau des WebSpace).
 // Die Datei inhalt/x/y.html wird zu _site/x/y.html; GitHub Pages liefert sie
 // auch unter /x/y (ohne Endung) aus, so bleiben die alten Adressen gültig.
 const fs = require('fs');
 const path = require('path');
 
 const WURZEL = __dirname;
-// AUSGABE: eigener Ordner für die Vorschau in der Werkstatt (WebSpace), damit sie
+// AUSGABE: eigener Ordner für die Vorschau im WebSpace, damit sie
 // nicht mit einem Bau für die Veröffentlichung kollidiert.
 const AUS = path.join(WURZEL, process.env.AUSGABE || '_site');
 const cfg = JSON.parse(fs.readFileSync(path.join(WURZEL, 'seiten.json'), 'utf8'));
@@ -34,7 +34,7 @@ function mitBasis(html) {
     .replace(/(["'])\/bilder\//g, '$1' + BASIS + '/bilder/');
 }
 
-// Vorschau = jeder Bau mit eigenem Ausgabeordner (WebSpace in der Werkstatt). Der Bau für GitHub Pages
+// Vorschau = jeder Bau mit eigenem Ausgabeordner (WebSpace). Der Bau für GitHub Pages
 // setzt AUSGABE nicht -- nur dort fallen Entwürfe weg. Die Vorschau zeigt sie, mit Hinweis oben.
 const VORSCHAU = !!process.env.AUSGABE && process.env.AUSGABE !== '_site';
 const stufe = kopf => (kopf.sichtbarkeit === 'entwurf' || kopf.sichtbarkeit === 'link') ? kopf.sichtbarkeit : 'oeffentlich';
@@ -136,7 +136,7 @@ function blogauswahl(artikel, anzahl, schlicht) {
   }).join('') + '</div>';
 }
 
-// Farbe der Textfläche neben Bild oder Video (19.12.2026): gemessen von der Werkstatt beim Bau (daten/flaechenfarben.json,
+// Farbe der Textfläche neben Bild oder Video (19.12.2026): gemessen vom WebSpace beim Bau (daten/flaechenfarben.json,
 // webspace.flaechenfarben_schreiben), hier fest in die Seite geschrieben -- so stimmt sie auch dort, wo der Browser
 // keine Pixel lesen darf (abgeschottete Vorschau). Blöcke mit eigenem data-farbe bleiben unberührt.
 let FLAECHEN = {};
@@ -179,7 +179,7 @@ function seiteBauen(s, artikel) {
     if (!fs.existsSync(f)) throw new Error(`${s.rel}: Baustein "${name}" fehlt (bausteine/${name}.html)`);
     return `<div class="baustein">\n${fs.readFileSync(f, 'utf8').replace(/\n$/, '')}\n</div>`;
   });
-  // ASI-Daten direkt in die Seite (nur wo sie gebraucht werden): die abgeschottete Vorschau in der Werkstatt darf keine
+  // ASI-Daten direkt in die Seite (nur wo sie gebraucht werden): die abgeschottete Vorschau im WebSpace darf keine
   // Datei nachladen, und auf GitHub Pages wird ohnehin bei jeder neuen daten/asi.json neu gebaut.
   if (/data-asi=|class="asi-baum"/.test(inhalt)) {
     const f = path.join(WURZEL, 'daten', 'asi.json');
@@ -236,7 +236,7 @@ for (const s of seiten) {
 }
 kopieren(path.join(WURZEL, 'bilder'), path.join(AUS, 'bilder'));
 kopieren(path.join(WURZEL, 'schrift'), path.join(AUS, 'schrift'));
-// daten/: kleine Dateien, die Bausteine zur Laufzeit lesen (z. B. daten/asi.json für den ASI-Baum, nachts von der Werkstatt erneuert)
+// daten/: kleine Dateien, die Bausteine zur Laufzeit lesen (z. B. daten/asi.json für den ASI-Baum, nachts erneuert)
 kopieren(path.join(WURZEL, 'daten'), path.join(AUS, 'daten'));
 fs.writeFileSync(path.join(AUS, 'stil.css'), mitBasis(fs.readFileSync(path.join(WURZEL, 'vorlage', 'stil.css'), 'utf8')));
 if (fs.existsSync(path.join(WURZEL, 'CNAME'))) fs.copyFileSync(path.join(WURZEL, 'CNAME'), path.join(AUS, 'CNAME'));
@@ -247,7 +247,7 @@ const urls = oeffentlich.map(s => `  <url><loc>${cfg.domain}${adresse(s.rel)}</l
 fs.writeFileSync(path.join(AUS, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls}\n</urlset>\n`);
 fs.writeFileSync(path.join(AUS, 'robots.txt'), `User-agent: *\nAllow: /\nSitemap: ${cfg.domain}/sitemap.xml\n`);
 
-// Leerer Seitenrahmen für den Editor in der Werkstatt: Kopf, Menü, Fuß und Gestaltung
+// Leerer Seitenrahmen für den Editor im WebSpace: Kopf, Menü, Fuß und Gestaltung
 // wie auf der echten Seite, an Stelle des Inhalts die Marke <!--EDITOR-->.
 if (process.env.EDITOR_RAHMEN) {
   fs.writeFileSync(path.join(AUS, '_editor.html'), mitBasis(seiteBauen({ rel: '_editor.html', kopf: { titel: 'Editor' }, inhalt: '<!--EDITOR-->' }, artikel)));
@@ -256,6 +256,31 @@ if (process.env.EDITOR_RAHMEN) {
 // 404-Seite
 fs.writeFileSync(path.join(AUS, '404.html'), mitBasis(seiteBauen({ rel: '404.html', kopf: { titel: 'Seite nicht gefunden' },
   inhalt: '<div class="fliess"><h1>Seite nicht gefunden</h1><p>Diese Seite gibt es nicht (mehr). <a href="/">Zur Startseite</a></p></div>' }, artikel)));
+
+// Wortwahl (19.12.2026, Veiko: „Auf der Webseite darf nirgendwo das Wort Werkstatt erwähnt werden“): jede ausgelieferte
+// Textdatei wird durchsucht, auch Kommentare im Quelltext. Im öffentlichen Bau bricht ein Fund ab -- dann
+// veröffentlicht GitHub nichts und die bisherige Seite bleibt stehen. Die Vorschau warnt nur. Der WebSpace ersetzt das
+// Wort schon beim Speichern; diese Prüfung fängt ab, was an ihm vorbei ins Repo kommt.
+{
+  const WORT = /c[o]ckpit/i;
+  const funde = [];
+  const durch = (ordner) => {
+    for (const e of fs.readdirSync(ordner, { withFileTypes: true })) {
+      const p = path.join(ordner, e.name);
+      if (e.isDirectory()) durch(p);
+      else if (/\.(html|json|css|js|txt|xml|svg)$/i.test(e.name)) {
+        const t = fs.readFileSync(p, 'utf8');
+        const m = t.match(WORT);
+        if (m) funde.push(path.relative(AUS, p).replace(/\\/g, '/') + ': …' + t.slice(Math.max(0, m.index - 40), m.index + 47).replace(/\s+/g, ' ') + '…');
+      }
+    }
+  };
+  durch(AUS);
+  if (funde.length) {
+    console.error('Das Wort „Werkstatt“ steht in ' + funde.length + ' ausgelieferten Datei(en):\n  ' + funde.slice(0, 20).join('\n  '));
+    if (!VORSCHAU) { console.error('Abgebrochen: so wird nicht veröffentlicht.'); process.exit(1); }
+  }
+}
 
 const nichtOeff = alle.length - oeffentlich.length;
 console.log(`${seiten.length} Seiten gebaut (${artikel.length} Blogartikel)` + (nichtOeff ? `, ${nichtOeff} nicht öffentlich` + (VORSCHAU ? ' (in der Vorschau mit Hinweis)' : '') : '') + ` -> ${path.basename(AUS)}/`);

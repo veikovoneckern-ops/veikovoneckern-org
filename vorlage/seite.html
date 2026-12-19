@@ -151,13 +151,13 @@
   });
 })();
 
-// ASI-Daten (daten/asi.json, nachts von der Werkstatt erneuert): einmal laden, wenn die Seite sie braucht. Jede Stelle mit
+// ASI-Daten (daten/asi.json, nachts erneuert): einmal laden, wenn die Seite sie braucht. Jede Stelle mit
 // data-asi="…" bekommt ihren Wert; der Baum-Baustein hört auf das Ereignis „asi-daten“. Fehlt die Datei, bleibt der
 // Text im Editor stehen und es wird nichts geraten.
 (function () {
   var stellen = document.querySelectorAll('[data-asi]');
   if (!stellen.length && !document.querySelector('.asi-baum')) return;
-  // Adresse neben stil.css, damit es auch in der Vorschau der Werkstatt (Unterordner) gefunden wird
+  // Adresse neben stil.css, damit es auch in der Vorschau (Unterordner) gefunden wird
   var quelle = (document.querySelector('link[rel="stylesheet"]') || {}).href;
   quelle = quelle ? quelle.replace(/stil\.css.*$/, 'daten/asi.json') : '/daten/asi.json';
   (window.ASI_ROH ? Promise.resolve(window.ASI_ROH) : fetch(quelle, { cache: 'no-cache' }).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })).then(function (d) {
