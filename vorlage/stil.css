@@ -536,3 +536,13 @@ form.kuendigen[hidden], .kuendigen-ersatz[hidden] { display: none; }
 .folie.flaeche-hell .folie-text::before { background: radial-gradient(circle, rgba(255,255,255,.5), transparent 60%); }
 .thema-buehne.flaeche-hell { color: var(--text); }
 [data-lib-offen][hidden], [data-lib-zu][hidden] { display: none; }
+
+/* Großbuchstaben (19.12.2026, Veiko): das ganze Menü oben und alle Abschnittsüberschriften */
+.nav a, .nav .klapp, .konto-link { text-transform: uppercase; letter-spacing: .06em; font-size: 14px; font-weight: 500; }
+.nav ul ul a { font-size: 13.5px; }
+.abschnitt-kopf h2, .aufruf h2 { text-transform: uppercase; letter-spacing: .015em; font-size: clamp(28px, 3vw, 44px); }
+.thema-kopf h3 { text-transform: uppercase; letter-spacing: .04em; font-size: clamp(18px, 1.6vw, 22px); font-weight: 500; }
+@media (max-width: 1180px) { .nav a, .nav .klapp { font-size: 20px; letter-spacing: .05em; } .nav ul ul a { font-size: 15px; } }
+/* Anmelden: Personen-Symbol wie in der Werkstatt, bewusst als Textlink */
+.konto-link { display: inline-flex; align-items: center; gap: 8px; opacity: .85; }
+.konto-link svg { width: 19px; height: 19px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
