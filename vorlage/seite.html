@@ -185,7 +185,10 @@ window.asiHauptweg = function (d) {
       'top-name': sz[0].name.replace(/:.*$/, ''), 'top-p': zahl(sz[0].p, 1) + ' %', 'top-satz': sz[0].satz,
       // Veränderung gegenüber dem Stand vor 30 Tagen; fehlt der alte Wert, bleibt die Stelle leer statt eine Null zu behaupten
       'top-trend': sz[0].vor30 == null ? '' : (sz[0].p >= sz[0].vor30 ? '▲ ' : '▼ ') + zahl(Math.abs(sz[0].p - sz[0].vor30), 1) + ' Pkt. in 30 Tagen',
-      'haupt-name': hw.name, 'haupt-p': zahl(hw.p, 1) + ' %', 'rest-p': zahl(hw.rest_p, 1) + ' %',
+      'haupt-name': hw.name, 'haupt-p': zahl(hw.p, 1) + ' %', 'haupt-zustand': hw.zustand_name || '',
+      // Veränderung des Zweigs in 30 Tagen = Summe seiner Szenarien damals gegen heute; fehlt ein alter Wert, bleibt es leer
+      'haupt-trend': (function () { var alt = 0, jetzt = 0; for (var i = 0; i < sz.length; i++) { if (sz[i].vor30 == null) return ''; alt += sz[i].vor30; jetzt += sz[i].p || 0; }
+        return sz.length ? (jetzt >= alt ? '▲ ' : '▼ ') + zahl(Math.abs(jetzt - alt), 1) + ' Pkt. in 30 Tagen' : ''; })(), 'rest-p': zahl(hw.rest_p, 1) + ' %',
       'zweit-name': sz[1].name.replace(/:.*$/, ''), 'zweit-p': zahl(sz[1].p, 1) + ' %',
       'stand': new Date(d.zeit * 1000).toLocaleDateString('de-DE', { day: 'numeric', month: 'long', year: 'numeric' }),
       'meldungen': zahl(d.meldungen, 0), 'fazit': d.fazit, 'stichtag': d.stichtag,
