@@ -596,7 +596,8 @@ form.kuendigen[hidden], .kuendigen-ersatz[hidden] { display: none; }
 
 /* Fuß als eine schmale Zeile: links das Copyright, rechts Kontakt und Rechtliches */
 .fuss-zeile { max-width: var(--breite); margin: 0 auto; padding: 16px var(--rand); display: flex; align-items: center; justify-content: space-between; gap: 10px 28px; flex-wrap: wrap; }
-.fuss-zeile p { margin: 0; font-size: 13px; letter-spacing: .06em; color: var(--text-leise); }
+/* © wie die Links rechts (19.12.2026, Veiko: „genauso groß … gleiche Stärke und Farbe“) */
+.fuss-zeile p { margin: 0; font-size: 14px; letter-spacing: .06em; color: var(--text); font-weight: 500; text-transform: uppercase; }
 .fuss-zeile nav { display: flex; flex-wrap: wrap; gap: 6px 24px; }
 .fuss-zeile a { font-size: 14px; text-decoration: none; color: var(--text); text-transform: uppercase; letter-spacing: .06em; font-weight: 500; }
 .fuss-zeile a:hover { color: var(--blau); }
