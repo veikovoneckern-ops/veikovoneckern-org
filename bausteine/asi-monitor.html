@@ -104,6 +104,23 @@
     zeigen(); planen();
   }
 
+  // ---- Rangliste neben der Lage (19.12.2026): die fünf wahrscheinlichsten Szenarien mit Veränderung in 30 Tagen. Ein Klick
+  // holt den Baum ins Bild und öffnet dort dieselbe Erklärung wie ein Klick auf das Blatt -- kein zweites Fenster.
+  function rangliste(ol) {
+    var sz = (D.szenarien || []).slice().sort(function (a, b) { return (b.p || 0) - (a.p || 0); }).slice(0, +(ol.dataset.asiRang || 5) || 5);
+    if (!sz.length) { ol.innerHTML = '<li class="leer">Noch keine Szenarien berechnet.</li>'; return; }
+    ol.innerHTML = sz.map(function (z, n) {
+      var tr = z.vor30 == null ? '' : (z.p >= z.vor30 ? '▲ ' : '▼ ') + zahl(Math.abs(z.p - z.vor30)) + ' Pkt.';
+      return '<li><button data-rang="' + esc(z.id) + '"><span class="rang-nr">' + (n + 1) + '</span><span class="rang-name"><i style="background:' + (TON[z.ton] || '#888') + '"></i>'
+        + esc(z.name.replace(/:.*$/, '')) + '</span><span class="rang-p">' + zahl(z.p) + ' %</span><span class="rang-satz">' + esc(z.satz || '') + '</span><span class="rang-trend">' + tr + '</span></button></li>';
+    }).join('');
+    ol.addEventListener('click', function (e) {
+      var b = e.target.closest('[data-rang]'); if (!b) return;
+      var box = document.querySelector('[data-asi-steuerung]'); if (box) box.scrollIntoView({ block: 'center', behavior: 'smooth' });
+      document.dispatchEvent(new CustomEvent('asi-szenario', { detail: b.dataset.rang }));
+    });
+  }
+
   // ---- Erklärung im Baumfenster
   function panel(html) {
     var huelle = document.querySelector('[data-asi-steuerung]'); if (!huelle) return;
@@ -155,6 +172,7 @@
   function los(d) {
     D = d; (d.szenarien || []).forEach(function (z) { NAME[z.id] = z.name; SZ[z.id] = z; });
     document.querySelectorAll('.asi-meldungen').forEach(band);
+    document.querySelectorAll('[data-asi-rang]').forEach(rangliste);
     document.addEventListener('asi-szenario', function (e) { if (e.detail) szenario(e.detail); });
     document.addEventListener('asi-ast', function (e) { ast(e.detail); });
     var h = location.hash.slice(1); if (SZ[h]) setTimeout(function () {

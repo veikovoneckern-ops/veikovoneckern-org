@@ -599,13 +599,40 @@ form.kuendigen[hidden], .kuendigen-ersatz[hidden] { display: none; }
 .fuss-zeile a { font-size: 14px; text-decoration: none; color: var(--text); text-transform: uppercase; letter-spacing: .06em; font-weight: 500; }
 .fuss-zeile a:hover { color: var(--blau); }
 
-/* KI-Monitor: oben die Lage des Tages, direkt darunter der Baum */
-.monitor-kopf { max-width: var(--breite); margin: 0 auto; padding: 32px var(--rand) 8px; }
-.monitor-kopf h1 { font-size: clamp(30px, 3.4vw, 52px); max-width: 26ch; margin: 6px 0 14px; }
-.monitor-kopf .monitor-p { color: var(--text-leise); }
-.monitor-lage { font-size: clamp(17px, 1.3vw, 20px); line-height: 1.55; max-width: 72ch; margin: 0 0 10px; }
-.monitor-kurz { font-size: 15px; color: var(--text-leise); max-width: 72ch; margin: 0; }
-.abschnitt.monitor-baum { padding-top: 18px; }
+/* KI-Monitor (19.12.2026): der Baum ist der Hauptakteur und steht direkt unter einem schmalen Kopf, die Lage darunter */
+.monitor-kopf { max-width: var(--breite); margin: 0 auto; padding: 28px var(--rand) 18px; }
+.monitor-kopf .artikel-kat { margin: 0; font-size: 13px; letter-spacing: .08em; text-transform: uppercase; color: var(--blau); font-weight: 600; }
+.monitor-kopf h1 { font-size: clamp(30px, 3.2vw, 48px); line-height: 1.1; letter-spacing: -.025em; margin: 8px 0 10px; }
+.monitor-kurz { font-size: clamp(16px, 1.2vw, 18px); line-height: 1.5; color: var(--text-leise); max-width: 70ch; margin: 0; }
+.monitor-baum { max-width: calc(var(--breite) + 160px); margin: 0 auto; padding: 0 var(--rand); }
+.monitor-baum .asi-gross { height: min(82vh, 860px); min-height: 560px; border-radius: 18px; overflow: hidden; box-shadow: 0 30px 70px -30px rgba(6,19,92,.55); }
+.monitor-legende { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 18px; margin: 14px 4px 0; font-size: 14px; color: var(--text-leise); }
+.monitor-legende i { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 6px; vertical-align: -1px; }
+.monitor-legende-text { flex: 1 1 320px; }
+.monitor-marke { margin: 0 0 10px; font-size: 13px; letter-spacing: .08em; text-transform: uppercase; color: var(--text-leise); font-weight: 600; }
+.monitor-marke-abstand { margin-top: clamp(40px, 4vw, 64px); }
+.monitor-lage-abschnitt { padding-top: clamp(48px, 5vw, 80px); }
+.monitor-raster { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); gap: clamp(28px, 4vw, 72px); align-items: start; }
+.monitor-lage-text h2 { margin: 0; font-size: clamp(30px, 3vw, 44px); line-height: 1.12; letter-spacing: -.025em; }
+.monitor-lage-text h2 .monitor-top-name { display: block; color: var(--text); hyphens: manual; }
+.monitor-gross { margin: 10px 0 6px; font-size: clamp(44px, 4.6vw, 68px); font-weight: 300; line-height: 1; letter-spacing: -.035em; color: var(--blau); font-variant-numeric: tabular-nums; }
+.monitor-gross small { font-size: 16px; letter-spacing: 0; color: var(--text-leise); font-weight: 400; margin-left: 10px; vertical-align: middle; }
+.monitor-satz { margin: 0 0 18px; font-size: clamp(18px, 1.4vw, 21px); font-weight: 500; }
+.monitor-fazit { margin: 0; font-size: 17px; line-height: 1.65; color: #2a2a2e; max-width: 68ch; }
+.monitor-rang { background: var(--flaeche); border-radius: 16px; box-shadow: 0 0 0 1px var(--linie); padding: 22px 24px 18px; }
+.monitor-rang ol { list-style: none; margin: 0; padding: 0; counter-reset: rang; }
+.monitor-rang li { border-bottom: 1px solid var(--linie); }
+.monitor-rang li.leer { padding: 10px 0; color: var(--text-leise); border: 0; }
+.monitor-rang button { display: grid; grid-template-columns: 26px 1fr auto; gap: 2px 10px; align-items: baseline; width: 100%; padding: 11px 0; background: none; border: 0; text-align: left; font: inherit; color: inherit; cursor: pointer; }
+.monitor-rang button:hover .rang-name { color: var(--blau); }
+.monitor-rang .rang-nr { font-size: 14px; color: var(--text-hauch); font-variant-numeric: tabular-nums; }
+.monitor-rang .rang-name { font-size: 16.5px; font-weight: 500; }
+.monitor-rang .rang-name i { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 8px; vertical-align: 1px; }
+.monitor-rang .rang-p { font-size: 16.5px; font-variant-numeric: tabular-nums; text-align: right; }
+.monitor-rang .rang-satz, .monitor-rang .rang-trend { grid-column: 2; font-size: 13.5px; color: var(--text-leise); }
+.monitor-rang .rang-trend { grid-column: 3; text-align: right; white-space: nowrap; }
+.monitor-rang-fuss { margin: 12px 0 0; font-size: 13.5px; color: var(--text-leise); }
+@media (max-width: 900px) { .monitor-raster { grid-template-columns: 1fr; } .monitor-baum .asi-gross { height: 74vh; min-height: 480px; border-radius: 12px; } }
 
 /* Blogübersicht: Filter nach Kategorie */
 .blog-filter { display: flex; flex-wrap: wrap; gap: 8px; max-width: var(--breite); margin: 0 auto; padding: 40px var(--rand) 0; }

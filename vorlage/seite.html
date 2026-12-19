@@ -155,6 +155,8 @@
     var u = d.uhren || {};
     var werte = {
       'top-name': sz[0].name.replace(/:.*$/, ''), 'top-p': zahl(sz[0].p, 1) + ' %', 'top-satz': sz[0].satz,
+      // Veränderung gegenüber dem Stand vor 30 Tagen; fehlt der alte Wert, bleibt die Stelle leer statt eine Null zu behaupten
+      'top-trend': sz[0].vor30 == null ? '' : (sz[0].p >= sz[0].vor30 ? '▲ ' : '▼ ') + zahl(Math.abs(sz[0].p - sz[0].vor30), 1) + ' Pkt. in 30 Tagen',
       'zweit-name': sz[1].name.replace(/:.*$/, ''), 'zweit-p': zahl(sz[1].p, 1) + ' %',
       'stand': new Date(d.zeit * 1000).toLocaleDateString('de-DE', { day: 'numeric', month: 'long', year: 'numeric' }),
       'meldungen': zahl(d.meldungen, 0), 'fazit': d.fazit, 'stichtag': d.stichtag,

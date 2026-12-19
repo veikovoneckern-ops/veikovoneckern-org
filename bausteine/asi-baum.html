@@ -75,7 +75,7 @@
       + (steuern ? '<span class="asi-steuer" role="group" aria-label="Ansicht"><button data-modus="weg"' + (z.modus === 'weg' && z.punkt == null ? ' class="an"' : '') + '>nach Weg</button>'
         + '<button data-modus="wkt"' + (z.modus === 'wkt' && z.punkt == null ? ' class="an"' : '') + '>nach Wahrscheinlichkeit</button>'
         + '<button data-modus="verlauf"' + (z.punkt != null ? ' class="an"' : '') + '>' + (z.uhr ? '❚❚ Anhalten' : '▶ Verlauf') + '</button></span>' : '')
-      + '<span>' + (vp ? 'Woche vom ' : 'Stand ') + tag + '</span>';
+      + '<span>' + (vp ? 'Woche bis ' : 'Stand ') + tag + '</span>';
     box.appendChild(kz);
     if (steuern && dRoh.verlauf && z.punkt != null) {
       var reg = document.createElement('input'); reg.type = 'range'; reg.className = 'asi-regler'; reg.min = 0; reg.max = dRoh.verlauf.length - 1; reg.value = z.punkt;

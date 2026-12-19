@@ -1,23 +1,47 @@
 <!--seite
 {
   "titel": "KI-Monitor",
-  "beschreibung": "Wohin führt der Weg zur Superintelligenz? Zwölf Szenarien bis 2035, täglich neu berechnet aus aktuellen Meldungen und Messreihen."
+  "beschreibung": "Wohin führt der Weg zur Superintelligenz? Zwölf Szenarien bis 2035, jede Nacht neu berechnet aus aktuellen Meldungen und Messreihen."
 }
 -->
 
+<!-- Aufbau seit 19.12.2026 (Veiko: „Der Hauptakteur auf dieser Seite ist der KI-Szenario-Tree. Der sollte sofort oben
+     die Aufmerksamkeit auf sich ziehen“): ein schmaler Kopf, dann sofort der Baum. Die Lage des Tages steht darunter in zwei
+     Spalten -- links der wahrscheinlichste Weg mit dem Text der Nacht, rechts die Rangliste. Danach die Meldungen, die
+     Uhren und die Erklärung. Vorher stand ein langer Lagetext über dem Baum und schob ihn aus dem ersten Bildschirm. -->
+
 <section class="monitor-kopf">
-  <p class="artikel-kat">KI-Monitor · Die Lage · Stand <span data-asi="stand">…</span></p>
-  <h1>Am wahrscheinlichsten ist heute <span data-asi="top-name">…</span> <span class="monitor-p">(<span data-asi="top-p">…</span>)</span></h1>
-  <p class="monitor-lage" data-asi="fazit"></p>
-  <p class="monitor-kurz">Zwölf Szenarien bis <span data-asi="stichtag">2035</span>, jede Nacht neu berechnet aus aktuellen Meldungen und Messreihen. Danach folgen <span data-asi="zweit-name">…</span> (<span data-asi="zweit-p">…</span>) und die übrigen Wege.</p>
+  <p class="artikel-kat">KI-Monitor · Stand <span data-asi="stand">…</span></p>
+  <h1>Wohin führt der Weg zur Superintelligenz?</h1>
+  <p class="monitor-kurz">Zwölf Szenarien bis <span data-asi="stichtag">2035</span>, jede Nacht neu berechnet aus aktuellen Meldungen und Messreihen. Ein Klick auf einen Ast oder ein Szenario zeigt, was dahintersteht.</p>
 </section>
 
-<section class="abschnitt monitor-baum">
+<section class="monitor-baum">
+  <div class="asi-gross" data-asi-steuerung><!--baustein asi-baum--></div>
+  <p class="monitor-legende">
+    <span><i style="background:#1f9d63"></i>gut</span><span><i style="background:#c99a12"></i>gemischt</span><span><i style="background:#d02a43"></i>katastrophal</span>
+    <span class="monitor-legende-text">Strichstärke und Lichtpunkte zeigen die Wahrscheinlichkeit, die Pfeile die Veränderung in 30 Tagen. Ausgewertet: <span data-asi="meldungen">…</span> Meldungen.</span>
+  </p>
+</section>
+
+<section class="abschnitt monitor-lage-abschnitt">
+  <div class="monitor-raster">
+    <div class="monitor-lage-text">
+      <p class="monitor-marke">Die Lage</p>
+      <h2>Am wahrscheinlichsten:<span class="monitor-top-name" data-asi="top-name">…</span></h2>
+      <p class="monitor-gross"><span data-asi="top-p">…</span> <small data-asi="top-trend"></small></p>
+      <p class="monitor-satz" data-asi="top-satz"></p>
+      <p class="monitor-fazit" data-asi="fazit"></p>
+    </div>
+    <aside class="monitor-rang">
+      <p class="monitor-marke">Die fünf wahrscheinlichsten Wege</p>
+      <ol data-asi-rang><li class="leer">Wird geladen …</li></ol>
+      <p class="monitor-rang-fuss">Alle zwölf Szenarien stehen im Baum oben.</p>
+    </aside>
+  </div>
+  <p class="monitor-marke monitor-marke-abstand">Meldungen, die zuletzt etwas bewegt haben</p>
   <!--baustein asi-monitor-->
-  <div class="asi-gross" data-asi-steuerung style="height:min(84vh,820px);min-height:560px"><!--baustein asi-baum--></div>
-  <p style="font-size:15px;color:var(--text-leise);margin-top:14px">Strichstärke und Lichtpunkte folgen der Wahrscheinlichkeit. Die Farbe des Endes sagt, wie es für die Menschheit ausginge: grün gut, gelb gemischt, rot katastrophal. Die Pfeile zeigen die Veränderung gegenüber dem Stand vor 30 Tagen. Ausgewertet wurden <span data-asi="meldungen">…</span> Meldungen. Ein Klick auf einen Ast oder ein Szenario zeigt, was dahintersteht; oben im Baum lässt er sich nach Weg oder nach Wahrscheinlichkeit ordnen und der Verlauf der letzten zwölf Monate abspielen.</p>
 </section>
-
 
 <section class="abschnitt">
   <div class="abschnitt-kopf">
@@ -27,14 +51,15 @@
     </div>
   </div>
   <div class="zahlen">
-    <div><b><span data-asi="stunden">–</span> Std.</b><span>Arbeit, die die besten Modelle selbstständig zur Hälfte schaffen</span><small data-asi="stunden-beleg"></small></div>
-    <div><b data-asi="eci">–</b><span>Fähigkeitsindex von Epoch AI über mehr als 50 Tests</span><small data-asi="eci-beleg"></small></div>
-    <div><b data-asi="diffusion">–</b><span>der Unternehmen nutzen KI bereits</span><small data-asi="diffusion-beleg"></small></div>
+    <div><b><span data-asi="stunden">–</span> Std.</b><span>So lang dürfen Aufgaben sein, die die besten Modelle in jedem zweiten Fall selbstständig lösen</span><small data-asi="stunden-beleg"></small></div>
+    <div><b data-asi="eci">–</b><span>Punkte im Fähigkeitsindex von Epoch AI, gebildet aus mehr als 50 Tests</span><small data-asi="eci-beleg"></small></div>
+    <div><b data-asi="diffusion">–</b><span>der Unternehmen setzen KI bereits ein</span><small data-asi="diffusion-beleg"></small></div>
   </div>
 </section>
 
 <div class="fliess">
 <h2>Wie der Baum entsteht</h2>
-<p>Der Baum folgt vier Weichen: Wie schnell entwickelt sich KI (Tempo)? Bleiben die stärksten Systeme steuerbar (Kontrolle)? Wer verfügt über sie (Macht)? Und wer hat etwas davon (Anpassung)? Die Grundwahrscheinlichkeiten sind an veröffentlichten Prognosen ausgerichtet. Jede Nacht liest das Werkstatt aktuelle Meldungen und verschiebt die Gewichte – ältere Meldungen zählen mit der Zeit weniger.</p>
+<p>Der Baum folgt vier Weichen: Wie schnell entwickelt sich KI (Tempo)? Bleiben die stärksten Systeme steuerbar (Kontrolle)? Wer verfügt über sie (Macht)? Und wer hat etwas davon (Anpassung)? Am Ende jedes Weges steht eines von zwölf Szenarien. Seine Farbe sagt, wie es für die Menschheit ausginge: grün gut, gelb gemischt, rot katastrophal.</p>
+<p>Die Grundwahrscheinlichkeiten sind an veröffentlichten Prognosen ausgerichtet. Jede Nacht liest das Werkstatt aktuelle Meldungen und verschiebt damit die Gewichte; ältere Meldungen zählen mit der Zeit weniger. Oben im Baum lässt er sich nach Weg oder nach Wahrscheinlichkeit ordnen, und der Verlauf der letzten zwölf Monate lässt sich abspielen.</p>
 <p>Alle Werte sind begründete Schätzungen, keine Vorhersagen. Sie sollen zeigen, in welche Richtung sich die Lage bewegt, und zum Gespräch darüber einladen, welche Zukunft wir wollen.</p>
 </div>
