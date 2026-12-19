@@ -29,7 +29,10 @@
 {{inhalt}}
 </main>
 <footer class="fuss">
-  <div class="fuss-zeile"><p>© {{jahr}} VEIKOVONECKERN.ORG</p><nav aria-label="Kontakt und Rechtliches">{{fuss}}</nav></div>
+  <!-- Jahr (19.12.2026, Veiko: „immer automatisch das aktuelle Jahr“): beim Bauen eingesetzt und im Browser noch einmal
+       auf das laufende Jahr gesetzt -- so stimmt es auch, wenn die Seite über den Jahreswechsel nicht neu gebaut wurde. -->
+  <div class="fuss-zeile"><p>© <span data-jahr>{{jahr}}</span></p><nav aria-label="Kontakt und Rechtliches">{{fuss}}</nav></div>
+  <script>document.querySelectorAll('[data-jahr]').forEach(function (e) { e.textContent = new Date().getFullYear(); });</script>
 </footer>
 <script>
 // Kopf: dünne Linie, sobald gescrollt wird. Menü auf Telefon und Tablet; Untermenüs per Tippen.

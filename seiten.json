@@ -53,12 +53,8 @@
       "titel": "Kontakt",
       "links": [
         {
-          "text": "Über VEIKOVONECKERN.ORG",
+          "text": "VEIKOVONECKERN.ORG",
           "href": "/ueber-mich"
-        },
-        {
-          "text": "info@veikovoneckern.org",
-          "href": "mailto:info@veikovoneckern.org"
         }
       ]
     },

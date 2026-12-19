@@ -585,7 +585,7 @@ form.kuendigen[hidden], .kuendigen-ersatz[hidden] { display: none; }
 .fuss-zeile { max-width: var(--breite); margin: 0 auto; padding: 16px var(--rand); display: flex; align-items: center; justify-content: space-between; gap: 10px 28px; flex-wrap: wrap; }
 .fuss-zeile p { margin: 0; font-size: 13px; letter-spacing: .06em; color: var(--text-leise); }
 .fuss-zeile nav { display: flex; flex-wrap: wrap; gap: 6px 24px; }
-.fuss-zeile a { font-size: 14px; text-decoration: none; color: var(--text); }
+.fuss-zeile a { font-size: 14px; text-decoration: none; color: var(--text); text-transform: uppercase; letter-spacing: .06em; font-weight: 500; }
 .fuss-zeile a:hover { color: var(--blau); }
 
 /* KI-Monitor: oben die Lage des Tages, direkt darunter der Baum */
