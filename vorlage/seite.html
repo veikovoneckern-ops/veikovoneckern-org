@@ -151,6 +151,23 @@
   });
 })();
 
+// Hauptweiche (19.12.2026): zuerst der stärkste Zustand der ersten Weiche (Tempo), erst
+// dahinter die Szenarien nach Wahrscheinlichkeit. Vorher galt das einzeln wahrscheinlichste der zwölf Szenarien -- das
+// konnte aus einem schwächeren Ast stammen, nur weil sich der stärkere auf mehr Szenarien verteilt. Die Rangliste nutzt
+// dieselbe Funktion. Liefern die Daten den Hauptweg mit, gilt der; sonst wird er hier aus den Weichen gerechnet.
+window.asiHauptweg = function (d) {
+  var sz = (d.szenarien || []).slice().sort(function (a, b) { return (b.p || 0) - (a.p || 0); });
+  var hw = d.hauptweg && d.hauptweg.zustand ? d.hauptweg : null, wid = hw ? hw.weiche : (sz[0] && sz[0].weg[0][0]);
+  var w = (d.weichen || {})[wid];
+  if (!hw && w) {
+    var z = w.zustaende.slice().sort(function (a, b) { return (b[2] || 0) - (a[2] || 0); })[0];
+    if (z) hw = { weiche: wid, zustand: z[0], zustand_name: z[1], p: z[2], name: (d.ast_namen || {})[wid + ':' + z[0]] || z[1] };
+  }
+  if (!hw) return { name: '', p: null, drin: sz, rest_p: null };
+  var drin = sz.filter(function (s) { return s.weg[0][0] === hw.weiche && s.weg[0][1] === hw.zustand; });
+  return { name: hw.name, zustand_name: hw.zustand_name, p: hw.p, drin: drin.length ? drin : sz, rest_p: hw.p == null ? null : 100 - hw.p };
+};
+
 // ASI-Daten (daten/asi.json, nachts erneuert): einmal laden, wenn die Seite sie braucht. Jede Stelle mit
 // data-asi="…" bekommt ihren Wert; der Baum-Baustein hört auf das Ereignis „asi-daten“. Fehlt die Datei, bleibt der
 // Text im Editor stehen und es wird nichts geraten.
@@ -162,12 +179,13 @@
   quelle = quelle ? quelle.replace(/stil\.css.*$/, 'daten/asi.json') : '/daten/asi.json';
   (window.ASI_ROH ? Promise.resolve(window.ASI_ROH) : fetch(quelle, { cache: 'no-cache' }).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })).then(function (d) {
     var zahl = function (x, st) { return x == null ? '–' : x.toLocaleString('de-DE', { minimumFractionDigits: st, maximumFractionDigits: st }); };
-    var sz = d.szenarien.slice().sort(function (a, b) { return b.p - a.p; });
+    var hw = window.asiHauptweg(d), sz = hw.drin;
     var u = d.uhren || {};
     var werte = {
       'top-name': sz[0].name.replace(/:.*$/, ''), 'top-p': zahl(sz[0].p, 1) + ' %', 'top-satz': sz[0].satz,
       // Veränderung gegenüber dem Stand vor 30 Tagen; fehlt der alte Wert, bleibt die Stelle leer statt eine Null zu behaupten
       'top-trend': sz[0].vor30 == null ? '' : (sz[0].p >= sz[0].vor30 ? '▲ ' : '▼ ') + zahl(Math.abs(sz[0].p - sz[0].vor30), 1) + ' Pkt. in 30 Tagen',
+      'haupt-name': hw.name, 'haupt-p': zahl(hw.p, 1) + ' %', 'rest-p': zahl(hw.rest_p, 1) + ' %',
       'zweit-name': sz[1].name.replace(/:.*$/, ''), 'zweit-p': zahl(sz[1].p, 1) + ' %',
       'stand': new Date(d.zeit * 1000).toLocaleDateString('de-DE', { day: 'numeric', month: 'long', year: 'numeric' }),
       'meldungen': zahl(d.meldungen, 0), 'fazit': d.fazit, 'stichtag': d.stichtag,

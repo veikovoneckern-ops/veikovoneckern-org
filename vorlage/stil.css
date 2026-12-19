@@ -618,6 +618,8 @@ form.kuendigen[hidden], .kuendigen-ersatz[hidden] { display: none; }
 .monitor-raster { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); gap: clamp(28px, 4vw, 72px); align-items: start; }
 .monitor-lage-text h2 { margin: 0; font-size: clamp(30px, 3vw, 44px); line-height: 1.12; letter-spacing: -.025em; }
 .monitor-lage-text h2 .monitor-top-name { display: block; color: var(--text); hyphens: manual; }
+.monitor-haupt { margin: 0 0 14px; font-size: clamp(17px, 1.3vw, 19px); color: var(--text-leise); }
+.monitor-haupt b { color: var(--text); font-weight: 600; }
 .monitor-gross { margin: 10px 0 6px; font-size: clamp(44px, 4.6vw, 68px); font-weight: 300; line-height: 1; letter-spacing: -.035em; color: var(--blau); font-variant-numeric: tabular-nums; }
 .monitor-gross small { font-size: 16px; letter-spacing: 0; color: var(--text-leise); font-weight: 400; margin-left: 10px; vertical-align: middle; }
 .monitor-satz { margin: 0 0 18px; font-size: clamp(18px, 1.4vw, 21px); font-weight: 500; }

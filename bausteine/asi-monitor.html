@@ -107,7 +107,8 @@
   // ---- Rangliste neben der Lage (19.12.2026): die fünf wahrscheinlichsten Szenarien mit Veränderung in 30 Tagen. Ein Klick
   // holt den Baum ins Bild und öffnet dort dieselbe Erklärung wie ein Klick auf das Blatt -- kein zweites Fenster.
   function rangliste(ol) {
-    var sz = (D.szenarien || []).slice().sort(function (a, b) { return (b.p || 0) - (a.p || 0); }).slice(0, +(ol.dataset.asiRang || 5) || 5);
+    // Nur die Szenarien hinter der Hauptweiche (19.12.2026), in derselben Rechnung wie „Die Lage“ (window.asiHauptweg)
+    var sz = (window.asiHauptweg ? window.asiHauptweg(D).drin : (D.szenarien || []).slice().sort(function (a, b) { return (b.p || 0) - (a.p || 0); })).slice(0, +(ol.dataset.asiRang || 5) || 5);
     if (!sz.length) { ol.innerHTML = '<li class="leer">Noch keine Szenarien berechnet.</li>'; return; }
     ol.innerHTML = sz.map(function (z, n) {
       var tr = z.vor30 == null ? '' : (z.p >= z.vor30 ? '▲ ' : '▼ ') + zahl(Math.abs(z.p - z.vor30)) + ' Pkt.';
