@@ -23,9 +23,9 @@
   --blue-soft:#eef3f8;
   --line:#e3e3e6;
   --tile-soft:#f4f5f8;
-  --grad:linear-gradient(135deg,#7a5152 0%,#a85f63 50%,#c16e76 100%);
-  --shadow-sm:0 2px 10px rgba(122,81,82,.08);
-  --shadow-md:0 16px 40px -14px rgba(122,81,82,.34);
+  --grad:linear-gradient(135deg,#06135c 0%,#0b3bff 55%,#3a63ff 100%);
+  --shadow-sm:0 2px 10px rgba(11,59,255,.08);
+  --shadow-md:0 16px 40px -14px rgba(11,59,255,.34);
   --radius:18px;
   --maxw:1120px;
 
@@ -64,7 +64,7 @@
 .kwf .sec-sub{max-width:680px;color:var(--ink-soft);font-size:1.02rem}
 
 /* =========================================================
-   1) HORIZONTALER 8-SCHRITTE-PROZESS
+   1) HORIZONTALER SCHRITTE-PROZESS
    ========================================================= */
 .kwf .process{margin-top:0}
 
@@ -103,7 +103,7 @@
 .kwf .node:hover .bubble{transform:translateY(-4px);border-color:var(--rose);color:var(--clay)}
 .kwf .node.active .bubble{
   background:var(--grad);color:#fff;border-color:transparent;
-  box-shadow:0 12px 26px -8px rgba(168,95,99,.6);
+  box-shadow:0 12px 26px -8px rgba(11,59,255,.45);
   transform:translateY(-4px) scale(1.06);
 }
 .kwf .node.active .bubble::after{
@@ -144,6 +144,9 @@
   font-size:.74rem;font-weight:700;letter-spacing:.13em;text-transform:uppercase;
   margin-bottom:9px;display:flex;align-items:center;gap:8px;
 }
+.kwf .block.warn{grid-column:1/-1;background:#fff;border-style:dashed;border-color:#c9d3ff}
+.kwf .block.warn h4{color:var(--clay-deep)}
+.kwf .block.warn p{color:var(--ink-soft)}
 .kwf .block.general h4{color:var(--clay)}
 .kwf .block.example h4{color:var(--blue)}
 .kwf .block h4 .ic{width:18px;height:18px;flex:none}
@@ -171,7 +174,7 @@
 @keyframes kwf-fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 
 /* =========================================================
-   2) 7 KERNPRINZIPIEN – INTERAKTIVE KACHELN
+   2) GRUNDSAETZE – INTERAKTIVE KACHELN
    ========================================================= */
 .kwf .principles{margin-top:64px}
 .kwf .hint{font-size:.85rem;color:var(--ink-soft);margin-top:6px;display:inline-flex;align-items:center;gap:7px;font-weight:600}
@@ -247,11 +250,11 @@
 
 <div class="kwf">
 
-  <!-- ============ TEIL 1: 8-SCHRITTE-PROZESS ============ -->
+  <!-- ============ TEIL 1: SCHRITTE ZUM KI-WORKFLOW ============ -->
   <section class="process reveal">
-    <span class="eyebrow"><span class="dot"></span>Der Bauplan</span>
-    <h2 class="sec-title">Der <em>8-Schritte-Prozess</em> zum Bauen von KI-Workflows</h2>
-    <p class="sec-sub">Vom Ziel bis zur wiederverwendbaren Vorlage — durchgängig am Praxisbeispiel „Unternehmens-Performance vs. Wettbewerber“. Tippe auf einen Schritt.</p>
+    <span class="eyebrow"><span class="dot"></span>Der Bauplan · Stand Dezember 2026</span>
+    <h2 class="sec-title">In <em>7 Schritten</em> zum KI-Workflow, der wirklich läuft</h2>
+    <p class="sec-sub">Ein Ablauf aus Modellen, Werkzeugen und Prüfstellen, der verlässlich wiederholbar ist — durchgängig am Praxisbeispiel „Unternehmens-Performance vs. Wettbewerber“. Tippe auf einen Schritt.</p>
 
     <div class="rail-scroll">
       <div class="rail" id="kwfRail"></div>
@@ -262,11 +265,11 @@
     </div>
   </section>
 
-  <!-- ============ TEIL 2: 7 KERNPRINZIPIEN ============ -->
+  <!-- ============ TEIL 2: GRUNDSAETZE ============ -->
   <section class="principles reveal">
     <span class="eyebrow"><span class="dot"></span>Das Fundament</span>
-    <h2 class="sec-title">Die <em>7 Kernprinzipien</em></h2>
-    <p class="sec-sub">Diese Prinzipien machen aus chaotischem Prompten ein robustes, reproduzierbares System.</p>
+    <h2 class="sec-title">Die <em>8 Grundsätze</em> für KI-Workflows heute</h2>
+    <p class="sec-sub">Gute Prompts sind nicht mehr der Engpass. Entscheidend ist, was ein Modell zu sehen bekommt, was es tun darf und wer sein Ergebnis prüft.</p>
     <span class="hint">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12a9 9 0 1 0 9-9" /><polyline points="3 3 3 8 8 8" /></svg>
       Tippe auf eine Kachel, um sie umzudrehen
@@ -282,55 +285,60 @@
   if(!root || !root.classList || !root.classList.contains('kwf')) root=document.querySelector('.kwf');
 
   var STEPS = [
-    { t:"Ziel exakt definieren", lbl:"Ziel definieren",
-      g:"Schreibe ein einziges, messbares Ziel in einem Satz.",
+    { t:"Ergebnis und Abnahme festlegen", lbl:"Ergebnis & Abnahme",
+      g:"Beschreibe in einem Satz, was am Ende vorliegen soll — und lege gleich daneben fest, woran Du ein gutes Ergebnis erkennst. Schreib drei bis fünf echte Prüffälle auf, bevor Du irgendetwas baust: Sie sind später Dein Maßstab.",
       type:"quote",
-      ex:"Vergleiche die Performance meines Unternehmens mit allen relevanten Wettbewerbern. Nutze meine eigenen Umsatz- und Profitabilitätsdaten pro Land. Identifiziere auch bisher übersehene Wettbewerber und liefere eine management-taugliche Benchmarking-Analyse mit Handlungsempfehlungen." },
-    { t:"Task-Breakdown (Zerlegung)", lbl:"Task-Breakdown",
-      g:"Zerlege das Ziel in 4–8 unabhängige Subtasks. Frage dich: Was kann parallel laufen? Was muss sequentiell passieren?",
+      ex:"Ein Benchmarking meiner Länderergebnisse gegen alle relevanten Wettbewerber, das der Vorstand in zehn Minuten lesen kann. Abnahme: jede Zahl hat eine Quelle, kein bekannter Wettbewerber fehlt, jede Empfehlung ist begründet.",
+      warn:"Losbauen ohne Abnahmekriterien. Dann entscheidet am Ende das Bauchgefühl, ob der Workflow „funktioniert“ — und jede Änderung ist ein Blindflug." },
+    { t:"Die einfachste Bauform wählen", lbl:"Bauform wählen",
+      g:"Nicht jede Aufgabe braucht einen Agenten. Prüfe in dieser Reihenfolge: Reicht ein einzelner, gut ausgestatteter Aufruf? Dann eine feste Kette von Schritten (Workflow)? Erst wenn der Weg wirklich nicht vorab planbar ist, darf ein Agent selbst entscheiden, was als Nächstes kommt.",
       type:"list",
-      ex:["Wettbewerber identifizieren & validieren","Eigene Daten aufbereiten","Wettbewerber-Daten sammeln","Direkten Vergleich durchführen","Kritisch prüfen & ergänzen","Professionellen Report erstellen"] },
-    { t:"Rollen & Fenster zuweisen", lbl:"Rollen & Fenster",
-      g:"Gib jedem Subtask eine klare Rolle und ein eigenes Fenster bzw. einen eigenen Agenten.",
-      type:"text",
-      ex:"6 Fenster mit klaren Rollen: Competitor Scout, Internal Data Preparer, Benchmarking Analyst, Strategic Reviewer u. a. — kein Fenster macht alles." },
-    { t:"Standard-Prompt-Template festlegen", lbl:"Prompt-Template",
-      g:"Definiere ein einheitliches Prompt-Format für alle Fenster.",
-      type:"text",
-      ex:"Jedes der 6 Fenster nutzt dasselbe 5-Punkte-Schema: Rolle + Aufgabe + Eingabe + Ausgabe-Format + Erfolgs-Kriterien." },
-    { t:"Informationsfluss & Übergaben definieren", lbl:"Informationsfluss",
-      g:"Lege fest, wie Daten von einem Fenster ins nächste gelangen.",
+      ex:["Wettbewerber finden: Agent mit Websuche — der Suchweg ist nicht planbar","Eigene Zahlen aufbereiten: fester Schritt ohne Modell, reine Datenverarbeitung","Vergleich und Bericht: feste Kette mit klaren Übergaben"],
+      warn:"Alles einem Agenten überlassen, „weil es moderner ist“. Mehr Autonomie heißt mehr Kosten, mehr Laufzeit und mehr Stellen, an denen es unbemerkt schiefgeht." },
+    { t:"Den Ablauf zerlegen", lbl:"Ablauf zerlegen",
+      g:"Teile die Arbeit in Schritte mit genau einer Aufgabe und einem klar beschriebenen Ergebnis. Trenne, was ein Programm sicher erledigt (Rechnen, Sortieren, Formatieren), von dem, wofür es Urteilsvermögen braucht. Markiere, was parallel laufen kann.",
       type:"list",
-      ex:["Nach Fenster 1 + 2 → Ergebnisse zusammen in Fenster 3","Nach Fenster 3 → saubere Tabelle in Fenster 4","Nach Fenster 4 → komplette Analyse in Fenster 5","Feedback aus 5 → ggf. zurück zu 4 oder direkt zu 6"] },
-    { t:"Feedback-Schleifen einbauen", lbl:"Feedback-Schleifen",
-      g:"Plane mindestens eine explizite Review-Runde ein.",
-      type:"text",
-      ex:"Fenster 5 (Strategic Reviewer) ist die eingebaute Feedback-Schleife. Bei Bedarf geht es zurück zu Fenster 4." },
-    { t:"Testlauf & Optimierung", lbl:"Testlauf & Optimierung",
-      g:"Führe den Workflow einmal komplett durch und notiere Verbesserungspotenzial.",
-      type:"text",
-      ex:"Nach dem ersten Durchlauf merkst du z. B., dass du bei manchen Wettbewerbern bessere Quellen brauchst oder die Länder-Daten tiefer aufschlüsseln musst." },
-    { t:"Als Template speichern", lbl:"Template speichern",
-      g:"Speichere den gesamten Workflow (Rollen, Prompts, Reihenfolge, Übergaben) als wiederverwendbare Vorlage.",
-      type:"text",
-      ex:"Du sicherst den 6-Fenster-Workflow als „Wettbewerbs-Benchmarking v1“ — und startest ihn bei der nächsten Quartalsanalyse in 5 Minuten neu." }
+      ex:["Parallel: Wettbewerber recherchieren · eigene Daten je Land aufbereiten","Danach: Kennzahlen gegenüberstellen (Programm, kein Modell)","Danach: Ursachen und Muster deuten (Modell)","Zuletzt: Bericht mit Empfehlungen schreiben"],
+      warn:"Rechenarbeit vom Sprachmodell erledigen lassen. Umsätze addiert ein Programm fehlerfrei — ein Modell nur meistens." },
+    { t:"Den Kontext gestalten", lbl:"Kontext gestalten",
+      g:"Die Qualität hängt heute weniger an der Formulierung als daran, was das Modell zu sehen bekommt. Gib jedem Schritt genau die Unterlagen, Daten und Regeln, die er braucht — nicht mehr. Lange Bestände werden gezielt durchsucht statt komplett mitgeschickt; Zwischenergebnisse gehen als strukturierte Daten weiter, nicht als Fließtext.",
+      type:"list",
+      ex:["Recherche-Schritt sieht: Branche, Länderliste, Ausschlusskriterien","Analyse-Schritt sieht: die geprüfte Kennzahlentabelle — nicht die Rohrecherche","Bericht-Schritt sieht: Analyse, Zielgruppe, Vorlage für Vorstandsunterlagen"],
+      warn:"Einfach alles hineinkippen. Ein überfülltes Kontextfenster macht Modelle unaufmerksam: Wichtiges wird übersehen, Unwichtiges übergewichtet." },
+    { t:"Werkzeuge anbinden — mit minimalen Rechten", lbl:"Werkzeuge & Rechte",
+      g:"Modelle arbeiten heute mit echten Werkzeugen: Websuche, Dateiablage, Datenbanken, Code-Ausführung, Fachsysteme — oft über standardisierte Konnektoren wie das Model Context Protocol (MCP). Jeder Schritt bekommt nur die Werkzeuge und Rechte, die er braucht. Lesen ist der Normalfall, Schreiben die Ausnahme.",
+      type:"list",
+      ex:["Recherche: Websuche, nur lesend","Datenaufbereitung: Lesezugriff auf den Controlling-Export, Rechnen per Code","Bericht: darf eine Datei anlegen — aber nichts versenden"],
+      warn:"Einem Agenten pauschal Zugriff auf Mailpostfach, Laufwerk und Systeme geben. Fremde Webinhalte können Anweisungen enthalten, die ein Modell für Deine hält." },
+    { t:"Prüfstellen und Freigaben einbauen", lbl:"Prüfen & Freigeben",
+      g:"Jedes wichtige Ergebnis wird von einer zweiten, unabhängigen Instanz geprüft — einem anderen Modell, einer anderen Rolle oder einer festen Regel. Und überall dort, wo etwas Folgen hat (Versand, Zahlung, Veröffentlichung, Änderung im System), entscheidet ein Mensch.",
+      type:"list",
+      ex:["Prüfer kontrolliert: hat jede Zahl eine Quelle, stimmt sie mit der Quelle überein?","Gegenstimme sucht gezielt nach übersehenen Wettbewerbern und schwachen Schlüssen","Du gibst den Bericht frei, bevor er an den Vorstand geht"],
+      warn:"Das Modell sein eigenes Ergebnis bewerten lassen. Wer sich selbst prüft, findet seine eigenen Fehler selten." },
+    { t:"Messen, betreiben, verbessern", lbl:"Messen & betreiben",
+      g:"Lass den Workflow gegen Deine Prüffälle aus Schritt 1 laufen — nach jeder Änderung und bei jedem Modellwechsel erneut. Protokolliere, was jeder Schritt gesehen, getan und gekostet hat. Dann wird aus dem Versuch ein Werkzeug: mit Versionsstand, festen Auslösern (Zeitplan oder Ereignis) und austauschbaren Modellen.",
+      type:"list",
+      ex:["Prüflauf mit den Vorquartalen: findet der Workflow die bekannten Wettbewerber und Zahlen?","Läuft automatisch, sobald die Quartalszahlen vorliegen","Ein neues Modell kommt erst in den Betrieb, wenn es die Prüffälle mindestens genauso gut besteht"],
+      warn:"Nach dem ersten gelungenen Durchlauf aufhören zu messen. Modelle, Quellen und Daten ändern sich — ohne Prüffälle merkst Du nicht, wann die Qualität kippt." }
   ];
 
   var PRINCIPLES = [
-    { t:"Modularität", teaser:"Jeder Schritt ist ein eigenständiges, abgeschlossenes Modul.",
-      apply:"Der Workflow ist in 6 klare Module (Fenster) geteilt: Research, Datenaufbereitung, Intelligence, Benchmarking, Review, Report." },
-    { t:"Spezialisierung", teaser:"Jedes Fenster hat genau eine klare Rolle.",
-      apply:"Competitor Scout, Internal Data Preparer, Benchmarking Analyst usw. — kein Fenster macht alles." },
-    { t:"Informationsfluss", teaser:"Explizite Übergaben zwischen den Modulen.",
-      apply:"Immer „### OUTPUT FÜR NÄCHSTES MODUL ###“ plus klare Datenübergabe." },
-    { t:"Iterative Schleifen", teaser:"Mindestens eine Feedback-Runde einbauen.",
-      apply:"Nach dem Benchmarking kommt der Strategic Reviewer — bei Bedarf wird zurück zu Fenster 4 gesprungen." },
-    { t:"Standardisierung", teaser:"Immer dieselbe Prompt-Struktur & dasselbe Format.",
-      apply:"Jedes Fenster nutzt dasselbe 5-Punkte-Prompt-Template." },
-    { t:"Dokumentation", teaser:"Workflow sofort als wiederverwendbares Template sichern.",
-      apply:"Am Ende wird der gesamte 6-Fenster-Workflow als Vorlage gespeichert." },
-    { t:"Messbarkeit", teaser:"Vorher definieren, wann der Workflow „erfolgreich“ ist.",
-      apply:"Erfolg = management-tauglicher Report mit klaren Handlungsempfehlungen + vollständiger Wettbewerber-Liste." }
+    { t:"So einfach wie möglich", teaser:"Erst ein Aufruf, dann eine Kette, erst zuletzt ein Agent.",
+      apply:"Nur die Wettbewerbersuche arbeitet als Agent. Alles andere ist eine feste, vorhersehbare Kette." },
+    { t:"Kontext vor Prompt", teaser:"Was ein Modell sieht, zählt mehr als wie Du fragst.",
+      apply:"Jeder Schritt bekommt genau seine Unterlagen — die Analyse sieht die geprüfte Tabelle, nicht die Rohrecherche." },
+    { t:"Programm, wo möglich", teaser:"Rechnen, Sortieren, Formatieren macht Code — nicht das Modell.",
+      apply:"Kennzahlen je Land werden per Code gegenübergestellt. Das Modell deutet nur, was die Zahlen zeigen." },
+    { t:"Strukturierte Übergaben", teaser:"Schritte reichen Daten in festem Format weiter, keine Fließtexte.",
+      apply:"Die Recherche liefert eine Tabelle: Wettbewerber, Land, Kennzahl, Quelle, Abrufdatum." },
+    { t:"Geringste Rechte", teaser:"Jeder Schritt darf nur, was er für seine Aufgabe braucht.",
+      apply:"Kein Schritt darf Mails senden oder Systeme ändern. Der Bericht wird nur als Datei abgelegt." },
+    { t:"Unabhängig prüfen", teaser:"Eine zweite Instanz kontrolliert jedes wichtige Ergebnis.",
+      apply:"Ein Prüfer gleicht jede Zahl mit ihrer Quelle ab, eine Gegenstimme sucht nach Lücken." },
+    { t:"Mensch entscheidet, wo es zählt", teaser:"Freigabe vor allem, was Folgen hat.",
+      apply:"Der Bericht geht erst nach Deiner Freigabe an den Vorstand — mit allen Quellen zum Nachsehen." },
+    { t:"Messbar und austauschbar", teaser:"Feste Prüffälle machen Qualität sichtbar und Modelle ersetzbar.",
+      apply:"Neue Modelle müssen die Prüffälle der Vorquartale bestehen, bevor sie eingesetzt werden." }
   ];
 
   var rail=root.querySelector('#kwfRail');
@@ -357,18 +365,19 @@
     panelInner.innerHTML=
       '<div class="fade">'+
         '<div class="p-top">'+
-          '<span class="p-step">Schritt '+(i+1)+' / 8</span>'+
+          '<span class="p-step">Schritt '+(i+1)+' / '+STEPS.length+'</span>'+
           '<span class="p-title">'+s.t+'</span>'+
         '</div>'+
         '<div class="p-grid">'+
-          '<div class="block general"><h4>Allgemein</h4><p>'+s.g+'</p></div>'+
+          '<div class="block general"><h4>Worum es geht</h4><p>'+s.g+'</p></div>'+
           '<div class="block example">'+
             '<h4><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7c.6.5 1 1.3 1 2.1V18h6v-1.2c0-.8.4-1.6 1-2.1A7 7 0 0 0 12 2z"/></svg>Im Praxisbeispiel</h4>'+
             exHtml+
           '</div>'+
+          (s.warn ? '<div class="block warn"><h4><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3 2 21h20L12 3z"/><line x1="12" y1="10" x2="12" y2="14"/><line x1="12" y1="17.5" x2="12" y2="17.6"/></svg>Typischer Fehler</h4><p>'+s.warn+'</p></div>' : '')+
         '</div>'+
         '<div class="p-nav">'+
-          '<span class="progress">'+(i+1)+' von 8 Schritten</span>'+
+          '<span class="progress">'+(i+1)+' von '+STEPS.length+' Schritten</span>'+
           '<div class="btns">'+
             '<button class="nbtn" id="kwfPrev"'+(i===0?' disabled':'')+'>← Zurück</button>'+
             '<button class="nbtn primary" id="kwfNext">'+(i===STEPS.length-1?'Fertig ✓':'Weiter →')+'</button>'+
@@ -415,7 +424,7 @@
           '<span class="tile-close" role="button" aria-label="Schließen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="5" y1="5" x2="19" y2="19"/><line x1="19" y1="5" x2="5" y2="19"/></svg></span>'+
           '<h3><span class="bnum">'+(i+1)+'</span>'+p.t+'</h3>'+
           '<p>'+p.teaser+'</p>'+
-          '<div class="apply"><span class="lbl">Im Wettbewerbs-Beispiel</span><p>'+p.apply+'</p></div>'+
+          '<div class="apply"><span class="lbl">Im Benchmarking-Beispiel</span><p>'+p.apply+'</p></div>'+
         '</div>'+
       '</div>';
     tile.addEventListener('click',function(){
