@@ -70,11 +70,11 @@ p { margin: 0 0 1em; }
 .kopf.gescrollt { box-shadow: 0 1px 0 var(--linie); }
 .kopf-innen {
   height: 100%; margin: 0 auto; padding: 0 var(--rand);
-  display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 24px;
+  display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 28px;
 }
-.marke { grid-column: 2; display: block; }
+.marke { grid-column: 1; display: block; }
 .marke img { height: 46px; width: auto; mix-blend-mode: multiply; }
-.nav { grid-column: 1; grid-row: 1; }
+.nav { grid-column: 2; grid-row: 1; justify-self: start; }
 .nav > ul { display: flex; gap: 2px; list-style: none; margin: 0; padding: 0; flex-wrap: nowrap; }
 .nav li { position: relative; }
 .nav a, .nav .klapp {
@@ -220,6 +220,11 @@ p { margin: 0 0 1em; }
 .bildkarte:hover img { transform: scale(1.06); }
 .bildkarte span { position: absolute; z-index: 1; left: 24px; right: 24px; bottom: 22px; font-size: clamp(22px, 2vw, 30px); line-height: 1.15; letter-spacing: -.02em; }
 .bildkarte small { display: block; font-size: 14px; letter-spacing: .02em; opacity: .8; margin-bottom: 8px; }
+.ueber-raster { display: grid; grid-template-columns: minmax(280px, 5fr) 7fr; gap: clamp(28px, 4vw, 64px); align-items: center; }
+.ueber-video { background: #fff; aspect-ratio: 4 / 4.4; overflow: hidden; }
+.ueber-video video { width: 100%; height: 100%; object-fit: cover; object-position: 50% 15%; }
+.ueber h1 { margin: 6px 0 0; }
+@media (max-width: 900px) { .ueber-raster { grid-template-columns: 1fr; } }
 .kachelraster { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 20px; }
 .band-steuer { display: flex; align-items: center; gap: 10px; justify-content: flex-end; margin-top: 18px; }
 
@@ -315,6 +320,7 @@ p { margin: 0 0 1em; }
 .fliess { max-width: 860px; margin: 0 auto; padding: clamp(40px, 5vw, 72px) var(--rand) 48px; }
 .fliess > :first-child { margin-top: 0; }
 .fliess h2 { font-size: clamp(30px, 3vw, 44px); }
+.recht h2 { font-size: clamp(22px, 2vw, 28px); margin-top: 1.6em; }
 .fliess p, .fliess li { color: #2a2a2e; }
 .fliess ul, .fliess ol { padding-left: 1.3em; margin: 0 0 1em; }
 .fliess figure { margin: 36px 0; }
@@ -370,6 +376,15 @@ p { margin: 0 0 1em; }
 .blogkopf { max-width: 860px; margin: 0 auto; padding: 48px var(--rand) 0; }
 .blogkopf a { font-size: 15px; color: var(--text-leise); text-decoration: none; }
 .blogkopf h1 { font-size: clamp(34px, 4vw, 56px); margin: .4em 0 0; letter-spacing: -.03em; }
+.blogkopf .artikel-kat { margin: 34px 0 0; font-size: 15px; color: var(--blau); }
+.blogkopf .artikel-kat + h1 { margin-top: 8px; }
+.artikel > .fliess { padding-top: 28px; }
+.artikel > .fliess > p:first-child { font-size: clamp(20px, 1.8vw, 24px); line-height: 1.45; letter-spacing: -.01em; color: var(--text); }
+.artikel-mehr { border-top: 1px solid var(--linie); margin-top: 40px; }
+/* Bild, das auf ein Video verlinkt: die Vorschaubilder tragen ihr Abspielzeichen schon selbst, deshalb nur ein sanfter Zoom */
+.fliess figure > a[href*="youtu"] { position: relative; display: block; overflow: hidden; }
+.fliess figure > a[href*="youtu"] img { transition: transform 1s var(--weich); }
+.fliess figure > a[href*="youtu"]:hover img { transform: scale(1.03); }
 .blogband { align-items: flex-end; padding: 0 0 44px; }
 .blogband .blogzurueck { font-size: 15px; color: rgba(255,255,255,.88); text-decoration: none; }
 .blogband .blogzurueck:hover { color: #fff; }

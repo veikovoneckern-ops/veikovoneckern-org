@@ -110,12 +110,12 @@ function fuss() {
 
 // Spotlight auf der Startseite: <!--blogauswahl 5--> setzt die neuesten Beiträge ein (Reihenfolge wie in der
 // Blogübersicht). Der erste erscheint als blaue Karte, die ersten beiden groß -- wie „Spotlight“ bei weforum.org.
-function blogauswahl(artikel, anzahl) {
+function blogauswahl(artikel, anzahl, schlicht) {
   const liste = [...artikel].sort((a, b) => (a.kopf.blog.reihe ?? 999) - (b.kopf.blog.reihe ?? 999)).slice(0, anzahl);
   return '<div class="spot">' + liste.map((a, n) => {
-    const b = a.kopf.blog, gross = n < 2, kat = esc(b.kategorie || 'Inspiration');
+    const b = a.kopf.blog, gross = !schlicht && n < 2, kat = esc(b.kategorie || 'Inspiration');
     const bild = b.bild ? `<img src="${esc(b.bild)}" alt="" loading="lazy">` : '';
-    if (n === 0) return `<a class="gross blau-karte" href="${adresse(a.rel)}"><div class="spot-bild">${bild}<b>${esc(a.kopf.titel)}</b></div><small>${kat}</small><strong>${esc(b.auszug || '').slice(0, 140)}${(b.auszug || '').length > 140 ? ' …' : ''}</strong></a>`;
+    if (n === 0 && !schlicht) return `<a class="gross blau-karte" href="${adresse(a.rel)}"><div class="spot-bild">${bild}<b>${esc(a.kopf.titel)}</b></div><small>${kat}</small><strong>${esc(b.auszug || '').slice(0, 140)}${(b.auszug || '').length > 140 ? ' …' : ''}</strong></a>`;
     return `<a${gross ? ' class="gross"' : ''} href="${adresse(a.rel)}"><div class="spot-bild">${bild}</div><small>${kat}</small><strong>${esc(a.kopf.titel)}</strong></a>`;
   }).join('') + '</div>';
 }
@@ -129,7 +129,14 @@ function seiteBauen(s, artikel) {
     inhalt = `<section class="band blogband" style="--h:480px"><div class="band-bild" style="background-image:url('${esc(s.kopf.blog.bild)}')"></div>` +
       `<div class="band-innen"><a class="blogzurueck" href="/inspiration-blog/">← Alle Beiträge</a><h1>${esc(s.kopf.titel)}</h1></div></section>\n` + inhalt;
   } else if (s.kopf.blog) {
-    inhalt = `<div class="blogkopf"><a href="/inspiration-blog/">← Alle Beiträge</a><h1>${esc(s.kopf.titel)}</h1></div>\n` + inhalt;
+    // Artikelkopf wie bei weforum.org (19.12.2026): Rücksprung, Kategorie, großer Titel -- darunter der Text in Lesebreite
+    inhalt = `<div class="blogkopf"><a href="/inspiration-blog/">← Inspiration</a><p class="artikel-kat">${esc(s.kopf.blog.kategorie || 'Inspiration')}</p><h1>${esc(s.kopf.titel)}</h1></div>\n` + inhalt;
+  }
+  if (s.kopf.blog) {
+    // Am Ende jedes Beitrags: drei weitere Beiträge (ohne diesen), damit man im Lesen bleibt
+    const andere = artikel.filter(a => a.rel !== s.rel);
+    if (andere.length) inhalt += `\n<section class="abschnitt artikel-mehr"><div class="abschnitt-kopf"><div><h2>Mehr Inspiration</h2></div><a class="mehr" href="/inspiration-blog/">Alle Beiträge</a></div>${blogauswahl(andere, 3, true)}</section>`;
+    inhalt = `<article class="artikel">${inhalt}</article>`;
   }
   inhalt = inhalt.replace(/<!--blogauswahl(?: (\d+))?-->/g, (m, n) => blogauswahl(artikel, Number(n) || 5));
   if (inhalt.includes('<!--blogliste-->')) inhalt = inhalt.replace('<!--blogliste-->', blogliste(artikel));

@@ -48,6 +48,10 @@
     {
       "text": "Inspiration",
       "href": "/inspiration-blog/"
+    },
+    {
+      "text": "Über mich",
+      "href": "/ueber-mich"
     }
   ],
   "aktionen": [],
@@ -102,6 +106,10 @@
     {
       "titel": "Kontakt",
       "links": [
+        {
+          "text": "Über mich",
+          "href": "/ueber-mich"
+        },
         {
           "text": "info@veikovoneckern.org",
           "href": "mailto:info@veikovoneckern.org"
