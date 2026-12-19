@@ -3,7 +3,7 @@
      und die fließenden Lichtpunkte folgen der Wahrscheinlichkeit; die Farbe des Endes sagt, wie gut es für die Menschheit
      ausginge (grün gut … rot katastrophal). Ohne Daten steht das da -- es wird nichts erfunden.
      Mehrfach auf einer Seite einsetzbar (Bühne und ASI-Seite); das Skript läuft nur einmal. -->
-<div class="asi-baum" role="img" aria-label="ASI Szenario-Tree: Weichen und Szenarien mit ihren aktuellen Wahrscheinlichkeiten"><p class="asi-leer">Der Szenario-Tree wird geladen …</p></div>
+<div class="asi-baum" role="group" aria-label="ASI Szenario-Tree: Weichen und Szenarien mit ihren aktuellen Wahrscheinlichkeiten"><p class="asi-leer">Der Szenario-Tree wird geladen …</p></div>
 <style>
 .asi-baum { position: relative; width: 100%; height: 100%; min-height: 360px; background: radial-gradient(120% 90% at 15% 50%, #0d1f6b 0%, #060d33 55%, #03061a 100%); color: #dbe5ff; overflow: hidden; font-family: inherit; }
 .folie-medium .asi-baum { min-height: 0; }
@@ -19,6 +19,9 @@
 .asi-baum .kopfzeile b { color: #fff; font-weight: 500; letter-spacing: .06em; }
 .asi-baum .schrift, .asi-baum .satz { paint-order: stroke; stroke: #060d33; stroke-width: 5px; stroke-linejoin: round; }
 .asi-baum .lauf { filter: drop-shadow(0 0 4px currentColor); }
+.asi-baum .blatt { cursor: pointer; }
+.asi-baum .blatt:hover .treffer, .asi-baum .blatt:focus .treffer, .asi-baum .blatt.gewaehlt .treffer { fill: rgba(255,255,255,.07); }
+.asi-baum .blatt:focus { outline: none; }
 @media (prefers-reduced-motion: reduce) { .asi-baum .lauf { display: none; } }
 </style>
 <script>
@@ -100,7 +103,9 @@
     // Blätter: Wahrscheinlichkeit, Name, Kurzsatz, Balken
     var maxP = Math.max.apply(null, blaetter.map(function (b) { return b.p; }));
     blaetter.forEach(function (b, i) {
-      var s = b.blatt, f = TON[s.ton] || '#fff', g = el('g', { 'class': 'blatt' }); g.style.setProperty('--v', (1 + i * .06) + 's');
+      var s = b.blatt, f = TON[s.ton] || '#fff', g = el('g', { 'class': 'blatt', 'data-id': s.id, role: 'button', tabindex: '0', 'aria-label': s.name + ', ' + pz(s.p) + ' – Details' });
+      // ganze Zeile anklickbar (19.12.2026): öffnet die Details des Szenarios
+      g.appendChild(el('rect', { x: b.x - 10, y: b.y - (klein ? 22 : 18), width: W - b.x, height: klein ? 44 : 40, fill: 'transparent', 'class': 'treffer' })); g.style.setProperty('--v', (1 + i * .06) + 's');
       g.appendChild(el('circle', { cx: b.x, cy: b.y, r: 5.5, fill: f }));
       g.appendChild(el('rect', { x: b.x + 14, y: b.y + (klein ? 12 : 26), height: 2.5, rx: 1.2, width: Math.max(4, (s.p / maxP) * (W - b.x - 40)), fill: f, opacity: .45 }));
       g.appendChild(el('text', { x: b.x + 14, y: b.y + 1, fill: '#fff', 'font-size': klein ? 24 : 17, 'font-weight': 600 }, pz(s.p)));
@@ -130,6 +135,17 @@
     }
   }
 
+  // Klick auf ein Szenario: auf der KI-Monitor-Seite öffnen sich die Details; anderswo (Bühne) geht es dorthin.
+  function waehlen(id) {
+    if (document.querySelector('[data-asi-detail]')) { document.dispatchEvent(new CustomEvent('asi-szenario', { detail: id })); return; }
+    var l = document.querySelector('a[href*="szenario-tree"]');
+    if (l) location.href = l.href.split('#')[0] + '#' + id;
+  }
+  document.addEventListener('click', function (e) { var g = e.target.closest && e.target.closest('.asi-baum .blatt'); if (g) waehlen(g.getAttribute('data-id')); });
+  document.addEventListener('keydown', function (e) { var g = e.target.closest && e.target.closest('.asi-baum .blatt'); if (g && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); waehlen(g.getAttribute('data-id')); } });
+  document.addEventListener('asi-szenario', function (e) {
+    document.querySelectorAll('.asi-baum .blatt').forEach(function (g) { g.classList.toggle('gewaehlt', g.getAttribute('data-id') === e.detail); });
+  });
   function neuZeichnen(d) {
     document.querySelectorAll('.asi-baum').forEach(function (box) {
       var b = box.clientWidth;
