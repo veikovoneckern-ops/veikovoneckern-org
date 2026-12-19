@@ -562,6 +562,17 @@ form.kuendigen[hidden], .kuendigen-ersatz[hidden] { display: none; }
 .folie-medium.medium-ganz > video, .folie-medium.medium-ganz > img, .thema-buehne > div.medium-ganz > img { object-fit: contain; }
 .folie-medium.medium-ganz::before { display: none; }
 .folie-medium.medium-ganz::after { background: none; }
+/* Helle Fläche (Avatar vor weißer Wand, 19.12.2026): nie Schwarz hinter oder unter dem Medium -- auch nicht, bevor das
+   Skript die Form gemessen hat. Vorher stand dort kurz der schwarze Grund und der dunkle Verlauf am unteren Rand. */
+.folie.flaeche-hell .folie-medium { background: var(--flaechenfarbe, #fff); }
+.folie.flaeche-hell .folie-medium::after { background: none; }
+/* Hochkant-Video in voller Höhe: das Video ist genau so breit wie sein Bild, damit die weiche Kante am Bild sitzt.
+   Die Aufnahme schneidet Arm und Körper am linken und unteren Bildrand ab; ohne Auslaufen sah das aus wie ein
+   dunkler Rahmen. Jetzt verlaufen die Kanten weich in die Fläche. */
+.folie-medium.medium-ganz > video { left: 0; right: 0; margin: 0 auto; width: auto; max-width: 100%;
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 14%, #000 90%, transparent), linear-gradient(to top, transparent, #000 12%);
+  -webkit-mask-composite: source-in; mask-image: linear-gradient(to right, transparent, #000 14%, #000 90%, transparent), linear-gradient(to top, transparent, #000 12%);
+  mask-composite: intersect; }
 /* Ton-Knopf auf hellem Medium (etwa Video vor weißer Wand): dunkel statt weiß */
 .folie.flaeche-hell .ton-knopf { color: var(--text); background: rgba(255,255,255,.8); padding: 6px 14px; border-radius: 999px; }
 

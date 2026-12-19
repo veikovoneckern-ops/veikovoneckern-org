@@ -101,7 +101,7 @@
       folien.forEach(function (f, k) {
         var an = k === i; f.classList.toggle('aktiv', an); f.setAttribute('aria-hidden', an ? 'false' : 'true');
         var v = f.querySelector('.folie-medium video');
-        if (v) { if (an) { v.currentTime = 0; var p = v.play(); if (p && p.catch) p.catch(function () {}); } else v.pause(); }
+        if (v) { if (an) { v.currentTime = 0; if (!angehalten) abspielen(v); else v.pause(); } else v.pause(); }
         if (an) f.dispatchEvent(new CustomEvent('folie-an', { bubbles: true }));
         if (an) b.classList.toggle('leiste-dunkel', f.classList.contains('flaeche-hell'));
       });
@@ -114,19 +114,27 @@
       if (vonHand && ruhig) { angehalten = true; pauseZeigen(); }
       planen();
     }
+    // Angehalten heisst: alles steht, auch das Video der sichtbaren Folie (19.12.2026, Veiko: mit Ton lief es trotz Pause weiter).
+    function abspielen(v) { var p = v.play(); if (p && p.catch) p.catch(function () {}); }
+    function aktivesVideo() { return folien[i].querySelector(".folie-medium video"); }
     function planen() { clearTimeout(uhr); if (!angehalten && !ruhig) uhr = setTimeout(function () { zeigen(i + 1); }, takt); }
     leiste.addEventListener('click', function (e) {
       var a = e.target.closest('[data-a]'); if (!a) return;
       if (a.dataset.a === 'vor') zeigen(i + 1, true);
       if (a.dataset.a === 'zurueck') zeigen(i - 1, true);
-      if (a.dataset.a === 'pause') { angehalten = !angehalten; pauseZeigen(); if (!angehalten) zeigen(i); else clearTimeout(uhr); }
+      if (a.dataset.a === 'pause') {
+        angehalten = !angehalten; pauseZeigen(); var v = aktivesVideo();
+        // Weiterlaufen setzt dort fort, wo angehalten wurde -- kein Neustart der Folie
+        if (angehalten) { clearTimeout(uhr); if (v) v.pause(); } else { if (v) abspielen(v); planen(); }
+      }
     });
     var x0 = null;
     flaeche.addEventListener('touchstart', function (e) { x0 = e.touches[0].clientX; }, { passive: true });
     flaeche.addEventListener('touchend', function (e) { if (x0 == null) return; var d = e.changedTouches[0].clientX - x0; if (Math.abs(d) > 50) zeigen(i + (d < 0 ? 1 : -1), true); x0 = null; });
     b.tabIndex = -1;
     b.addEventListener('keydown', function (e) { if (e.key === 'ArrowRight') zeigen(i + 1, true); if (e.key === 'ArrowLeft') zeigen(i - 1, true); });
-    document.addEventListener('visibilitychange', function () { if (document.hidden) clearTimeout(uhr); else planen(); });
+    // Unsichtbarer Tab: auch das Video anhalten, sonst spielt der Ton im Hintergrund weiter
+    document.addEventListener('visibilitychange', function () { var v = aktivesVideo(); if (document.hidden) { clearTimeout(uhr); if (v) v.pause(); } else { if (v && !angehalten) abspielen(v); planen(); } });
     if (ruhig) angehalten = true;
     pauseZeigen(); zeigen(0);
   });
