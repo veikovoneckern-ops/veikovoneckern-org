@@ -566,13 +566,13 @@ form.kuendigen[hidden], .kuendigen-ersatz[hidden] { display: none; }
    Skript die Form gemessen hat. Vorher stand dort kurz der schwarze Grund und der dunkle Verlauf am unteren Rand. */
 .folie.flaeche-hell .folie-medium { background: var(--flaechenfarbe, #fff); }
 .folie.flaeche-hell .folie-medium::after { background: none; }
-/* Hochkant-Video in voller Höhe: das Video ist genau so breit wie sein Bild, damit die weiche Kante am Bild sitzt.
-   Die Aufnahme schneidet Arm und Körper am linken und unteren Bildrand ab; ohne Auslaufen sah das aus wie ein
-   dunkler Rahmen. Jetzt verlaufen die Kanten weich in die Fläche. */
-.folie-medium.medium-ganz > video { left: 0; right: 0; margin: 0 auto; width: auto; max-width: 100%;
-  -webkit-mask-image: linear-gradient(to right, transparent, #000 14%, #000 90%, transparent), linear-gradient(to top, transparent, #000 12%);
-  -webkit-mask-composite: source-in; mask-image: linear-gradient(to right, transparent, #000 14%, #000 90%, transparent), linear-gradient(to top, transparent, #000 12%);
-  mask-composite: intersect; }
+/* Hochkant-Video in voller Höhe (19.12.2026): das Video ist genau so breit wie sein Bild und sitzt bündig an der Textfläche.
+   Die Aufnahme schneidet den Arm am linken Bildrand ab; mitten im Weiß sah das wie ein dunkler Rahmen aus, weich
+   ausgeblendet wie ein Nebelschleier (Veiko: „gefällt mir überhaupt nicht“). Jetzt liegt die Schnittkante genau auf der
+   Kante zur Textfläche, die bei hellen Folien einen Hauch dunkler ist -- so liest sie sich wie der Rand eines Fotos. */
+.folie-medium.medium-ganz > video { left: 0; right: auto; width: auto; max-width: 100%; transform-origin: left bottom; }
+.folie.flaeche-hell .folie-medium.medium-ganz { background: #fff; }
+.folie.flaeche-hell .folie-text { background: color-mix(in srgb, var(--flaechenfarbe, #fff) 95%, #1b1f2a); }
 /* Ton-Knopf auf hellem Medium (etwa Video vor weißer Wand): dunkel statt weiß */
 .folie.flaeche-hell .ton-knopf { color: var(--text); background: rgba(255,255,255,.8); padding: 6px 14px; border-radius: 999px; }
 
@@ -625,3 +625,5 @@ form.kuendigen[hidden], .kuendigen-ersatz[hidden] { display: none; }
 .blog-aktuell::before { content: ""; width: 28px; height: 2px; background: currentColor; }
 .blogeintrag.aktuell { padding-bottom: 56px; margin-bottom: 20px; border-bottom: 1px solid var(--linie); }
 @media (max-width: 760px) { .blogeintrag.aktuell { padding-bottom: 36px; margin-bottom: 8px; } }
+/* Schmal liegt das Medium über dem Text: dort mittig, die Unterkante sitzt auf der Kante zur Textfläche */
+@media (max-width: 900px) { .folie-medium.medium-ganz > video { right: 0; margin: 0 auto; transform-origin: center bottom; } }
