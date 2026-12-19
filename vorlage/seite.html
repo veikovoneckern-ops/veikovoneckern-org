@@ -67,10 +67,12 @@
     folien[0].before(flaeche); folien.forEach(function (f) { flaeche.appendChild(f); });
     var pfeil = function (r) { return '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="' + (r ? 'M6 3l5 5-5 5' : 'M10 3L5 8l5 5') + '"/></svg>'; };
     var leiste = document.createElement('div'); leiste.className = 'buehne-leiste';
-    leiste.innerHTML = '<div class="buehne-marken"></div><div class="buehne-titel" aria-live="polite"></div>' +
+    leiste.innerHTML = '<div class="buehne-marken"></div><div class="buehne-titel nur-vorlesen" aria-live="polite"></div>' +
       '<button class="rund" data-a="pause" aria-label="Anhalten"></button><button class="rund" data-a="zurueck" aria-label="Vorige Folie">' + pfeil(0) + '</button>' +
       '<button class="rund" data-a="vor" aria-label="Nächste Folie">' + pfeil(1) + '</button>';
-    b.appendChild(leiste);
+    // In die Bühne hinein (19.12.2026, Veiko: die Leiste darunter samt doppeltem Titel „gefällt mir noch nicht“):
+    // Marken und Knöpfe sitzen dezent unten in der Textfläche, der Titel steht nur noch für Vorleseprogramme da.
+    flaeche.appendChild(leiste);
     var marken = leiste.querySelector('.buehne-marken'), titel = leiste.querySelector('.buehne-titel'), pauseK = leiste.querySelector('[data-a="pause"]');
     folien.forEach(function (f, n) {
       var m = document.createElement('button'); m.innerHTML = '<i></i>';
@@ -102,6 +104,7 @@
         var v = f.querySelector('.folie-medium video');
         if (v) { if (an) { v.currentTime = 0; var p = v.play(); if (p && p.catch) p.catch(function () {}); } else v.pause(); }
         if (an) f.dispatchEvent(new CustomEvent('folie-an', { bubbles: true }));
+        if (an) b.classList.toggle('leiste-dunkel', f.classList.contains('flaeche-hell'));
       });
       [].forEach.call(marken.children, function (m, k) {
         m.classList.remove('aktiv', 'fertig'); void m.offsetWidth;

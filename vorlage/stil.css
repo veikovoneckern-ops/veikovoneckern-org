@@ -564,3 +564,19 @@ form.kuendigen[hidden], .kuendigen-ersatz[hidden] { display: none; }
 .folie-medium.medium-ganz::after { background: none; }
 /* Ton-Knopf auf hellem Medium (etwa Video vor weißer Wand): dunkel statt weiß */
 .folie.flaeche-hell .ton-knopf { color: var(--text); background: rgba(255,255,255,.8); padding: 6px 14px; border-radius: 999px; }
+
+/* Bühnensteuerung IN der Textfläche (19.12.2026): dezent, in der Schriftfarbe der Fläche */
+.buehne-leiste { position: absolute; z-index: 4; left: clamp(24px, 3vw, 48px); bottom: clamp(18px, 2.2vw, 30px);
+  width: calc(50% - 2 * clamp(24px, 3vw, 48px)); padding: 0; gap: 10px; color: #fff; }
+.folie-text { padding-bottom: calc(clamp(18px, 2.2vw, 30px) + 54px); }
+.buehne-marken { max-width: none; gap: 6px; }
+.buehne-marken button::before { background: rgba(255,255,255,.28); }
+.buehne-marken button i { background: currentColor; }
+.buehne-leiste .rund { width: 34px; height: 34px; background: rgba(255,255,255,.12); color: inherit; border: 1px solid rgba(255,255,255,.22); }
+.buehne-leiste .rund:hover { background: rgba(255,255,255,.24); }
+.buehne-leiste .rund svg { width: 13px; height: 13px; }
+.buehne.leiste-dunkel .buehne-leiste { color: var(--text); }
+.buehne.leiste-dunkel .buehne-marken button::before { background: rgba(0,0,0,.16); }
+.buehne.leiste-dunkel .buehne-leiste .rund { background: rgba(0,0,0,.05); border-color: rgba(0,0,0,.12); }
+.nur-vorlesen { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+@media (max-width: 900px) { .buehne-leiste { width: auto; right: var(--rand); left: var(--rand); bottom: 16px; } .buehne-flaeche { margin-bottom: 0; } }
