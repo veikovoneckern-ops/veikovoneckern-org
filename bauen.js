@@ -119,7 +119,9 @@ function aktionen() {
 function fuss() {
   // Eine Zeile (19.12.2026, Veiko: „viel zu hoch … nebeneinander unten“): die Links aller Fußspalten hintereinander, ohne Überschriften
   return (cfg.fuss || []).flatMap(sp => (sp.links || []).filter(l => !verborgenFuss.has(l.href))).map(l =>
-    `<a href="${esc(l.href)}"${/^https?:/.test(l.href) ? ' target="_blank" rel="noopener"' : ''}>${esc(l.text)}</a>`).join('');
+    `<a href="${esc(l.href)}"${/^https?:/.test(l.href) ? ' target="_blank" rel="noopener"' : ''}>${esc(l.text)}</a>`).join('')
+    // Newsletter (19.12.2026): nur, wenn die Library antwortet (data-lib-offen, siehe seite.html) -- vorher führte er ins Leere.
+    + (LIB ? `<a href="${esc(LIB)}/newsletter" data-lib-offen${VORSCHAU ? '' : ' hidden'}>Newsletter</a>` : '');
 }
 
 // Spotlight auf der Startseite: <!--blogauswahl 5--> setzt die neuesten Beiträge ein (Reihenfolge wie in der
