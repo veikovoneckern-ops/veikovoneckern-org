@@ -54,7 +54,8 @@
 })();
 
 // Bühne: Folien wechseln von selbst (Takt aus data-takt, Vorgabe 8 s). Videos laufen nur auf der sichtbaren Folie.
-// Maus darüber oder Pause-Knopf hält an; Wischen und Pfeiltasten gehen auch. Bei „weniger Bewegung“ kein Selbstlauf.
+// Nur der Pause-Knopf hält an (19.12.2026: früher auch die Maus über der Bühne -- wer den Zeiger dort liegen ließ, sah
+// ein Video in Endlosschleife und hielt die Bühne für hängengeblieben); Wischen und Pfeiltasten gehen auch. Bei „weniger Bewegung“ kein Selbstlauf.
 (function () {
   document.querySelectorAll('.buehne').forEach(function (b) {
     var folien = [].slice.call(b.querySelectorAll('.folie'));
@@ -111,15 +112,13 @@
       if (vonHand && ruhig) { angehalten = true; pauseZeigen(); }
       planen();
     }
-    function planen() { clearTimeout(uhr); if (!angehalten && !ruhig && !b.matches(':hover')) uhr = setTimeout(function () { zeigen(i + 1); }, takt); }
+    function planen() { clearTimeout(uhr); if (!angehalten && !ruhig) uhr = setTimeout(function () { zeigen(i + 1); }, takt); }
     leiste.addEventListener('click', function (e) {
       var a = e.target.closest('[data-a]'); if (!a) return;
       if (a.dataset.a === 'vor') zeigen(i + 1, true);
       if (a.dataset.a === 'zurueck') zeigen(i - 1, true);
       if (a.dataset.a === 'pause') { angehalten = !angehalten; pauseZeigen(); if (!angehalten) zeigen(i); else clearTimeout(uhr); }
     });
-    flaeche.addEventListener('mouseenter', function () { clearTimeout(uhr); b.classList.add('pause'); });
-    flaeche.addEventListener('mouseleave', function () { if (!angehalten) { b.classList.remove('pause'); zeigen(i); } });
     var x0 = null;
     flaeche.addEventListener('touchstart', function (e) { x0 = e.touches[0].clientX; }, { passive: true });
     flaeche.addEventListener('touchend', function (e) { if (x0 == null) return; var d = e.changedTouches[0].clientX - x0; if (Math.abs(d) > 50) zeigen(i + (d < 0 ? 1 : -1), true); x0 = null; });
@@ -280,6 +279,7 @@
     var f = el.getAttribute('data-farbe');
     if (f && /^#[0-9a-f]{3,8}$/i.test(f)) { el.style.setProperty('--flaechenfarbe', f); return; }
     if (f && f !== 'auto') return;
+    if (el.hasAttribute('data-gemessen')) return;   // beim Bau gemessen: steht schon fest
     var m = el.querySelector('.folie-medium video, .folie-medium img, .thema-buehne > div:last-child img');
     if (!m) return;
     function setzen(bild) {

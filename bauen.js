@@ -130,8 +130,24 @@ function blogauswahl(artikel, anzahl, schlicht) {
   }).join('') + '</div>';
 }
 
+// Farbe der Textfläche neben Bild oder Video (19.12.2026): gemessen von der Werkstatt beim Bau (daten/flaechenfarben.json,
+// webspace.flaechenfarben_schreiben), hier fest in die Seite geschrieben -- so stimmt sie auch dort, wo der Browser
+// keine Pixel lesen darf (abgeschottete Vorschau). Blöcke mit eigenem data-farbe bleiben unberührt.
+let FLAECHEN = {};
+try { FLAECHEN = JSON.parse(fs.readFileSync(path.join(WURZEL, 'daten', 'flaechenfarben.json'), 'utf8')); } catch (e) { FLAECHEN = {}; }
+function flaechenSetzen(html) {
+  return html.replace(/<(article)\s+class="folie"(?![^>]*data-farbe)([^>]*)>([\s\S]*?)<\/article>|<(a)\s+class="thema-buehne"(?![^>]*data-farbe)([^>]*)>([\s\S]*?)<\/a>/g,
+    (ganz, a1, r1, i1, a2, r2, i2) => {
+      const art = a1 || a2, rest = a1 ? r1 : r2, innen = a1 ? i1 : i2, klasse = a1 ? 'folie' : 'thema-buehne';
+      const q = innen.match(/<video[^>]*\ssrc="(\/[^"]+)"/) || innen.match(/<img[^>]*\ssrc="(\/[^"]+)"/);
+      const t = q && FLAECHEN[art + '|' + q[1]];
+      if (!t || !/^hsl\([\d. %]+\)$/.test(t.farbe)) return ganz;
+      return `<${art} class="${klasse}${t.hell ? ' flaeche-hell' : ''}" data-gemessen style="--flaechenfarbe:${t.farbe}"${rest}>${innen}</${art}>`;
+    });
+}
+
 function seiteBauen(s, artikel) {
-  let inhalt = s.inhalt;
+  let inhalt = flaechenSetzen(s.inhalt);
   if (s.kopf.blog && s.kopf.blog.kopfbild && s.kopf.blog.bild) {
     // Bildkopf (03.11.2026, Veiko: "das Bild sollte auch im Blogbeitrag ganz oben mit dem Titel enthalten sein"):
     // das Titelbild über die volle Breite, darauf Rücksprung und Titel. Nur mit "kopfbild": true im Kopf -- die
