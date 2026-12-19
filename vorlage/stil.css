@@ -668,15 +668,17 @@ form.kuendigen[hidden], .kuendigen-ersatz[hidden] { display: none; }
    angeschnittene linke Kante (Arm) liegt weiter bündig an der Textfläche, wie am Vormittag entschieden; kein Schleier. */
 .folie-medium.folie-avatar { background: #fff; }
 .folie-medium.folie-avatar::before, .folie-medium.folie-avatar::after { display: none; }
-/* Nachtrag am Abend (Veiko: „weiter nach rechts und ein klein wenig größer“, danach: „der Nebel auf dem Arm muss weg“):
-   ein weich ausgeblendeter Ärmel liest sich als Schleier, eine harte Schnittkante mitten im Weiß als Fehler. Der Arm ist
-   in der Aufnahme angeschnitten; die Kante muss also auf einer Kante liegen. Deshalb rückt nicht das Video vom Rand weg,
-   sondern der Rand nach rechts: auf dieser Folie ist die Textfläche breiter (1,4 : 1), das Video sitzt bündig daran, ist
-   größer (94 % statt 86 %) und steht damit deutlich weiter rechts. Auf dem Telefon liegt die Kante am Bildschirmrand. */
-.folie:has(.folie-avatar) { grid-template-columns: 1.4fr 1fr; }
+/* Avatar-Platz (19.12.2026 abends, nach drei Anläufen): bündig an der Textfläche wirkte der Arm „abgedeckt“ und das
+   Bild „angequetscht“, eine weiche Ausblendung des angeschnittenen Ärmels las sich als Nebel. Veikos Entscheidung:
+   Abstand zur Textfläche, die gerade Schnittkante am Arm bleibt sichtbar. Die Textfläche ist auf dieser Folie etwas
+   schmaler (1 : 1,2). Das Video ist 94 % hoch, also 75,2 % der Feldhöhe breit (Seitenverhältnis 864:1080); der freie
+   Platz daneben wird zu 55 % links gegeben -- so steht der Kopf knapp rechts der Feldmitte. Reicht der Platz nicht
+   (kleiner Laptop, Tablet), rückt das Video von selbst wieder an die Textfläche (max(0px, …)). */
+.folie:has(.folie-avatar) { grid-template-columns: 1fr 1.2fr; }
+.folie-medium.folie-avatar { container-type: size; }
 .folie-medium.folie-avatar > video, .folie.aktiv .folie-medium.folie-avatar > video {
-  inset: auto auto 0 0; height: 94%; width: auto; max-width: 100%; object-fit: contain; object-position: left bottom;
-  transform: none; transition: none; }
+  inset: auto auto 0 max(0px, calc((100cqw - 75.2cqh) * .55)); height: 94%; width: auto; max-width: none;
+  object-fit: contain; object-position: left bottom; transform: none; transition: none; }
 .folie-medium.folie-avatar .ton-knopf { z-index: 3; }
 @media (max-width: 900px) {
   .folie:has(.folie-avatar) { grid-template-rows: 48% 52%; }
