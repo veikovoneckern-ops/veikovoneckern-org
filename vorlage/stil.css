@@ -556,3 +556,11 @@ form.kuendigen[hidden], .kuendigen-ersatz[hidden] { display: none; }
 .fuss-unten { padding-top: 12px !important; padding-bottom: 18px !important; }
 .fuss-unten p { margin: 0; font-size: 13px; letter-spacing: .06em; color: var(--text-leise); }
 @media (max-width: 640px) { .fuss-innen { grid-template-columns: 1fr 1fr; } .fuss-marke { grid-column: 1 / -1; } }
+
+/* Hochkant-Medien in voller Höhe statt zugeschnitten; der Rand trägt die Farbe der Textfläche */
+.folie-medium.medium-ganz, .thema-buehne > div.medium-ganz { background: var(--flaechenfarbe, #000); }
+.folie-medium.medium-ganz > video, .folie-medium.medium-ganz > img, .thema-buehne > div.medium-ganz > img { object-fit: contain; }
+.folie-medium.medium-ganz::before { display: none; }
+.folie-medium.medium-ganz::after { background: none; }
+/* Ton-Knopf auf hellem Medium (etwa Video vor weißer Wand): dunkel statt weiß */
+.folie.flaeche-hell .ton-knopf { color: var(--text); background: rgba(255,255,255,.8); padding: 6px 14px; border-radius: 999px; }

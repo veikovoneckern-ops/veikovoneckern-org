@@ -271,7 +271,7 @@
     naht.sort(function (a, b) { return a - b; });
     var nl = naht.length ? naht[Math.floor(naht.length * 0.7)] : 0;
     if (nl > 0.68) l = Math.max(l, nl);   // an der Naht hell: die Fläche wird hell, auch wenn weiter drin Dunkles kommt
-    if (l > 0.68) return { farbe: 'hsl(' + hue.toFixed(0) + ' ' + (sat * 30).toFixed(0) + '% ' + Math.min(96, l * 100).toFixed(0) + '%)', hell: true };
+    if (l > 0.68) return { farbe: 'hsl(' + hue.toFixed(0) + ' ' + (sat * 30).toFixed(0) + '% ' + Math.min(100, l * 100 + 2).toFixed(0) + '%)', hell: true };
     var licht = l < 0.2 ? 0.09 : Math.min(0.24, Math.max(0.13, l * 0.42));
     return { farbe: 'hsl(' + hue.toFixed(0) + ' ' + (sat * 100).toFixed(0) + '% ' + (licht * 100).toFixed(0) + '%)', hell: false };
   }
@@ -301,6 +301,22 @@
     var img = new Image();
     img.onload = function () { setzen(img); };
     img.src = m.currentSrc || m.getAttribute('src');
+  });
+})();
+// Hochkant-Medien ganz zeigen (19.12.2026, Veiko: ein Video muss „vollständig von der Höhe her zu sehen sein“):
+// ist das Bild oder Video schmaler als sein Feld, wird es nicht mehr zugeschnitten, sondern in voller Höhe mittig
+// gezeigt; der Rand daneben trägt die Farbe der Textfläche.
+(function () {
+  function pruefen(m) {
+    var w = m.videoWidth || m.naturalWidth, h = m.videoHeight || m.naturalHeight, k = m.parentNode;
+    if (!w || !h || !k) return;
+    var r = k.getBoundingClientRect(), feld = r.width && r.height ? r.width / r.height : 1;
+    k.classList.toggle('medium-ganz', w / h < feld * 0.85);
+  }
+  [].forEach.call(document.querySelectorAll('.folie-medium > video, .folie-medium > img, .thema-buehne > div:last-child > img'), function (m) {
+    if (m.tagName === 'VIDEO') { if (m.readyState >= 1) pruefen(m); else m.addEventListener('loadedmetadata', function () { pruefen(m); }); }
+    else if (m.complete) pruefen(m); else m.addEventListener('load', function () { pruefen(m); });
+    addEventListener('resize', function () { pruefen(m); }, { passive: true });
   });
 })();
 </script>
