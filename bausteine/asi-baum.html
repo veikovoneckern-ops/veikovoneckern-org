@@ -21,6 +21,9 @@
    helleren Verlauf. Stattdessen liegt hinter jeder Astbeschriftung ein ruhiges, halbdurchsichtiges Schild (.schild). */
 .asi-baum .schild { fill: rgba(5,11,44,.78); stroke: rgba(219,229,255,.10); }
 .asi-baum .ast { transition: stroke-width .3s ease, stroke-opacity .3s ease; }
+.asi-baum .gleitet .blatt { transition: transform .36s cubic-bezier(.3,.7,.3,1); }
+.asi-baum .gleitet .ast { transition: stroke-width .3s ease, stroke-opacity .3s ease, d .36s cubic-bezier(.3,.7,.3,1); }
+@media (prefers-reduced-motion: reduce) { .asi-baum .gleitet .blatt, .asi-baum .gleitet .ast { transition: none; } }
 .asi-baum .ast.top { filter: drop-shadow(0 0 5px currentColor); }
 .asi-baum .lauf { filter: drop-shadow(0 0 4px currentColor); }
 .asi-baum .blatt, .asi-baum .ast-knopf { cursor: pointer; }
@@ -50,10 +53,11 @@
   function zeichnen(box, dRoh) {
     var z = zustand(box), d = dRoh, vp = z.punkt != null && dRoh.verlauf && dRoh.verlauf[z.punkt];
     if (vp) d = Object.assign({}, dRoh, { szenarien: dRoh.szenarien.map(function (s) { return Object.assign({}, s, { p: vp[1][s.id] || 0, vor30: null }); }) });
-    // Im Verlauf bleiben die Szenarien an ihrem Platz (19.12.2026, Veiko: die Positionen wechselten zu oft). Was sich
-    // Woche für Woche ändert, zeigen Strichstärke und die Hervorhebung der drei wahrscheinlichsten Szenarien.
-    // "nach Wahrscheinlichkeit" ordnet im Verlauf nach dem heutigen Stand, nicht nach der jeweiligen Woche.
-    var nachWkt = z.modus === 'wkt', ordnung = {};
+    // Im Verlauf ordnen sich die Szenarien Woche für Woche nach IHRER Wahrscheinlichkeit (19.12.2026 nachmittags, Veiko:
+    // „genau das Gleiche wie in der Werkstatt … deutlichst mehr Bewegung auf der rechten Seite“). Wie in der Werkstatt bleiben die
+    // Weichen links an ihrem Platz aus der Wegordnung; nur die Szenarien gleiten an ihren neuen Rang, die Äste kreuzen
+    // sich dafür. Das hebt die Vormittagsfassung (feste Plätze im Verlauf) bewusst auf.
+    var imVerlauf = !!vp, nachWkt = z.modus === 'wkt' && !imVerlauf, ordnung = {};
     dRoh.szenarien.forEach(function (s) { ordnung[s.id] = s.p || 0; });
     // schmal = hoher, schmaler Kasten (Telefon, eigene Seite): Baum senkrecht gestreckt. klein = wenig Platz in der
     // Breite: Zustands- und Kurzsätze fallen weg, die Schrift der Szenarien wird größer, damit sie lesbar bleibt.
@@ -109,6 +113,13 @@
     var maxT = 4, xBlatt = schmal ? 470 : W - (klein ? 470 : 410);
     var spalte = function (t) { return 40 + t * ((xBlatt - 40) / (maxT + 1)); };
     (function lage(n) { n.kinder.forEach(lage); if (!n.blatt) n.y = n.kinder.reduce(function (a, c) { return a + c.y; }, 0) / n.kinder.length; n.x = n.blatt ? xBlatt : spalte(n.tiefe); })(wurzel);
+    // Im Verlauf: Weichen stehen (oben gerechnet), die Szenarien bekommen den Platz ihres Rangs in dieser Woche.
+    if (imVerlauf) blaetter.map(function (b, i) { return { b: b, i: i }; })
+      .sort(function (a, c) { return c.b.p - a.b.p || a.i - c.i; })
+      .forEach(function (e, r) { e.b.y = oben + abst * (r + .5); });
+    // Gleiten statt Springen: Lage der Szenarien und Form ihrer Äste aus dem vorigen Bild merken und hinüberblenden.
+    var altY = imVerlauf ? (box.__altY || {}) : {}, altD = imVerlauf ? (box.__altD || {}) : {}, neuY = {}, neuD = {}, gleiten = [];
+    box.__altY = neuY; box.__altD = neuD;
     var ebene = el('g', { 'class': vp || box.__still ? '' : 'zieh' }); svg.appendChild(ebene); box.__still = false;
     var pfade = {};
     function farbe(n) { if (n.blatt) return TON[n.blatt.ton] || '#fff'; return 'rgba(219,229,255,.55)'; }
@@ -121,6 +132,7 @@
         var hoch = mitTop[c.k];
         var p = el('path', { d: dd, 'class': 'ast' + (hoch && c.blatt ? ' top' : ''), stroke: farbe(c), color: farbe(c), 'stroke-width': (0.6 + Math.pow(Math.max(0, c.p), .75) * .53).toFixed(2), 'stroke-opacity': hoch ? (c.blatt ? .95 : .7) : (c.blatt ? .4 : .28) });
         ebene.appendChild(p);
+        if (c.blatt) { neuD[c.k] = dd; if (altD[c.k] && altD[c.k] !== dd) { p.style.d = 'path("' + altD[c.k] + '")'; gleiten.push(function () { p.style.d = 'path("' + dd + '")'; }); } }
         var l = p.getTotalLength ? p.getTotalLength() : 600; p.style.setProperty('--l', l); p.style.setProperty('--v', (c.tiefe * .22) + 's');
         var weiter = pfadBis + ' ' + seg; pfade[c.k] = weiter;
         kanten(c, weiter);
@@ -167,7 +179,12 @@
       }
       var titel = el('title', {}, s.name + ': ' + pz(s.p) + ' – ' + s.satz); g.appendChild(titel);
       ebene.appendChild(g);
+      neuY[s.id] = b.y;
+      if (altY[s.id] != null && altY[s.id] !== b.y) { g.style.transform = 'translate(0px,' + (altY[s.id] - b.y) + 'px)'; gleiten.push(function () { g.style.transform = 'none'; }); }
     });
+    // Zwei Bilder warten, damit der Browser die Ausgangslage erst zeichnet; dann gleitet alles an den neuen Platz
+    // (Übergang in .gleitet). Safari kennt den Übergang auf d nicht -- dort springen die Äste, die Szenarien gleiten trotzdem.
+    if (gleiten.length) { svg.classList.add('gleitet'); requestAnimationFrame(function () { requestAnimationFrame(function () { gleiten.forEach(function (f) { f(); }); }); }); }
     // Fließende Lichtpunkte: je Szenario so viele, wie es Gewicht hat -- der Baum „atmet“ mit den Wahrscheinlichkeiten
     if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
       var fluss = el('g', {}); svg.appendChild(fluss);
@@ -203,7 +220,7 @@
       z.uhr = setInterval(function () {
         z.punkt++; if (z.punkt >= d.verlauf.length - 1) { z.punkt = d.verlauf.length - 1; clearInterval(z.uhr); z.uhr = null; }
         zeichnen(box, d);
-      }, 320);
+      }, 420);
       zeichnen(box, d); return;
     }
     if (z.uhr) { clearInterval(z.uhr); z.uhr = null; }
