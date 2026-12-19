@@ -1,24 +1,18 @@
 <!--seite
 {
-  "titel": "ASI Szenario-Tree",
+  "titel": "KI-Monitor",
   "beschreibung": "Wohin führt der Weg zur Superintelligenz? Zwölf Szenarien bis 2035, täglich neu berechnet aus aktuellen Meldungen und Messreihen."
 }
 -->
 
-<section class="band" style="--h:420px">
-  <div class="band-bild" style="background-image:url('/bilder/banner-black-hole-new-lowres.png')"></div>
-  <div class="band-innen">
-    <h1>Wohin führt der Weg zur Superintelligenz?</h1>
-    <p>Zwölf Szenarien bis <span data-asi="stichtag">2035</span>, täglich neu berechnet. Stand <span data-asi="stand">…</span>.</p>
-  </div>
+<section class="monitor-kopf">
+  <p class="artikel-kat">KI-Monitor · Die Lage · Stand <span data-asi="stand">…</span></p>
+  <h1>Am wahrscheinlichsten ist heute <span data-asi="top-name">…</span> <span class="monitor-p">(<span data-asi="top-p">…</span>)</span></h1>
+  <p class="monitor-lage" data-asi="fazit"></p>
+  <p class="monitor-kurz">Zwölf Szenarien bis <span data-asi="stichtag">2035</span>, jede Nacht neu berechnet aus aktuellen Meldungen und Messreihen. Danach folgen <span data-asi="zweit-name">…</span> (<span data-asi="zweit-p">…</span>) und die übrigen Wege.</p>
 </section>
 
-<div class="fliess">
-<p class="leitsatz">Am wahrscheinlichsten ist heute <span data-asi="top-name">…</span> (<span data-asi="top-p">…</span>), gefolgt von <span data-asi="zweit-name">…</span> (<span data-asi="zweit-p">…</span>).</p>
-<p data-asi="fazit"></p>
-</div>
-
-<section class="abschnitt" style="padding-top:0">
+<section class="abschnitt monitor-baum">
   <div class="asi-gross" style="height:min(84vh,820px);min-height:560px"><!--baustein asi-baum--></div>
   <p style="font-size:15px;color:var(--text-leise);margin-top:14px">Strichstärke und Lichtpunkte folgen der Wahrscheinlichkeit. Die Farbe des Endes sagt, wie es für die Menschheit ausginge: grün gut, gelb gemischt, rot katastrophal. Die Pfeile zeigen die Veränderung gegenüber dem Stand vor 30 Tagen. Ausgewertet wurden <span data-asi="meldungen">…</span> Meldungen.</p>
 </section>

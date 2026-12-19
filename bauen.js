@@ -114,8 +114,9 @@ function aktionen() {
   return knoepfe + konto;
 }
 function fuss() {
-  return (cfg.fuss || []).map(sp => `    <div><h5>${esc(sp.titel)}</h5><ul>${(sp.links || []).filter(l => !verborgenFuss.has(l.href)).map(l =>
-    `<li><a href="${esc(l.href)}"${/^https?:/.test(l.href) ? ' target="_blank" rel="noopener"' : ''}>${esc(l.text)}</a></li>`).join('')}</ul></div>`).join('\n');
+  // Eine Zeile (19.12.2026, Veiko: „viel zu hoch … nebeneinander unten“): die Links aller Fußspalten hintereinander, ohne Überschriften
+  return (cfg.fuss || []).flatMap(sp => (sp.links || []).filter(l => !verborgenFuss.has(l.href))).map(l =>
+    `<a href="${esc(l.href)}"${/^https?:/.test(l.href) ? ' target="_blank" rel="noopener"' : ''}>${esc(l.text)}</a>`).join('');
 }
 
 // Spotlight auf der Startseite: <!--blogauswahl 5--> setzt die neuesten Beiträge ein (Reihenfolge wie in der
