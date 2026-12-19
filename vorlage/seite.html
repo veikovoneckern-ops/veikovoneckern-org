@@ -128,9 +128,20 @@
         if (angehalten) { clearTimeout(uhr); if (v) v.pause(); } else { if (v) abspielen(v); planen(); }
       }
     });
-    var x0 = null;
+    var x0 = null, gewischt = 0;
     flaeche.addEventListener('touchstart', function (e) { x0 = e.touches[0].clientX; }, { passive: true });
-    flaeche.addEventListener('touchend', function (e) { if (x0 == null) return; var d = e.changedTouches[0].clientX - x0; if (Math.abs(d) > 50) zeigen(i + (d < 0 ? 1 : -1), true); x0 = null; });
+    flaeche.addEventListener('touchend', function (e) { if (x0 == null) return; var d = e.changedTouches[0].clientX - x0; if (Math.abs(d) > 50) { gewischt = Date.now(); zeigen(i + (d < 0 ? 1 : -1), true); } x0 = null; });
+    // Die ganze Folie ist ein Link (19.12.2026, Veiko am iPad: „die Banner lassen sich nicht anklicken … Banner müssen immer
+    // und überall anklickbar sein“). Vorher war nur die kleine Zeile „Mehr über …“ unten ein Link; ein Tipp auf Bild,
+    // Überschrift oder Text tat nichts. Knöpfe (Ton, Pause, Pfeile, Marken) und eigene Ziele im Baum behalten ihre Wirkung;
+    // ein Wischen zum Blättern löst keinen Seitenwechsel aus. Der Listener sitzt an der Bühne selbst und .folie trägt
+    // cursor:pointer -- beides braucht iOS, damit ein Tipp auf ein Nicht-Link-Element überhaupt ein click wird.
+    flaeche.addEventListener('click', function (e) {
+      if (Date.now() - gewischt < 500) return;
+      if (e.target.closest('a, button, input, select, .asi-baum .blatt, .asi-baum .ast-knopf, .asi-baum [data-modus]')) return;
+      var a = folien[i].querySelector('.folie-link a'); if (!a) return;
+      if (a.target === '_blank') window.open(a.href, '_blank', 'noopener'); else location.href = a.href;
+    });
     b.tabIndex = -1;
     b.addEventListener('keydown', function (e) { if (e.key === 'ArrowRight') zeigen(i + 1, true); if (e.key === 'ArrowLeft') zeigen(i - 1, true); });
     // Unsichtbarer Tab: auch das Video anhalten, sonst spielt der Ton im Hintergrund weiter
