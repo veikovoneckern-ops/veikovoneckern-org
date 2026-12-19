@@ -46,6 +46,10 @@ const HINWEIS = {
 // Library-Dienst (Konto, Kündigung): Adresse aus seiten.json "library" oder für die Vorschau aus der Umgebung.
 // Im Repo bleibt sie leer, solange die Library nur im Tailnet läuft -- dessen Adresse gehört nicht in ein öffentliches Repo.
 const LIB = (process.env.LIBRARY_URL || cfg.library || '').replace(/\/$/, '');
+// Besucherstatistik (19.12.2026, vorlage/zaehler.js): nur im öffentlichen Bau -- eine Vorschau soll nie mitzählen.
+const ZAEHLER = !VORSCHAU && LIB
+  ? '<script>' + fs.readFileSync(path.join(WURZEL, 'vorlage', 'zaehler.js'), 'utf8').replace('__ZIEL__', LIB + '/z') + '</script>'
+  : '';
 
 const esc = s => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
@@ -208,6 +212,7 @@ function seiteBauen(s, artikel) {
     name: esc(cfg.name),
     jahr: new Date().getFullYear(),
     stand,
+    zaehler: ZAEHLER,
   };
   return vorlage.replace(/\{\{(\w+)\}\}/g, (_, k) => (k in werte ? werte[k] : `{{${k}}}`));
 }
