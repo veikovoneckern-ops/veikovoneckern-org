@@ -329,13 +329,19 @@ p { margin: 0 0 1em; }
 .fliess { max-width: 860px; margin: 0 auto; padding: clamp(40px, 5vw, 72px) var(--rand) 48px; }
 .fliess > :first-child { margin-top: 0; }
 .fliess h2 { font-size: clamp(30px, 3vw, 44px); }
-.recht h2 { font-size: clamp(22px, 2vw, 28px); margin-top: 1.6em; }
+
 .fliess p, .fliess li { color: #2a2a2e; }
 .fliess ul, .fliess ol { padding-left: 1.3em; margin: 0 0 1em; }
 .fliess figure { margin: 36px 0; }
 .fliess figure img { margin: 0 auto; }
 .fliess figure video { max-width: 100%; width: 100%; margin: 0 auto; }
 .fliess a { color: var(--blau); text-underline-offset: 3px; }
+/* Rechtsseiten (Impressum, Datenschutz): kleine Schrift, Links nicht blau,
+   nur etwas dunkler als der Text und dezent unterstrichen. */
+.recht h1 { font-size: clamp(26px, 2.4vw, 34px); }
+.recht h2 { font-size: 17px; margin: 1.6em 0 .4em; }
+.recht p, .recht li { font-size: 15px; line-height: 1.55; }
+.recht a { color: var(--schwarz); text-decoration-thickness: 1px; text-decoration-color: var(--text-hauch); }
 
 /* Überschriften-Balken, z. B. „FÜR HR STRATEGEN“ */
 .balken { max-width: var(--breite); margin: 0 auto; padding: 24px var(--rand) 0; }
