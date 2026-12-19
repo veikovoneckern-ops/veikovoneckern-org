@@ -113,7 +113,7 @@ function aktionen() {
     .map((a, n) => `<a class="pille${a.art === 'blau' ? ' blau' : ''}${n > 0 ? ' nur-breit' : ''}" href="${esc(a.href)}">${esc(a.text)}</a>`).join('');
   // Anmelden als schlichter Textlink (Veiko, 18.12.: oben darf nichts dominant hervorstechen). Er erscheint erst, wenn der
   // Library-Dienst antwortet -- in der Vorschau sofort, weil die abgeschottete Vorschau nichts abfragen darf.
-  const konto = LIB ? `<a class="konto-link" href="${esc(LIB)}/" data-pruefen="${esc(LIB)}/status"${VORSCHAU ? '' : ' hidden'}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4.5 21a7.5 7.5 0 0 1 15 0"/></svg>Anmelden</a>` : '';
+  const konto = LIB ? `<a class="konto-link" href="${esc(LIB)}/" data-pruefen="${esc(LIB)}/status"${VORSCHAU ? '' : ' hidden'} aria-label="Anmelden" title="Anmelden"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4.5 21a7.5 7.5 0 0 1 15 0"/></svg></a>` : '';
   return knoepfe + konto;
 }
 function fuss() {

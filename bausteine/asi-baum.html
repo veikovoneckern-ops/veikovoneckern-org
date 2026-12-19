@@ -19,7 +19,14 @@
 .asi-baum .kopfzeile b { color: #fff; font-weight: 500; letter-spacing: .06em; }
 .asi-baum .schrift, .asi-baum .satz { paint-order: stroke; stroke: #060d33; stroke-width: 5px; stroke-linejoin: round; }
 .asi-baum .lauf { filter: drop-shadow(0 0 4px currentColor); }
-.asi-baum .blatt { cursor: pointer; }
+.asi-baum .blatt, .asi-baum .ast-knopf { cursor: pointer; }
+.asi-baum .ast-knopf:hover circle:not(.treffer), .asi-baum .ast-knopf:focus circle:not(.treffer) { r: 6; }
+.asi-baum text.ast-knopf:hover tspan { fill: #fff; }
+.asi-baum .kopfzeile { align-items: center; }
+.asi-steuer { pointer-events: auto; display: inline-flex; gap: 4px; background: rgba(255,255,255,.08); border-radius: 999px; padding: 3px; }
+.asi-steuer button { font: inherit; font-size: 12.5px; letter-spacing: .03em; color: rgba(219,229,255,.85); background: none; border: 0; border-radius: 999px; padding: 5px 12px; cursor: pointer; }
+.asi-steuer button.an { background: #fff; color: #06135c; }
+.asi-regler { position: absolute; z-index: 2; left: 22px; right: 22px; bottom: 14px; accent-color: #fff; }
 .asi-baum .blatt:hover .treffer, .asi-baum .blatt:focus .treffer, .asi-baum .blatt.gewaehlt .treffer { fill: rgba(255,255,255,.07); }
 .asi-baum .blatt:focus { outline: none; }
 @media (prefers-reduced-motion: reduce) { .asi-baum .lauf { display: none; } }
@@ -32,7 +39,13 @@
   function el(n, a, kind) { var e = document.createElementNS(NS, n); for (var k in a) e.setAttribute(k, a[k]); if (kind) e.textContent = kind; return e; }
   var pz = function (x) { return (x == null ? '–' : x.toLocaleString('de-DE', { minimumFractionDigits: 1, maximumFractionDigits: 1 })) + ' %'; };
 
-  function zeichnen(box, d) {
+  // Ansicht je Kasten (19.12.2026, wie in der Werkstatt): "weg" = nach Weg durch die Weichen, "wkt" = Äste nach Wahrscheinlichkeit
+  // sortiert, Verlauf = die Wochenwerte der letzten zwölf Monate laufen ab, dabei sortieren sich die Äste nach Wahrscheinlichkeit.
+  function zustand(box) { return box.__z || (box.__z = { modus: 'weg', punkt: null, uhr: null }); }
+  function zeichnen(box, dRoh) {
+    var z = zustand(box), d = dRoh, vp = z.punkt != null && dRoh.verlauf && dRoh.verlauf[z.punkt];
+    if (vp) d = Object.assign({}, dRoh, { szenarien: dRoh.szenarien.map(function (s) { return Object.assign({}, s, { p: vp[1][s.id] || 0, vor30: null }); }) });
+    var nachWkt = z.modus === 'wkt' || vp;
     // schmal = hoher, schmaler Kasten (Telefon, eigene Seite): Baum senkrecht gestreckt. klein = wenig Platz in der
     // Breite: Zustands- und Kurzsätze fallen weg, die Schrift der Szenarien wird größer, damit sie lesbar bleibt.
     var klein = box.clientWidth < 560, schmal = klein && box.clientWidth / Math.max(1, box.clientHeight) < .9;
@@ -43,8 +56,18 @@
     box.innerHTML = '';
     var kz = document.createElement('div'); kz.className = 'kopfzeile';
     var tag = new Date(d.zeit * 1000).toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric' });
-    kz.innerHTML = '<span><b>ASI SZENARIO-TREE</b> · bis ' + d.stichtag + '</span><span>Stand ' + tag + '</span>';
+    if (vp) tag = new Date(vp[0]).toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric' });
+    var steuern = !!box.closest('[data-asi-steuerung]') && !klein;
+    kz.innerHTML = '<span><b>KI-SZENARIO-TREE</b> · bis ' + d.stichtag + '</span>'
+      + (steuern ? '<span class="asi-steuer" role="group" aria-label="Ansicht"><button data-modus="weg"' + (z.modus === 'weg' && z.punkt == null ? ' class="an"' : '') + '>nach Weg</button>'
+        + '<button data-modus="wkt"' + (z.modus === 'wkt' && z.punkt == null ? ' class="an"' : '') + '>nach Wahrscheinlichkeit</button>'
+        + '<button data-modus="verlauf"' + (z.punkt != null ? ' class="an"' : '') + '>' + (z.uhr ? '❚❚ Anhalten' : '▶ Verlauf') + '</button></span>' : '')
+      + '<span>' + (vp ? 'Woche vom ' : 'Stand ') + tag + '</span>';
     box.appendChild(kz);
+    if (steuern && dRoh.verlauf && z.punkt != null) {
+      var reg = document.createElement('input'); reg.type = 'range'; reg.className = 'asi-regler'; reg.min = 0; reg.max = dRoh.verlauf.length - 1; reg.value = z.punkt;
+      reg.setAttribute('aria-label', 'Woche im Verlauf'); box.appendChild(reg);
+    }
     var svg = el('svg', { viewBox: '0 0 ' + W + ' ' + H, preserveAspectRatio: 'xMidYMid meet' });
     box.appendChild(svg);
     // Baum aus den Wegen der Szenarien. Reihenfolge = Reihenfolge der Szenarien in der Werkstatt (dort schon baumgerecht).
@@ -65,12 +88,15 @@
     (function summe(n) { if (n.blatt) n.p = n.blatt.p || 0; else n.p = n.kinder.reduce(function (a, c) { return a + summe(c); }, 0); return n.p; })(wurzel);
     // Blätter gleichmäßig senkrecht, innere Knoten in der Mitte ihrer Kinder
     var blaetter = []; (function samm(n) { if (n.blatt) blaetter.push(n); n.kinder.forEach(samm); })(wurzel);
+    // nach Wahrscheinlichkeit (wie in der Werkstatt): die Szenarien stehen von oben nach unten nach ihrer Wahrscheinlichkeit,
+    // die Äste folgen ihnen -- im Verlauf sortiert sich der Baum so Woche für Woche um
+    if (nachWkt) blaetter.sort(function (a, c) { return c.p - a.p; });
     var abst = (H - oben - unten) / blaetter.length;
     blaetter.forEach(function (b, i) { b.y = oben + abst * (i + .5); });
     var maxT = 4, xBlatt = schmal ? 470 : W - (klein ? 470 : 410);
     var spalte = function (t) { return 40 + t * ((xBlatt - 40) / (maxT + 1)); };
     (function lage(n) { n.kinder.forEach(lage); if (!n.blatt) n.y = n.kinder.reduce(function (a, c) { return a + c.y; }, 0) / n.kinder.length; n.x = n.blatt ? xBlatt : spalte(n.tiefe); })(wurzel);
-    var ebene = el('g', { 'class': 'zieh' }); svg.appendChild(ebene);
+    var ebene = el('g', { 'class': vp || box.__still ? '' : 'zieh' }); svg.appendChild(ebene); box.__still = false;
     var pfade = {};
     function farbe(n) { if (n.blatt) return TON[n.blatt.ton] || '#fff'; return 'rgba(219,229,255,.55)'; }
     (function kanten(n, pfadBis) {
@@ -88,12 +114,13 @@
     Object.keys(alle).forEach(function (k) {
       var n = alle[k];
       if (n.blatt) return;
-      var g = el('g', { 'class': 'knoten' }); g.style.setProperty('--v', (n.tiefe * .22 + .2) + 's');
+      var g = el('g', { 'class': 'knoten' + (n.tiefe ? ' ast-knopf' : ''), 'data-k': n.k }); g.style.setProperty('--v', (n.tiefe * .22 + .2) + 's');
+      if (n.tiefe) { g.setAttribute('role', 'button'); g.setAttribute('tabindex', '0'); g.setAttribute('aria-label', (n.ast ? n.ast + ': ' : '') + n.name + ' – Erklärung'); g.appendChild(el('circle', { cx: n.x, cy: n.y, r: 16, fill: 'transparent', 'class': 'treffer' })); }
       g.appendChild(el('circle', { cx: n.x, cy: n.y, r: n.tiefe ? 4 : 7, fill: n.tiefe ? '#dbe5ff' : '#fff' }));
       if (!n.tiefe) g.appendChild(el('circle', { cx: n.x, cy: n.y, r: 13, fill: 'none', stroke: 'rgba(255,255,255,.35)' }));
       ebene.appendChild(g);
       if (!klein && n.tiefe) {
-        var t = el('text', { x: n.x + 8, y: n.y - 9, 'class': 'schrift', fill: 'rgba(219,229,255,.62)', 'font-size': 12.5 });
+        var t = el('text', { x: n.x + 8, y: n.y - 9, 'class': 'schrift ast-knopf', 'data-k': n.k, fill: 'rgba(219,229,255,.62)', 'font-size': 12.5 });
         if (n.ast) t.appendChild(el('tspan', { x: n.x + 8, dy: -15, fill: '#fff', 'font-size': 13.5, 'font-weight': 500 }, n.ast));
         t.appendChild(el('tspan', { x: n.x + 8, dy: n.ast ? 15 : 0 }, n.name + ' · ' + Math.round(n.p) + ' %'));
         t.style.setProperty('--v', (n.tiefe * .22 + .4) + 's'); ebene.appendChild(t);
@@ -136,13 +163,37 @@
   }
 
   // Klick auf ein Szenario: auf der KI-Monitor-Seite öffnen sich die Details; anderswo (Bühne) geht es dorthin.
-  function waehlen(id) {
-    if (document.querySelector('[data-asi-detail]')) { document.dispatchEvent(new CustomEvent('asi-szenario', { detail: id })); return; }
+  function waehlen(art, wert) {
+    // Auf dem KI-Monitor öffnet sich die Erklärung im Baumfenster; anderswo (Bühne) geht es dorthin.
+    if (document.querySelector('[data-asi-steuerung] .asi-baum')) { document.dispatchEvent(new CustomEvent(art === 'ast' ? 'asi-ast' : 'asi-szenario', { detail: wert })); return; }
     var l = document.querySelector('a[href*="szenario-tree"]');
-    if (l) location.href = l.href.split('#')[0] + '#' + id;
+    if (l && art !== 'ast') location.href = l.href.split('#')[0] + '#' + wert;
   }
-  document.addEventListener('click', function (e) { var g = e.target.closest && e.target.closest('.asi-baum .blatt'); if (g) waehlen(g.getAttribute('data-id')); });
-  document.addEventListener('keydown', function (e) { var g = e.target.closest && e.target.closest('.asi-baum .blatt'); if (g && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); waehlen(g.getAttribute('data-id')); } });
+  function ziel(e) { return e.target.closest && (e.target.closest('.asi-baum .blatt') || e.target.closest('.asi-baum .ast-knopf')); }
+  document.addEventListener('click', function (e) {
+    var t = ziel(e); if (t) { if (t.classList.contains('blatt')) waehlen('sz', t.getAttribute('data-id')); else waehlen('ast', t.getAttribute('data-k')); return; }
+    var m = e.target.closest && e.target.closest('.asi-baum [data-modus]'); if (!m) return;
+    var box = m.closest('.asi-baum'), z = zustand(box), d = window.ASI_DATEN;
+    if (m.dataset.modus === 'verlauf') {
+      if (z.uhr) { clearInterval(z.uhr); z.uhr = null; zeichnen(box, d); return; }
+      if (!d.verlauf || d.verlauf.length < 2) return;
+      if (z.punkt == null || z.punkt >= d.verlauf.length - 1) z.punkt = 0;
+      z.uhr = setInterval(function () {
+        z.punkt++; if (z.punkt >= d.verlauf.length - 1) { z.punkt = d.verlauf.length - 1; clearInterval(z.uhr); z.uhr = null; }
+        zeichnen(box, d);
+      }, 320);
+      zeichnen(box, d); return;
+    }
+    if (z.uhr) { clearInterval(z.uhr); z.uhr = null; }
+    z.modus = m.dataset.modus; z.punkt = null; box.__still = true; zeichnen(box, d);
+  });
+  document.addEventListener('input', function (e) {
+    if (!e.target.classList || !e.target.classList.contains('asi-regler')) return;
+    var box = e.target.closest('.asi-baum'), z = zustand(box); if (z.uhr) { clearInterval(z.uhr); z.uhr = null; }
+    z.punkt = +e.target.value; zeichnen(box, window.ASI_DATEN);
+    var r2 = box.querySelector('.asi-regler'); if (r2) r2.focus();
+  });
+  document.addEventListener('keydown', function (e) { var t = ziel(e); if (t && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); t.dispatchEvent(new MouseEvent('click', { bubbles: true })); } });
   document.addEventListener('asi-szenario', function (e) {
     document.querySelectorAll('.asi-baum .blatt').forEach(function (g) { g.classList.toggle('gewaehlt', g.getAttribute('data-id') === e.detail); });
   });

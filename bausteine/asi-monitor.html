@@ -1,59 +1,45 @@
 <!-- KI-Monitor (19.12.2026, Veiko: „mehr Informationen, die in der Werkstatt vorliegen“): ein Band mit den Meldungen, die zuletzt
-     belastbar etwas bewegt haben (wechselt von selbst, Klick klappt die ganze Meldung mit ihrer Wirkung auf), dazu die Details
-     eines angeklickten Szenarios ([data-asi-detail]) und der Verlauf über zwölf Monate ([data-asi-verlauf]). Alles aus
-     daten/asi.json, das das Werkstatt jede Nacht schreibt. Fehlen Daten, steht das da -- erfunden wird nichts. -->
+     belastbar etwas bewegt haben (wechselt von selbst, Klick klappt die ganze Meldung mit ihrer Wirkung auf). Ein Klick auf
+     einen Ast oder ein Szenario im KI-Szenario-Tree öffnet die Erklärung IM Baumfenster (Veiko: „nicht darunter, sonst sieht
+     man es nicht“). Alles aus daten/asi.json, das das Werkstatt jede Nacht schreibt. Fehlen Daten, steht das da. -->
 <div class="asi-meldungen" aria-live="polite"><p class="asi-m-leer">Die Meldungen werden geladen …</p></div>
 <style>
-.asi-meldungen { position: relative; background: var(--flaeche); border-radius: 14px; box-shadow: 0 0 0 1px var(--linie); margin: 0 0 18px; }
+.asi-meldungen { position: relative; background: var(--flaeche); border-radius: 14px; box-shadow: 0 0 0 1px var(--linie); margin: 0 0 18px; overflow-wrap: anywhere; }
 .asi-meldungen .asi-m-leer { margin: 0; padding: 18px 22px; color: var(--text-leise); font-size: 15px; }
-.asi-m-kopf { display: grid; grid-template-columns: 1fr auto; gap: 14px; align-items: center; width: 100%; padding: 16px 20px; background: none; border: 0; text-align: left; font: inherit; color: inherit; cursor: pointer; }
+.asi-m-kopf { display: block; width: 100%; padding: 16px 20px; background: none; border: 0; text-align: left; font: inherit; color: inherit; cursor: pointer; }
 .asi-m-ober { display: block; font-size: 12px; letter-spacing: .07em; text-transform: uppercase; color: var(--text-leise); margin-bottom: 4px; }
 .asi-m-titel { display: block; font-size: clamp(17px, 1.4vw, 20px); line-height: 1.35; font-weight: 500; }
+.asi-m-kopf:hover .asi-m-titel { color: var(--blau); }
 .asi-m-wirkt { display: flex; flex-wrap: wrap; gap: 6px 14px; margin-top: 6px; font-size: 14px; color: var(--text-leise); }
 /* Steigt oder fällt -- ohne Wertung: steigen kann auch ein gutes Szenario, deshalb kein Rot und Grün */
-.asi-hoch, .asi-runter { color: var(--text); white-space: nowrap; }
-.asi-m-voll .asi-hoch, .asi-m-voll .asi-runter { white-space: normal; }
-@media (max-width: 800px) { .asi-hoch, .asi-runter { white-space: normal; } }
-.asi-m-seite { display: flex; align-items: center; gap: 10px; }
-.asi-m-punkte { display: flex; gap: 5px; } .asi-m-punkte i { width: 7px; height: 7px; border-radius: 50%; background: var(--linie); }
-.asi-m-punkte i.an { background: var(--text); }
-.asi-m-pfeil { width: 30px; height: 30px; border-radius: 50%; border: 1px solid var(--linie); display: grid; place-items: center; transition: transform .25s; }
-.asi-meldungen.offen .asi-m-pfeil { transform: rotate(180deg); }
+.asi-hoch, .asi-runter { white-space: nowrap; }
 .asi-m-voll { display: none; padding: 0 20px 20px; font-size: 16px; line-height: 1.6; max-width: 90ch; }
 .asi-meldungen.offen .asi-m-voll { display: block; }
-.asi-m-voll h4 { margin: 14px 0 4px; font-size: 13px; letter-spacing: .07em; text-transform: uppercase; color: var(--text-leise); font-weight: 600; }
-.asi-m-voll ul { margin: 4px 0 0; padding-left: 18px; } .asi-m-voll li { margin: 2px 0; }
+.asi-m-voll h4, .asi-panel h4 { margin: 14px 0 4px; font-size: 12.5px; letter-spacing: .07em; text-transform: uppercase; color: var(--text-leise); font-weight: 600; }
+.asi-m-voll ul, .asi-panel ul { margin: 4px 0 0; padding-left: 18px; } .asi-m-voll li, .asi-panel li { margin: 2px 0; }
 .asi-m-navi { display: flex; gap: 8px; margin-top: 16px; }
-.asi-m-navi button, .asi-m-navi a { font: inherit; font-size: 14px; padding: 7px 14px; border-radius: 999px; border: 1px solid var(--linie); background: var(--flaeche); color: inherit; text-decoration: none; cursor: pointer; }
-/* Details eines Szenarios */
-[data-asi-detail] { margin: 18px 0 0; }
-.asi-d { background: var(--flaeche); border-radius: 14px; box-shadow: 0 0 0 1px var(--linie); padding: clamp(18px, 2.4vw, 30px); display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 28px 40px; }
-.asi-d-kopf { grid-column: 1 / -1; display: flex; justify-content: space-between; gap: 16px; align-items: flex-start; }
-.asi-d-kopf h3 { margin: 0; font-size: clamp(24px, 2.4vw, 34px); }
-.asi-d-p { font-size: clamp(30px, 3vw, 44px); font-weight: 300; line-height: 1; white-space: nowrap; }
-.asi-d-p small { display: block; font-size: 14px; margin-top: 6px; text-align: right; }
-.asi-d-ton { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 8px; vertical-align: middle; }
-.asi-d h4 { margin: 0 0 8px; font-size: 13px; letter-spacing: .07em; text-transform: uppercase; color: var(--text-leise); font-weight: 600; }
-.asi-d-weg { list-style: none; margin: 0; padding: 0; font-size: 15px; } .asi-d-weg li { padding: 7px 0; border-bottom: 1px solid var(--linie); }
-.asi-d-weg span { color: var(--text-leise); display: block; font-size: 13.5px; }
-.asi-d-meld button { display: block; width: 100%; text-align: left; font: inherit; font-size: 15px; background: none; border: 0; border-bottom: 1px solid var(--linie); padding: 8px 0; cursor: pointer; color: inherit; }
-.asi-d-meld button:hover { color: var(--blau); }
-.asi-d-zu { font: inherit; font-size: 14px; border: 1px solid var(--linie); background: none; border-radius: 999px; padding: 6px 14px; cursor: pointer; }
-/* Verlauf */
-.asi-v { background: var(--flaeche); border-radius: 14px; box-shadow: 0 0 0 1px var(--linie); padding: 18px 18px 10px; }
-.asi-v svg { width: 100%; height: auto; display: block; overflow: visible; }
-.asi-v .linie { fill: none; stroke-width: 1.4; opacity: .28; transition: opacity .2s, stroke-width .2s; }
-.asi-v .linie.hervor { opacity: 1; stroke-width: 2.6; }
-.asi-v .achse { font-size: 11px; fill: var(--text-leise); }
-.asi-v-chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 10px; }
-.asi-v-chips button { font: inherit; font-size: 13px; padding: 5px 12px 5px 9px; border-radius: 999px; border: 1px solid var(--linie); background: var(--flaeche); cursor: pointer; display: inline-flex; align-items: center; gap: 7px; }
-.asi-v-chips button.an { border-color: var(--text); }
-.asi-v-chips i { width: 9px; height: 9px; border-radius: 50%; }
-.asi-v-hinweis { font-size: 13px; color: var(--text-leise); margin: 6px 0 0; }
-.asi-v .marke { pointer-events: none; }
-.asi-d > *, .asi-m-kopf > span:first-child { min-width: 0; }
-.asi-d, .asi-meldungen { overflow-wrap: anywhere; }
-@media (max-width: 800px) { .asi-d { grid-template-columns: minmax(0, 1fr); } .asi-d-kopf { flex-direction: column; } .asi-d-p small { text-align: left; } .asi-m-punkte { display: none; } .asi-m-kopf { padding: 14px 16px; } }
+.asi-m-navi button { font: inherit; font-size: 14px; padding: 7px 14px; border-radius: 999px; border: 1px solid var(--linie); background: var(--flaeche); color: inherit; cursor: pointer; }
+/* Erklärung im Baumfenster */
+.asi-gross { position: relative; }
+.asi-panel { position: absolute; z-index: 5; top: 54px; right: 14px; bottom: 14px; width: min(440px, calc(100% - 28px)); overflow: auto;
+  background: rgba(248, 250, 255, .97); color: var(--text); border-radius: 14px; box-shadow: 0 24px 60px rgba(0,0,0,.35); padding: 22px 24px 24px;
+  font-size: 15.5px; line-height: 1.55; overflow-wrap: anywhere; animation: asi-panel-auf .28s cubic-bezier(.2,.7,.2,1); }
+@keyframes asi-panel-auf { from { opacity: 0; transform: translateX(16px); } }
+.asi-panel .asi-p-zu { position: absolute; top: 12px; right: 12px; width: 34px; height: 34px; border-radius: 50%; border: 0; background: rgba(0,0,0,.06); cursor: pointer; font-size: 18px; line-height: 1; }
+.asi-panel .asi-p-ober { margin: 0 0 4px; font-size: 12.5px; letter-spacing: .07em; text-transform: uppercase; color: var(--text-leise); }
+.asi-panel h3 { margin: 0 40px 6px 0; font-size: 24px; line-height: 1.2; }
+.asi-panel .asi-p-zahl { font-size: 30px; font-weight: 300; margin: 6px 0 2px; }
+.asi-panel .asi-p-zahl small { font-size: 14px; color: var(--text-leise); margin-left: 8px; }
+.asi-panel .asi-ton { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 8px; vertical-align: middle; }
+.asi-panel .asi-p-liste { list-style: none; padding: 0; margin: 6px 0 0; }
+.asi-panel .asi-p-liste li { padding: 0; margin: 0; border-bottom: 1px solid var(--linie); }
+.asi-panel .asi-p-liste button { display: flex; justify-content: space-between; gap: 12px; width: 100%; text-align: left; font: inherit; font-size: 15px; background: none; border: 0; padding: 8px 0; cursor: pointer; color: inherit; }
+.asi-panel .asi-p-liste button:hover { color: var(--blau); }
+.asi-panel .asi-p-weg li { list-style: none; margin: 0; padding: 6px 0; border-bottom: 1px solid var(--linie); }
+.asi-panel .asi-p-weg { padding: 0; }
+.asi-panel .asi-p-weg span { display: block; font-size: 13px; color: var(--text-leise); }
+.asi-panel .asi-p-voll { margin-top: 8px; padding: 12px 14px; background: #fff; border-radius: 10px; box-shadow: 0 0 0 1px var(--linie); font-size: 15px; }
+@media (max-width: 800px) { .asi-panel { position: fixed; top: auto; left: 0; right: 0; bottom: 0; width: auto; max-height: 78vh; border-radius: 18px 18px 0 0; } .asi-m-kopf { padding: 14px 16px; } }
 </style>
 <script>
 (function () {
@@ -67,17 +53,17 @@
 
   function wirkungHtml(w, max) {
     return (w || []).slice(0, max || 3).map(function (x) {
-      var hoch = x[1] > 0; return '<span class="' + (hoch ? 'asi-hoch' : 'asi-runter') + '">' + esc(NAME[x[0]] || x[0]) + ' ' + (hoch ? '▲ ' : '▼ ') + zahl(Math.abs(x[1]), 2) + ' Pkt.</span>';
+      return '<span class="' + (x[1] > 0 ? 'asi-hoch' : 'asi-runter') + '">' + esc(NAME[x[0]] || x[0]) + ' ' + (x[1] > 0 ? '▲ ' : '▼ ') + zahl(Math.abs(x[1]), 2) + ' Pkt.</span>';
     }).join('');
   }
   function meldungVoll(m) {
-    var t = '';
+    var t = m.kurz ? '<p><b>' + esc(m.kurz) + '</b></p>' : '';
     if (m.worum) t += '<h4>Worum es geht</h4><p>' + esc(m.worum) + '</p>';
     if (m.warum) t += '<h4>Warum es die Szenarien bewegt</h4><p>' + esc(m.warum) + '</p>';
     if ((m.treiber || []).length) t += '<h4>Was sich verschoben hat</h4><ul>' + m.treiber.map(function (x) {
       return '<li><b>' + esc(x[0]) + '</b> ' + (x[1] > 0 ? '+' : '') + zahl(x[1]) + (x[2] ? ' – ' + esc(x[2]) : '') + '</li>'; }).join('') + '</ul>';
     if ((m.wirkung || []).length) t += '<h4>Wirkung auf die Szenarien heute</h4><ul>' + m.wirkung.map(function (x) {
-      return '<li><span class="' + (x[1] > 0 ? 'asi-hoch' : 'asi-runter') + '">' + esc(NAME[x[0]] || x[0]) + ': ' + (x[1] > 0 ? '+' : '–') + zahl(Math.abs(x[1]), 2) + ' Prozentpunkte</span></li>'; }).join('') + '</ul>';
+      return '<li>' + esc(NAME[x[0]] || x[0]) + ': ' + (x[1] > 0 ? '▲ +' : '▼ –') + zahl(Math.abs(x[1]), 2) + ' Prozentpunkte</li>'; }).join('') + '</ul>';
     else if ((m.szenarien || []).length) t += '<h4>Betrifft vor allem</h4><p>' + m.szenarien.map(function (s) { return esc(NAME[s] || s); }).join(', ') + ' (die gemessene Wirkung ist inzwischen abgeklungen)</p>';
     if (m.url) t += '<p><a href="' + esc(m.url) + '" target="_blank" rel="noopener">Zur Quelle: ' + esc(m.quelle || 'Originalmeldung') + '</a></p>';
     return t;
@@ -90,94 +76,77 @@
     var i = 0, uhr = null, offen = false;
     function zeigen() {
       var m = D.meldungs_texte[ids[i]];
-      box.innerHTML = '<button class="asi-m-kopf" aria-expanded="' + offen + '"><span><span class="asi-m-ober">Meldung, die bewegt hat · ' + esc(datum(m.zeit)) + (m.quelle ? ' · ' + esc(m.quelle) : '') + '</span>'
-        + '<span class="asi-m-titel">' + esc(m.titel) + '</span><span class="asi-m-wirkt">' + wirkungHtml(m.wirkung) + '</span></span>'
-        + '<span class="asi-m-seite"><span class="asi-m-punkte">' + ids.map(function (_, k) { return '<i' + (k === i ? ' class="an"' : '') + '></i>'; }).join('') + '</span>'
-        + '<span class="asi-m-pfeil" aria-hidden="true">⌄</span></span></button>'
-        + '<div class="asi-m-voll">' + (m.kurz ? '<p><b>' + esc(m.kurz) + '</b></p>' : '') + meldungVoll(m)
-        + '<div class="asi-m-navi"><button data-m="zurueck">← Vorige</button><button data-m="vor">Nächste →</button></div></div>';
+      box.innerHTML = '<button class="asi-m-kopf" aria-expanded="' + offen + '"><span class="asi-m-ober">Meldung · ' + esc(datum(m.zeit)) + (m.quelle ? ' · ' + esc(m.quelle) : '') + '</span>'
+        + '<span class="asi-m-titel">' + esc(m.titel) + '</span><span class="asi-m-wirkt">' + wirkungHtml(m.wirkung) + '</span></button>'
+        + '<div class="asi-m-voll">' + meldungVoll(m) + '<div class="asi-m-navi"><button data-m="zurueck">← Vorige</button><button data-m="vor">Nächste →</button><button data-m="zu">Schließen</button></div></div>';
       box.classList.toggle('offen', offen);
     }
     function planen() { clearTimeout(uhr); if (!offen && ids.length > 1) uhr = setTimeout(function () { i = (i + 1) % ids.length; zeigen(); planen(); }, 7000); }
     box.addEventListener('click', function (e) {
       var n = e.target.closest('[data-m]');
-      if (n) { i = (i + (n.dataset.m === 'vor' ? 1 : -1) + ids.length) % ids.length; zeigen(); return; }
+      if (n) { if (n.dataset.m === 'zu') offen = false; else i = (i + (n.dataset.m === 'vor' ? 1 : -1) + ids.length) % ids.length; zeigen(); planen(); return; }
       if (e.target.closest('.asi-m-kopf')) { offen = !offen; zeigen(); planen(); }
     });
     zeigen(); planen();
   }
 
-  // ---- Verlauf über zwölf Monate
-  var hervor = [];
-  function verlauf(box) {
-    var v = (D.verlauf || []).filter(function (p) { return p && p[1]; });
-    if (v.length < 2) { box.innerHTML = '<p class="asi-v-hinweis">Für den Verlauf liegen noch zu wenige Messpunkte vor.</p>'; return; }
-    var W = 1000, H = 340, l = 38, r = 12, o = 12, u = 30;
-    var max = 0; v.forEach(function (p) { Object.keys(p[1]).forEach(function (k) { max = Math.max(max, p[1][k]); }); });
-    max = Math.ceil(max / 5) * 5 || 5;
-    var x = function (k) { return l + k * (W - l - r) / (v.length - 1); }, y = function (p) { return o + (1 - p / max) * (H - o - u); };
-    var s = '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Verlauf der Wahrscheinlichkeiten über zwölf Monate">';
-    for (var g = 0; g <= max; g += 5) s += '<line x1="' + l + '" x2="' + (W - r) + '" y1="' + y(g) + '" y2="' + y(g) + '" stroke="var(--linie)"/><text class="achse" x="' + (l - 6) + '" y="' + (y(g) + 4) + '" text-anchor="end">' + g + ' %</text>';
-    var mon = -1; v.forEach(function (p, k) { var m = +p[0].slice(5, 7); if (m !== mon) { mon = m; s += '<text class="achse" x="' + x(k) + '" y="' + (H - 8) + '" text-anchor="middle">' + new Date(p[0]).toLocaleDateString('de-DE', { month: 'short' }) + '</text>'; } });
-    D.szenarien.forEach(function (z) {
-      var d = v.map(function (p, k) { return (k ? 'L' : 'M') + x(k).toFixed(1) + ' ' + y(p[1][z.id] || 0).toFixed(1); }).join(' ');
-      s += '<path class="linie" data-id="' + z.id + '" d="' + d + '" stroke="' + (TON[z.ton] || '#888') + '"><title>' + esc(z.name) + '</title></path>';
-    });
-    s += '<g class="marke"></g></svg>';
-    box.innerHTML = '<div class="asi-v"><div class="asi-v-chips">' + D.szenarien.slice().sort(function (a, b) { return (b.p || 0) - (a.p || 0); }).map(function (z) {
-      return '<button data-id="' + z.id + '"><i style="background:' + (TON[z.ton] || '#888') + '"></i>' + esc(z.name) + ' ' + zahl(z.p) + ' %</button>'; }).join('') + '</div>' + s
-      + '<p class="asi-v-hinweis">Wochenwerte über zwölf Monate, rückwirkend aus den Meldungen bis zu jedem Zeitpunkt gerechnet. Ein Klick auf ein Szenario hebt es hervor und zeigt seine Details.</p></div>';
-    var svg = box.querySelector('svg'), marke = box.querySelector('.marke');
-    svg.addEventListener('mousemove', function (e) {
-      var b = svg.getBoundingClientRect(), k = Math.round(((e.clientX - b.left) / b.width * W - l) / (W - l - r) * (v.length - 1));
-      if (k < 0 || k >= v.length) return;
-      var ids = hervor.length ? hervor : [];
-      marke.innerHTML = '<line x1="' + x(k) + '" x2="' + x(k) + '" y1="' + o + '" y2="' + (H - u) + '" stroke="var(--text-hauch)" stroke-dasharray="3 3"/>'
-        + '<text class="achse" x="' + Math.min(x(k) + 6, W - 140) + '" y="' + (o + 12) + '">' + new Date(v[k][0]).toLocaleDateString('de-DE') + '</text>'
-        + ids.map(function (id, n) { var z = SZ[id]; return z ? '<circle cx="' + x(k) + '" cy="' + y(v[k][1][id] || 0) + '" r="4" fill="' + TON[z.ton] + '"/><text class="achse" x="' + Math.min(x(k) + 6, W - 140) + '" y="' + (o + 28 + n * 15) + '" fill="' + TON[z.ton] + '">' + esc(z.name) + ' ' + zahl(v[k][1][id]) + ' %</text>' : ''; }).join('');
-    });
-    svg.addEventListener('mouseleave', function () { marke.innerHTML = ''; });
-    box.addEventListener('click', function (e) { var c = e.target.closest('[data-id]'); if (c) document.dispatchEvent(new CustomEvent('asi-szenario', { detail: c.dataset.id })); });
+  // ---- Erklärung im Baumfenster
+  function panel(html) {
+    var huelle = document.querySelector('[data-asi-steuerung]'); if (!huelle) return;
+    var p = huelle.querySelector('.asi-panel');
+    if (!p) { p = document.createElement('div'); p.className = 'asi-panel'; p.setAttribute('role', 'dialog'); huelle.appendChild(p); }
+    p.innerHTML = '<button class="asi-p-zu" aria-label="Schließen">×</button>' + html;
+    p.scrollTop = 0;
   }
-  function hervorheben(ids) {
-    hervor = ids;
-    document.querySelectorAll('.asi-v .linie').forEach(function (p) { p.classList.toggle('hervor', ids.indexOf(p.dataset.id) >= 0); });
-    document.querySelectorAll('.asi-v-chips button').forEach(function (b) { b.classList.toggle('an', ids.indexOf(b.dataset.id) >= 0); });
+  function zu() { var p = document.querySelector('.asi-panel'); if (p) p.remove(); document.dispatchEvent(new CustomEvent('asi-szenario', { detail: '' })); if (history.replaceState) history.replaceState(null, '', location.pathname + location.search); }
+  function weichenText(st) {
+    var w = D.weichen[st[0]] || {}, z = (w.zustaende || []).filter(function (q) { return q[0] === st[1]; })[0];
+    return { frage: w.frage || w.name || st[0], name: z ? z[1] : st[1], weiche: w.name || '' };
   }
-
-  // ---- Details eines Szenarios
-  function detail(id, scrollen) {
-    var box = document.querySelector('[data-asi-detail]'), z = SZ[id];
-    if (!box || !z) return;
+  function szenario(id) {
+    var z = SZ[id]; if (!z) return;
     var tr = z.vor30 == null ? null : z.p - z.vor30;
-    var weg = (z.weg || []).map(function (st) {
-      var w = D.weichen[st[0]] || {}, zu = (w.zustaende || []).filter(function (q) { return q[0] === st[1]; })[0];
-      return '<li><span>' + esc(w.frage || w.name || st[0]) + '</span>' + esc(zu ? zu[1] : st[1]) + '</li>';
-    }).join('');
-    var meld = (z.meldungen || []).map(function (mid) { var m = D.meldungs_texte[mid]; return m ? '<button data-mid="' + mid + '">' + esc(m.titel) + ' <small class="' + ((m.wirkung.filter(function (x) { return x[0] === id; })[0] || [0, 0])[1] > 0 ? 'asi-hoch">▲' : 'asi-runter">▼') + '</small></button>' : ''; }).join('');
-    box.innerHTML = '<div class="asi-d"><div class="asi-d-kopf"><div><p class="artikel-kat" style="margin:0 0 6px"><span class="asi-d-ton" style="background:' + (TON[z.ton] || '#888') + '"></span>Szenario · Ausgang ' + esc(TON_TEXT[z.ton] || '') + '</p><h3>' + esc(z.name) + '</h3></div>'
-      + '<div class="asi-d-p">' + zahl(z.p) + ' %<small class="' + (tr == null ? '' : tr > 0 ? 'asi-hoch' : 'asi-runter') + '">' + (tr == null ? '' : (tr > 0 ? '▲ ' : '▼ ') + zahl(Math.abs(tr)) + ' Pkt. in 30 Tagen') + '</small></div></div>'
-      + '<div><p style="font-size:19px;margin:0 0 10px"><b>' + esc(z.satz) + '</b></p><p>' + esc(z.kurz || '') + '</p>'
-      + (meld ? '<h4 style="margin-top:20px">Meldungen, die es zuletzt bewegt haben</h4><div class="asi-d-meld">' + meld + '</div><div class="asi-d-mvoll"></div>' : '') + '</div>'
-      + '<div><h4>Der Weg durch die Weichen</h4><ul class="asi-d-weg">' + weg + '</ul><p style="margin-top:16px"><button class="asi-d-zu">Schließen</button></p></div></div>';
-    hervorheben([id]);
-    if (scrollen) box.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    var weg = (z.weg || []).map(function (st) { var t = weichenText(st); return '<li><span>' + esc(t.weiche) + ': ' + esc(t.frage) + '</span>' + esc(t.name) + '</li>'; }).join('');
+    var meld = (z.meldungen || []).map(function (mid) { var m = D.meldungs_texte[mid]; if (!m) return ''; var w = (m.wirkung.filter(function (x) { return x[0] === id; })[0] || [0, 0])[1];
+      return '<li><button data-mid="' + mid + '"><span>' + esc(m.titel) + '</span><small>' + (w > 0 ? '▲' : '▼') + '</small></button></li>'; }).join('');
+    panel('<p class="asi-p-ober"><span class="asi-ton" style="background:' + (TON[z.ton] || '#888') + '"></span>Szenario · Ausgang ' + esc(TON_TEXT[z.ton] || '') + '</p>'
+      + '<h3>' + esc(z.name) + '</h3><p class="asi-p-zahl">' + zahl(z.p) + ' %' + (tr == null ? '' : '<small>' + (tr > 0 ? '▲ ' : '▼ ') + zahl(Math.abs(tr)) + ' Pkt. in 30 Tagen</small>') + '</p>'
+      + '<p><b>' + esc(z.satz) + '</b></p>' + (z.kurz ? '<p>' + esc(z.kurz) + '</p>' : '')
+      + '<h4>Der Weg durch die Weichen</h4><ul class="asi-p-weg">' + weg + '</ul>'
+      + (meld ? '<h4>Meldungen, die es zuletzt bewegt haben</h4><ul class="asi-p-liste">' + meld + '</ul><div class="asi-p-mvoll"></div>' : ''));
     if (history.replaceState) history.replaceState(null, '', '#' + id);
   }
+  function ast(k) {
+    var teile = k.split('|'), letzt = teile[teile.length - 1].split(':'), t = weichenText(letzt), name = (D.ast_namen || {})[k];
+    var drin = D.szenarien.filter(function (s) { return s.weg.map(function (st) { return st[0] + ':' + st[1]; }).slice(0, teile.length).join('|') === k; })
+      .sort(function (a, b) { return (b.p || 0) - (a.p || 0); });
+    var summe = drin.reduce(function (a, s) { return a + (s.p || 0); }, 0);
+    var davor = teile.slice(0, -1).map(function (x) { var q = weichenText(x.split(':')); return '<li><span>' + esc(q.weiche) + '</span>' + esc(q.name) + '</li>'; }).join('');
+    panel('<p class="asi-p-ober">Weiche ' + esc(t.weiche) + '</p><h3>' + esc(name || t.name) + '</h3>'
+      + (name ? '<p style="margin:0">' + esc(t.name) + '</p>' : '') + '<p class="asi-p-zahl">' + zahl(summe) + ' %<small>aller Wege führen hierher</small></p>'
+      + '<h4>Die Frage an dieser Weiche</h4><p>' + esc(t.frage) + '</p>'
+      + (davor ? '<h4>Vorausgesetzt</h4><ul class="asi-p-weg">' + davor + '</ul>' : '')
+      + '<h4>Szenarien auf diesem Ast</h4><ul class="asi-p-liste">' + drin.map(function (s) {
+        return '<li><button data-sid="' + s.id + '"><span><span class="asi-ton" style="background:' + (TON[s.ton] || '#888') + '"></span>' + esc(s.name) + '</span><span>' + zahl(s.p) + ' %</span></button></li>'; }).join('') + '</ul>');
+  }
   document.addEventListener('click', function (e) {
-    var b = e.target.closest('[data-asi-detail] [data-mid]');
-    if (b) { var m = D.meldungs_texte[b.dataset.mid], v = document.querySelector('.asi-d-mvoll'); if (m && v) v.innerHTML = '<div class="asi-m-voll" style="display:block;padding:12px 0 0">' + (m.kurz ? '<p><b>' + esc(m.kurz) + '</b></p>' : '') + meldungVoll(m) + '</div>'; return; }
-    if (e.target.closest('.asi-d-zu')) { document.querySelector('[data-asi-detail]').innerHTML = ''; hervorheben(top3()); if (history.replaceState) history.replaceState(null, '', location.pathname); }
+    if (!D) return;
+    if (e.target.closest('.asi-p-zu')) { zu(); return; }
+    var s = e.target.closest('.asi-panel [data-sid]'); if (s) { document.dispatchEvent(new CustomEvent('asi-szenario', { detail: s.dataset.sid })); return; }
+    var b = e.target.closest('.asi-panel [data-mid]');
+    if (b) { var m = D.meldungs_texte[b.dataset.mid], v = document.querySelector('.asi-p-mvoll'); if (m && v) { v.innerHTML = '<div class="asi-p-voll">' + meldungVoll(m) + '</div>'; v.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); } }
   });
-  function top3() { return D.szenarien.slice().sort(function (a, b) { return (b.p || 0) - (a.p || 0); }).slice(0, 3).map(function (z) { return z.id; }); }
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && document.querySelector('.asi-panel')) zu(); });
 
   function los(d) {
     D = d; (d.szenarien || []).forEach(function (z) { NAME[z.id] = z.name; SZ[z.id] = z; });
     document.querySelectorAll('.asi-meldungen').forEach(band);
-    document.querySelectorAll('[data-asi-verlauf]').forEach(verlauf);
-    hervorheben(top3());
-    document.addEventListener('asi-szenario', function (e) { detail(e.detail, true); });
-    var h = location.hash.slice(1); if (SZ[h]) setTimeout(function () { document.dispatchEvent(new CustomEvent('asi-szenario', { detail: h })); }, 400);
+    document.addEventListener('asi-szenario', function (e) { if (e.detail) szenario(e.detail); });
+    document.addEventListener('asi-ast', function (e) { ast(e.detail); });
+    var h = location.hash.slice(1); if (SZ[h]) setTimeout(function () {
+      var box = document.querySelector('[data-asi-steuerung]'); if (box) box.scrollIntoView({ block: 'center' });
+      document.dispatchEvent(new CustomEvent('asi-szenario', { detail: h }));
+    }, 500);
   }
   if (window.ASI_DATEN) los(window.ASI_DATEN);
   else document.addEventListener('asi-daten', function (e) { los(e.detail); }, { once: true });

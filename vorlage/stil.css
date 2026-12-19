@@ -603,3 +603,8 @@ form.kuendigen[hidden], .kuendigen-ersatz[hidden] { display: none; }
 .blog-filter button.an { background: var(--schwarz); color: #fff; border-color: var(--schwarz); }
 .blogeintrag[hidden] { display: none; }
 .blogeintrag .artikel-kat { display: block; margin-bottom: 4px; }
+
+/* Anmelden nur als Personen-Symbol (19.12.2026) */
+.konto-link { padding: 8px; border-radius: 999px; }
+.konto-link svg { width: 22px; height: 22px; }
+.konto-link:hover { background: var(--flaeche-2); text-decoration: none; }
