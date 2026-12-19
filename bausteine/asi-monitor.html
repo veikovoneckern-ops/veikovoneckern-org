@@ -10,7 +10,7 @@
 .asi-meldungen { overflow: hidden; box-shadow: 0 0 0 1px var(--linie), inset 4px 0 0 var(--blau); }
 .asi-m-ober { display: flex; justify-content: space-between; gap: 12px; }
 .asi-m-zahl { font-variant-numeric: tabular-nums; letter-spacing: .04em; color: var(--blau); font-weight: 600; }
-.asi-m-takt { position: absolute; left: 0; bottom: 0; height: 3px; width: 100%; background: var(--blau); opacity: .55; transform-origin: left; transform: scaleX(0); animation: asi-takt linear forwards; }
+.asi-m-takt { position: absolute; left: 0; top: 0; height: 3px; width: 100%; background: var(--blau); opacity: .55; transform-origin: left; transform: scaleX(0); animation: asi-takt linear forwards; }
 @keyframes asi-takt { to { transform: scaleX(1); } }
 .asi-m-kopf.neu .asi-m-ober, .asi-m-kopf.neu .asi-m-titel, .asi-m-kopf.neu .asi-m-wirkt { animation: asi-rein .55s cubic-bezier(.2,.7,.2,1) both; }
 .asi-m-kopf.neu .asi-m-titel { animation-delay: .06s; } .asi-m-kopf.neu .asi-m-wirkt { animation-delay: .12s; }

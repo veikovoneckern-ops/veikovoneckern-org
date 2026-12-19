@@ -21,8 +21,8 @@
    helleren Verlauf. Stattdessen liegt hinter jeder Astbeschriftung ein ruhiges, halbdurchsichtiges Schild (.schild). */
 .asi-baum .schild { fill: rgba(5,11,44,.78); stroke: rgba(219,229,255,.10); }
 .asi-baum .ast { transition: stroke-width .3s ease, stroke-opacity .3s ease; }
-.asi-baum .gleitet .blatt { transition: transform .36s cubic-bezier(.3,.7,.3,1); }
-.asi-baum .gleitet .ast { transition: stroke-width .3s ease, stroke-opacity .3s ease, d .36s cubic-bezier(.3,.7,.3,1); }
+.asi-baum .gleitet .blatt { transition: transform var(--gleit, .36s) cubic-bezier(.3,.7,.3,1); }
+.asi-baum .gleitet .ast { transition: stroke-width .3s ease, stroke-opacity .3s ease, d var(--gleit, .36s) cubic-bezier(.3,.7,.3,1); }
 @media (prefers-reduced-motion: reduce) { .asi-baum .gleitet .blatt, .asi-baum .gleitet .ast { transition: none; } }
 .asi-baum .ast.top { filter: drop-shadow(0 0 5px currentColor); }
 .asi-baum .lauf { filter: drop-shadow(0 0 4px currentColor); }
@@ -245,12 +245,35 @@
       box.__breite = b; box.__hoch = box.clientHeight; zeichnen(box, d);
     });
   }
+  // Bühne auf der Startseite (19.12.2026, Veiko: „so eine Videosequenz wie bei Verlauf … wo sich wirklich viel verändert“):
+  // Erscheint die Folie, läuft der ganze Verlauf der zwölf Monate im Zeitraffer ab und endet beim heutigen Stand. Erst
+  // war ein Ausschnitt der lebhaftesten 14 Wochen gedacht -- gemessen verteilen sich die Platzwechsel aber über das ganze
+  // Jahr (83 in 54 Wochen), ein Ausschnitt zeigte oben fast nichts. Jede zweite Woche, je 190 ms: passt in den Takt der
+  // Bühne (6 s), und das Gleiten (--gleit) ist so kurz wie ein Schritt, damit nichts nachhinkt.
+  // Bei reduzierter Bewegung bleibt es beim ruhigen Aufbau des heutigen Stands.
+  var SCHRITT_BUEHNE = 190, SPRUNG_BUEHNE = 2;
+  function buehnenLauf(box, d, folie) {
+    if (box.closest('[data-asi-steuerung]') || matchMedia('(prefers-reduced-motion: reduce)').matches) return false;
+    var v = d.verlauf; if (!v || v.length < 3) return false;
+    var z = zustand(box), ende = v.length - 1; clearInterval(z.uhr); z.uhr = null;
+    box.__altY = null; box.__altD = null; box.style.setProperty('--gleit', (SCHRITT_BUEHNE / 1000) + 's');
+    z.punkt = 0; zeichnen(box, d);
+    z.uhr = setInterval(function () {
+      // Folie nicht mehr zu sehen: anhalten, sonst rechnet der Baum im Verborgenen weiter
+      if (!folie.classList.contains('aktiv') || z.punkt >= ende) { clearInterval(z.uhr); z.uhr = null; return; }
+      z.punkt = Math.min(ende, z.punkt + SPRUNG_BUEHNE); zeichnen(box, d);
+    }, SCHRITT_BUEHNE);
+    return true;
+  }
   function los(d) {
     neuZeichnen(d);
     var t; addEventListener('resize', function () { clearTimeout(t); t = setTimeout(function () { neuZeichnen(d); }, 250); });
     // In der Bühne: jedes Mal, wenn die Folie erscheint, wächst der Baum neu
     document.addEventListener('folie-an', function (e) {
-      var box = e.target.querySelector && e.target.querySelector('.asi-baum'); if (box) { box.__breite = 0; zeichnen(box, d); box.__breite = box.clientWidth; }
+      var box = e.target.querySelector && e.target.querySelector('.asi-baum'); if (!box) return;
+      box.__breite = 0;
+      if (!buehnenLauf(box, d, e.target)) zeichnen(box, d);
+      box.__breite = box.clientWidth;
     });
   }
   if (window.ASI_DATEN) los(window.ASI_DATEN);
