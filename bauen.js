@@ -113,7 +113,7 @@ function aktionen() {
     .map((a, n) => `<a class="pille${a.art === 'blau' ? ' blau' : ''}${n > 0 ? ' nur-breit' : ''}" href="${esc(a.href)}">${esc(a.text)}</a>`).join('');
   // Anmelden als schlichter Textlink (Veiko, 18.12.: oben darf nichts dominant hervorstechen). Er erscheint erst, wenn der
   // Library-Dienst antwortet -- in der Vorschau sofort, weil die abgeschottete Vorschau nichts abfragen darf.
-  const konto = LIB ? `<a class="konto-link" href="${esc(LIB)}/" data-pruefen="${esc(LIB)}/status"${VORSCHAU ? '' : ' hidden'} aria-label="Anmelden" title="Anmelden"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4.5 21a7.5 7.5 0 0 1 15 0"/></svg></a>` : '';
+  const konto = LIB ? `<a class="konto-link" href="${esc(LIB)}/konto" data-pruefen="${esc(LIB)}/status"${VORSCHAU ? '' : ' hidden'} aria-label="Anmelden" title="Anmelden"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4.5 21a7.5 7.5 0 0 1 15 0"/></svg></a>` : '';
   return knoepfe + konto;
 }
 function fuss() {
@@ -121,7 +121,7 @@ function fuss() {
   return (cfg.fuss || []).flatMap(sp => (sp.links || []).filter(l => !verborgenFuss.has(l.href))).map(l =>
     `<a href="${esc(l.href)}"${/^https?:/.test(l.href) ? ' target="_blank" rel="noopener"' : ''}>${esc(l.text)}</a>`).join('')
     // Newsletter (19.12.2026): nur, wenn die Library antwortet (data-lib-offen, siehe seite.html) -- vorher führte er ins Leere.
-    + (LIB ? `<a href="${esc(LIB)}/newsletter" data-lib-offen${VORSCHAU ? '' : ' hidden'}>Newsletter</a>` : '');
+    + (LIB ? `<a href="${esc(LIB)}/" data-lib-offen${VORSCHAU ? '' : ' hidden'}>Library</a><a href="${esc(LIB)}/newsletter" data-lib-offen${VORSCHAU ? '' : ' hidden'}>Newsletter</a>` : '');
 }
 
 // Spotlight auf der Startseite: <!--blogauswahl 5--> setzt die neuesten Beiträge ein (Reihenfolge wie in der
