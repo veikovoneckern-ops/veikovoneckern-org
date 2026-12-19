@@ -165,7 +165,7 @@ window.asiHauptweg = function (d) {
   }
   if (!hw) return { name: '', p: null, drin: sz, rest_p: null };
   var drin = sz.filter(function (s) { return s.weg[0][0] === hw.weiche && s.weg[0][1] === hw.zustand; });
-  return { name: hw.name, zustand_name: hw.zustand_name, p: hw.p, drin: drin.length ? drin : sz, rest_p: hw.p == null ? null : 100 - hw.p };
+  return { weiche: hw.weiche, zustand: hw.zustand, name: hw.name, zustand_name: hw.zustand_name, p: hw.p, drin: drin.length ? drin : sz, rest_p: hw.p == null ? null : 100 - hw.p };
 };
 
 // ASI-Daten (daten/asi.json, nachts erneuert): einmal laden, wenn die Seite sie braucht. Jede Stelle mit

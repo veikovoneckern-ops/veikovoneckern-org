@@ -122,6 +122,25 @@
     });
   }
 
+  // ---- Die übrigen Zweige der ersten Weiche (19.12.2026): je Zweig sein Anteil und sein stärkstes Szenario. Ergänzt die
+  // Top 3 links, statt sie zu wiederholen. Ein Klick öffnet den Zweig im Baum (dasselbe Fenster wie ein Klick auf den Ast).
+  function wege(ol) {
+    var hw = window.asiHauptweg ? window.asiHauptweg(D) : null, w = hw && (D.weichen || {})[hw.weiche];
+    if (!w) { ol.innerHTML = '<li class="leer">Noch keine Zweige berechnet.</li>'; return; }
+    var andere = w.zustaende.filter(function (z) { return z[0] !== hw.zustand; }).sort(function (a, b) { return (b[2] || 0) - (a[2] || 0); });
+    ol.innerHTML = andere.map(function (z) {
+      var drin = (D.szenarien || []).filter(function (s) { return s.weg[0][0] === hw.weiche && s.weg[0][1] === z[0]; }).sort(function (a, b) { return (b.p || 0) - (a.p || 0); });
+      var vorn = drin[0], name = (D.ast_namen || {})[hw.weiche + ':' + z[0]] || z[1];
+      return '<li><button data-weg="' + esc(hw.weiche + ':' + z[0]) + '"><span class="rang-nr"></span><span class="rang-name">' + esc(name) + '</span><span class="rang-p">' + zahl(z[2]) + ' %</span>'
+        + '<span class="rang-satz">' + (vorn ? 'darin vorn: ' + esc(vorn.name.replace(/:.*$/, '')) + ' (' + zahl(vorn.p) + ' %)' : '') + '</span></button></li>';
+    }).join('');
+    ol.addEventListener('click', function (e) {
+      var b = e.target.closest('[data-weg]'); if (!b) return;
+      var box = document.querySelector('[data-asi-steuerung]'); if (box) box.scrollIntoView({ block: 'center', behavior: 'smooth' });
+      document.dispatchEvent(new CustomEvent('asi-ast', { detail: b.dataset.weg }));
+    });
+  }
+
   // ---- Erklärung im Baumfenster
   function panel(html) {
     var huelle = document.querySelector('[data-asi-steuerung]'); if (!huelle) return;
@@ -174,6 +193,7 @@
     D = d; (d.szenarien || []).forEach(function (z) { NAME[z.id] = z.name; SZ[z.id] = z; });
     document.querySelectorAll('.asi-meldungen').forEach(band);
     document.querySelectorAll('[data-asi-rang]').forEach(rangliste);
+    document.querySelectorAll('[data-asi-wege]').forEach(wege);
     document.addEventListener('asi-szenario', function (e) { if (e.detail) szenario(e.detail); });
     document.addEventListener('asi-ast', function (e) { ast(e.detail); });
     var h = location.hash.slice(1); if (SZ[h]) setTimeout(function () {

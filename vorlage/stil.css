@@ -625,24 +625,27 @@ form.kuendigen[hidden], .kuendigen-ersatz[hidden] { display: none; }
 .monitor-erklaer-spalten { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(24px, 3vw, 48px); }
 .monitor-erklaer-spalten p { margin: 0; }
 @media (max-width: 900px) { .monitor-erklaer-spalten { grid-template-columns: 1fr; gap: 16px; } }
-.monitor-haupt { margin: 0 0 14px; font-size: clamp(17px, 1.3vw, 19px); color: var(--text-leise); }
-.monitor-haupt b { color: var(--text); font-weight: 600; }
+/* Die Lage (19.12.2026): oben groß und fett das wahrscheinlichste Szenario, darunter die Top 3 seines Zweigs. */
+.monitor-lage-text h2.monitor-lage-titel { font-size: clamp(34px, 3.6vw, 54px); font-weight: 650; line-height: 1.08; hyphens: manual; }
+.monitor-top3 { margin: 4px 0 26px; }
+.monitor-top3 .monitor-zweig { color: var(--text); }
+.monitor-top3 ol { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--linie); }
 .monitor-gross { margin: 10px 0 6px; font-size: clamp(44px, 4.6vw, 68px); font-weight: 300; line-height: 1; letter-spacing: -.035em; color: var(--blau); font-variant-numeric: tabular-nums; }
 .monitor-gross small { font-size: 16px; letter-spacing: 0; color: var(--text-leise); font-weight: 400; margin-left: 10px; vertical-align: middle; }
 .monitor-satz { margin: 0 0 18px; font-size: clamp(18px, 1.4vw, 21px); font-weight: 500; }
 .monitor-fazit { margin: 0; font-size: 17px; line-height: 1.65; color: #2a2a2e; max-width: 68ch; }
 .monitor-rang { background: var(--flaeche); border-radius: 16px; box-shadow: 0 0 0 1px var(--linie); padding: 22px 24px 18px; }
 .monitor-rang ol { list-style: none; margin: 0; padding: 0; counter-reset: rang; }
-.monitor-rang li { border-bottom: 1px solid var(--linie); }
-.monitor-rang li.leer { padding: 10px 0; color: var(--text-leise); border: 0; }
-.monitor-rang button { display: grid; grid-template-columns: 26px 1fr auto; gap: 2px 10px; align-items: baseline; width: 100%; padding: 11px 0; background: none; border: 0; text-align: left; font: inherit; color: inherit; cursor: pointer; }
-.monitor-rang button:hover .rang-name { color: var(--blau); }
-.monitor-rang .rang-nr { font-size: 14px; color: var(--text-hauch); font-variant-numeric: tabular-nums; }
-.monitor-rang .rang-name { font-size: 16.5px; font-weight: 500; }
-.monitor-rang .rang-name i { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 8px; vertical-align: 1px; }
-.monitor-rang .rang-p { font-size: 16.5px; font-variant-numeric: tabular-nums; text-align: right; }
-.monitor-rang .rang-satz, .monitor-rang .rang-trend { grid-column: 2; font-size: 13.5px; color: var(--text-leise); }
-.monitor-rang .rang-trend { grid-column: 3; text-align: right; white-space: nowrap; }
+:is(.monitor-rang, .monitor-top3) li { border-bottom: 1px solid var(--linie); }
+:is(.monitor-rang, .monitor-top3) li.leer { padding: 10px 0; color: var(--text-leise); border: 0; }
+:is(.monitor-rang, .monitor-top3) button { display: grid; grid-template-columns: 26px 1fr auto; gap: 2px 10px; align-items: baseline; width: 100%; padding: 11px 0; background: none; border: 0; text-align: left; font: inherit; color: inherit; cursor: pointer; }
+:is(.monitor-rang, .monitor-top3) button:hover .rang-name { color: var(--blau); }
+:is(.monitor-rang, .monitor-top3) .rang-nr { font-size: 14px; color: var(--text-hauch); font-variant-numeric: tabular-nums; }
+:is(.monitor-rang, .monitor-top3) .rang-name { font-size: 16.5px; font-weight: 500; }
+:is(.monitor-rang, .monitor-top3) .rang-name i { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 8px; vertical-align: 1px; }
+:is(.monitor-rang, .monitor-top3) .rang-p { font-size: 16.5px; font-variant-numeric: tabular-nums; text-align: right; }
+:is(.monitor-rang, .monitor-top3) .rang-satz, :is(.monitor-rang, .monitor-top3) .rang-trend { grid-column: 2; font-size: 13.5px; color: var(--text-leise); }
+:is(.monitor-rang, .monitor-top3) .rang-trend { grid-column: 3; text-align: right; white-space: nowrap; }
 .monitor-rang-fuss { margin: 12px 0 0; font-size: 13.5px; color: var(--text-leise); }
 @media (max-width: 900px) { .monitor-raster { grid-template-columns: 1fr; } .monitor-baum .asi-gross { height: 74vh; min-height: 480px; border-radius: 12px; } }
 
