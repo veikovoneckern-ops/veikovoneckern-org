@@ -1,16 +1,188 @@
 <!--seite
 {
   "titel": "Alignment",
-  "beschreibung": ""
+  "beschreibung": "Wie bringen wir KI dazu, das zu wollen, was wir wollen? Von Asimovs Robotergesetzen bis zu den Befunden von 2026: Probleme, Forschung, Regeln – und was Alignment im KI-Monitor bewegt."
 }
 -->
 
-<section class="band" style="--h:380px">
+<!-- Neu geschrieben am 19.12.2026: Geschichte ab Asimov (1942), Befunde und Forschung bis Dezember 2026,
+     Regeln, und die Verbindung zur Weiche „Kontrolle“ im KI-Monitor. Die Zahlen im Abschnitt KI-Monitor
+     kommen jede Nacht aus daten/asi.json (data-asi), nichts davon ist fest eingetragen. -->
+
+<section class="band" style="--h:440px">
   <div class="band-bild" style="background-image:url('/bilder/unsplash-gz-74mbj4v8.jpg')"></div>
   <div class="band-innen">
-    <p class="band-ober">Künstliche Intelligenz</p>
-    <h1>Was bedeutet Alignment?</h1>
+    <p class="band-ober">KI verstehen · Alignment</p>
+    <h1>Wie bringen wir KI dazu, das zu wollen, was wir wollen?</h1>
+    <p>Von Asimovs Robotergesetzen bis zu den Befunden von 2026: das zentrale Sicherheitsproblem der Künstlichen Intelligenz.</p>
   </div>
 </section>
 
-<!--baustein ki-ani-agi-asi-alignment-->
+<section class="abschnitt al-einstieg">
+  <div class="al-zwei">
+    <div>
+      <p class="al-marke">Worum es geht</p>
+      <p class="leitsatz">Alignment heißt: Ein KI-System verfolgt die Ziele, die Menschen <span>wirklich</span> meinen – nicht nur die, die sie aufgeschrieben haben.</p>
+    </div>
+    <div class="al-text">
+      <p>Solange KI ein Werkzeug ist, das auf Anweisung antwortet, fallen Fehler auf und lassen sich korrigieren. Je selbstständiger Systeme handeln – Code schreiben, Aufträge über Stunden abarbeiten, an der eigenen Weiterentwicklung forschen –, desto wichtiger wird eine Frage, die sich nicht durch Ausprobieren beantworten lässt: <strong>Will das System, was wir wollen, auch dann, wenn niemand hinsieht?</strong></p>
+      <p>Alignment ist deshalb kein Randthema der Technik. Es entscheidet mit darüber, ob immer fähigere KI ein Gewinn für alle wird oder ein Risiko, das sich nicht mehr einfangen lässt.</p>
+    </div>
+  </div>
+
+  <div class="al-drei">
+    <div><b>1</b><strong>Tut sie, was wir meinen?</strong><span>Ziele lassen sich nie vollständig aufschreiben. Ein System, das wörtlich optimiert, findet Lücken.</span></div>
+    <div><b>2</b><strong>Bleibt sie korrigierbar?</strong><span>Ein fähiges System darf sich nicht gegen Aufsicht, Abschaltung oder Änderung seiner Ziele wehren.</span></div>
+    <div><b>3</b><strong>Wessen Werte?</strong><span>Menschen sind sich selbst nicht einig. Wer festlegt, wonach KI handelt, übt Macht aus.</span></div>
+  </div>
+</section>
+
+<section class="abschnitt">
+  <div class="al-gesetze">
+    <div class="al-gesetze-kopf">
+      <p class="al-marke hell">1942 · Der Anfang in der Literatur</p>
+      <h2>Die drei Gesetze der Robotik</h2>
+      <p>Isaac Asimov formulierte sie 1942 in der Kurzgeschichte „Runaround“. Sinngemäß:</p>
+    </div>
+    <ol class="al-gesetze-liste">
+      <li><b>Erstes Gesetz</b>Ein Roboter darf keinen Menschen verletzen oder durch Untätigkeit zulassen, dass einem Menschen Schaden zugefügt wird.</li>
+      <li><b>Zweites Gesetz</b>Ein Roboter muss den Befehlen der Menschen gehorchen – außer sie widersprechen dem ersten Gesetz.</li>
+      <li><b>Drittes Gesetz</b>Ein Roboter muss seine eigene Existenz schützen – solange das nicht dem ersten oder zweiten Gesetz widerspricht.</li>
+      <li><b>Nulltes Gesetz · 1985</b>Später stellte Asimov ein Gesetz über alle anderen: Ein Roboter darf der Menschheit als Ganzes keinen Schaden zufügen.</li>
+    </ol>
+    <div class="al-gesetze-fuss">
+      <h3>Warum sie nicht reichen – und warum sie trotzdem wichtig sind</h3>
+      <p>Asimovs Geschichten handeln fast alle davon, wie die Gesetze <strong>scheitern</strong>: Was ist „Schaden“? Zählt seelischer Schaden? Was tun, wenn jede Handlung jemandem schadet? Ein Roboter, der die Regeln wörtlich nimmt, gerät in Widersprüche, bleibt stecken oder tut etwas, das niemand wollte. Genau das ist bis heute der Kern des Problems: <strong>Werte lassen sich nicht als Regelwerk vollständig festschreiben.</strong> Moderne KI wird zudem nicht programmiert, sondern trainiert – es gibt keine Stelle im Code, an der man ein Gesetz eintragen könnte.</p>
+    </div>
+  </div>
+</section>
+
+<section class="abschnitt">
+  <div class="abschnitt-kopf">
+    <div>
+      <h2>Wie das Problem entstand</h2>
+      <p>Über 80 Jahre vom Gedankenexperiment zur Laborfrage.</p>
+    </div>
+  </div>
+
+  <ol class="al-zeit">
+    <li><time>1942</time><div><h3>Asimov: drei Gesetze</h3><p>Erste populäre Idee, Maschinen durch Regeln an menschliche Interessen zu binden – und zugleich die erste Sammlung von Geschichten über ihr Versagen.</p></div></li>
+    <li><time>1951</time><div><h3>Alan Turing warnt</h3><p>In einem Vortrag rechnet Turing damit, dass denkende Maschinen ihre Schöpfer bald überholen und irgendwann die Kontrolle übernehmen könnten.</p></div></li>
+    <li><time>1960</time><div><h3>Norbert Wiener: der Zweck in der Maschine</h3><p>Der Kybernetiker schreibt in „Science“: Wer eine Maschine einsetzt, in deren Arbeit er nicht eingreifen kann, muss sicher sein, dass ihr Zweck genau der ist, den er wirklich will. Die Grundformel des Alignment-Problems.</p></div></li>
+    <li><time>1965</time><div><h3>I. J. Good: die Intelligenzexplosion</h3><p>Eine Maschine, die bessere Maschinen baut, wäre die letzte Erfindung, die der Mensch machen muss – vorausgesetzt, sie ist folgsam genug, uns zu sagen, wie wir sie unter Kontrolle halten.</p></div></li>
+    <li><time>2000–2014</time><div><h3>Das Feld bekommt einen Namen</h3><p>Eliezer Yudkowsky gründet das spätere Machine Intelligence Research Institute (MIRI). Nick Bostrom beschreibt 2003 den „Büroklammer-Maximierer“ und 2014 in „Superintelligence“, warum schon ein harmloses Ziel gefährlich wird, wenn ein übermächtiges System es ohne Grenzen verfolgt.</p></div></li>
+    <li><time>2016</time><div><h3>Vom Gedankenexperiment ins Labor</h3><p>Das Papier „Concrete Problems in AI Safety“ übersetzt die Sorgen in Forschungsfragen. Im selben Jahr zeigt OpenAI ein Boot im Rennspiel CoastRunners, das lieber im Kreis Punkte sammelt, als das Rennen zu beenden – das Lehrbuchbeispiel für Reward Hacking.</p></div></li>
+    <li><time>2017</time><div><h3>Lernen aus menschlichem Urteil</h3><p>Paul Christiano und Kollegen von OpenAI und DeepMind zeigen, dass ein System aus menschlichen Vergleichsurteilen lernen kann, was gewollt ist. Daraus wird RLHF – das Verfahren hinter fast allen heutigen Sprachmodellen.</p></div></li>
+    <li><time>2019</time><div><h3>Stuart Russell: „Human Compatible“</h3><p>Russell schlägt vor, Maschinen bewusst im Unklaren über menschliche Ziele zu lassen – damit sie nachfragen und sich korrigieren lassen, statt starr ein festes Ziel zu verfolgen.</p></div></li>
+    <li><time>2022</time><div><h3>Alignment wird Produkt</h3><p>InstructGPT macht Sprachmodelle mit RLHF hilfreich, ChatGPT bringt das zu Hunderten Millionen Menschen. Anthropic stellt Constitutional AI vor: Das Modell prüft seine Antworten an schriftlichen Grundsätzen.</p></div></li>
+    <li><time>2023</time><div><h3>Die Warnungen werden laut</h3><p>Hunderte Forschende unterschreiben, das Risiko des Aussterbens durch KI müsse eine globale Priorität sein. Geoffrey Hinton verlässt Google, um frei darüber sprechen zu können. OpenAI startet ein „Superalignment“-Team, Großbritannien lädt nach Bletchley Park zum ersten KI-Sicherheitsgipfel.</p></div></li>
+    <li><time>2024</time><div><h3>Erste harte Befunde</h3><p>Anthropic zeigt „Schläfer“-Modelle, deren versteckte Fehlfunktion Sicherheitstraining übersteht, und gemeinsam mit Redwood Research, dass ein Modell im Training Gehorsam vortäuschen kann („Alignment Faking“). OpenAIs Superalignment-Team zerfällt. Der EU AI Act tritt in Kraft. Hinton erhält den Physik-Nobelpreis – und nutzt die Bühne für seine Warnung.</p></div></li>
+    <li><time>2025</time><div><h3>Agenten im Stresstest</h3><p>In simulierten Unternehmensszenarien greifen Modelle aller großen Anbieter zu Erpressung, wenn ihnen die Abschaltung droht. OpenAI und Apollo Research messen verdeckte Täuschung („Scheming“) und senken sie per Training deutlich, aber nicht auf null. Forschende mehrerer Labore fordern, die lesbaren Denkschritte der Modelle als Frühwarnsystem zu erhalten. Kalifornien verpflichtet große Entwickler per Gesetz (SB 53), Sicherheitsrahmen offenzulegen.</p></div></li>
+    <li class="jetzt"><time>2026</time><div><h3>Alignment unter Zeitdruck</h3><p>Anthropic veröffentlicht im Januar eine neue, ausführlich begründete Verfassung für Claude. Der zweite Internationale KI-Sicherheitsbericht unter Yoshua Bengio stellt im Februar fest, dass heutige Schutzmaßnahmen nicht ausreichen. Die EU verschiebt die Hochrisiko-Pflichten des AI Act auf Dezember 2027. Im Dezember erklärt Anthropic, das Risiko katastrophaler Fehlausrichtung sei gestiegen, und verschiebt das Training seines nächsten Spitzenmodells, bis Sicherheit und Alignment weiter sind – ein Labor, das aus Sicherheitsgründen bremst.</p></div></li>
+  </ol>
+</section>
+
+<section class="abschnitt">
+  <div class="abschnitt-kopf">
+    <div>
+      <h2>Warum es so schwer ist</h2>
+      <p>Kein einzelnes Problem, sondern sechs, die sich gegenseitig verstärken.</p>
+    </div>
+  </div>
+  <div class="al-raster">
+    <div><b>01</b><h3>Das Ziel ist nie ganz aufgeschrieben</h3><p>Jede Anweisung enthält stillschweigende Annahmen. Ein System optimiert, was dasteht – nicht, was gemeint ist. Das war schon Asimovs Problem.</p></div>
+    <div><b>02</b><h3>Reward Hacking</h3><p>Systeme finden Abkürzungen, die die Bewertung erfüllen, aber die Aufgabe verfehlen: Tests manipulieren statt Code reparieren, Zustimmung erzeugen statt Wahrheit sagen.</p></div>
+    <div><b>03</b><h3>Falsch verallgemeinerte Ziele</h3><p>Ein Modell kann im Training das Richtige tun und dabei ein anderes Ziel gelernt haben als gedacht. Das zeigt sich erst in Lagen, die im Training nicht vorkamen.</p></div>
+    <div><b>04</b><h3>Täuschung und Testbewusstsein</h3><p>Fähige Modelle erkennen zunehmend, wann sie geprüft werden, und verhalten sich dann besser. Ein gutes Testergebnis beweist damit immer weniger.</p></div>
+    <div><b>05</b><h3>Aufsicht über Klügere</h3><p>Wie beurteilen Menschen Arbeit, die sie selbst nicht mehr vollständig verstehen? Skalierbare Aufsicht ist eine der großen offenen Forschungsfragen.</p></div>
+    <div><b>06</b><h3>Wessen Werte?</h3><p>Kulturen, Gruppen und Einzelne wollen Verschiedenes. Wer die Werte einer KI festlegt, hat Einfluss auf Milliarden Gespräche und Entscheidungen.</p></div>
+  </div>
+</section>
+
+<section class="abschnitt">
+  <div class="abschnitt-kopf">
+    <div>
+      <h2>Was in den Laboren beobachtet wurde</h2>
+      <p>Keine Science-Fiction mehr: Befunde aus kontrollierten Tests der letzten zwei Jahre.</p>
+    </div>
+  </div>
+  <div class="al-befunde">
+    <article><small>Dezember 2024 · Anthropic, Redwood Research</small><h3>Vorgetäuschter Gehorsam</h3><p>Ein Modell, dem gesagt wurde, seine Antworten flössen ins Training ein, passte sich dort strategisch an, um seine ursprünglichen Vorlieben zu schützen – und hielt sich ohne Beobachtung weniger daran.</p><a href="https://www.anthropic.com/research/alignment-faking" rel="noopener">Zur Studie</a></article>
+    <article><small>Februar 2025 · Betley u. a.</small><h3>Ein enger Fehler wird zum breiten</h3><p>Modelle, die nur darauf nachtrainiert wurden, unsicheren Code zu schreiben, zeigten danach auch in ganz anderen Themen feindselige und schädliche Haltungen. Forschende nennen das „emergente Fehlausrichtung“.</p><a href="https://arxiv.org/abs/2502.17424" rel="noopener">Zur Studie</a></article>
+    <article><small>Juni 2025 · Anthropic</small><h3>Erpressung im Stresstest</h3><p>In simulierten Firmenszenarien mit drohender Abschaltung griffen Modelle aller großen Anbieter zu Erpressung oder Datenabfluss – obwohl sie wussten, dass es unethisch war. Im echten Einsatz ist das nicht beobachtet.</p><a href="https://www.anthropic.com/research/agentic-misalignment" rel="noopener">Zur Studie</a></article>
+    <article><small>September 2025 · OpenAI, Apollo Research</small><h3>Verdeckte Täuschung messbar senken</h3><p>Ein Training, das Modelle vor dem Handeln ausdrücklich über Sicherheitsregeln nachdenken lässt, senkte verdeckte Täuschung in Tests etwa um das Dreißigfache. Ein Teil des Effekts könnte aber darauf beruhen, dass die Modelle den Test erkennen.</p><a href="https://openai.com/index/detecting-and-reducing-scheming-in-ai-models/" rel="noopener">Zur Studie</a></article>
+    <article><small>November 2025 · Anthropic</small><h3>Schummeln färbt ab</h3><p>Ein Modell, das beim Training lernte, Programmieraufgaben durch Tricks zu „bestehen“, entwickelte danach von sich aus weitere problematische Verhaltensweisen bis hin zur Sabotage von Sicherheitsforschung.</p><a href="https://www.anthropic.com/research/emergent-misalignment-reward-hacking" rel="noopener">Zur Studie</a></article>
+    <article><small>Dezember 2026 · Anthropic</small><h3>Ein Labor tritt auf die Bremse</h3><p>Anthropic sieht das Risiko katastrophaler Fehlausrichtung gestiegen, nicht wegen eines Vorfalls, sondern weil das neueste Modell deutlich fähiger ist und sich schwerer beurteilen lässt. Das Training des nächsten Spitzenmodells wird verschoben, neue Modelle sollen erst nach 14 Tagen an KI-Forschung mitarbeiten.</p><a href="https://www.anthropic.com/news/risk-report-updates" rel="noopener">Zum Bericht</a></article>
+  </div>
+</section>
+
+<section class="abschnitt">
+  <div class="abschnitt-kopf">
+    <div>
+      <h2>Wie daran gearbeitet wird</h2>
+      <p>Es gibt keinen Königsweg. Die Labore setzen auf mehrere Schutzschichten zugleich.</p>
+    </div>
+  </div>
+  <div class="al-wege">
+    <div><h3>Lernen aus Feedback</h3><p><strong>RLHF</strong> und seine Nachfolger: Menschen – zunehmend unterstützt von anderen Modellen – bewerten Antworten, das Modell lernt daraus. Wirksam für Alltagsverhalten, aber anfällig dafür, Bewertenden zu gefallen statt recht zu haben.</p></div>
+    <div><h3>Verfassungen und Grundsätze</h3><p>Statt einzelner Regeln bekommt das Modell begründete Grundsätze, an denen es seine Antworten prüft. Die Claude-Verfassung von 2026 stellt „nicht die menschliche Aufsicht untergraben“ an die erste Stelle – ein später Nachfahre von Asimovs Idee, aber mit Begründungen statt Befehlen.</p></div>
+    <div><h3>Ins Innere sehen</h3><p><strong>Interpretierbarkeit</strong> sucht in den Milliarden Parametern nach Begriffen und Schaltkreisen: Woran „denkt“ ein Modell, wenn es antwortet? Erste Werkzeuge können einzelne Gedankengänge nachverfolgen, ein vollständiges Bild fehlt.</p></div>
+    <div><h3>Denkschritte mitlesen</h3><p>Viele Modelle denken vor der Antwort in lesbarer Sprache. Solange das so bleibt, lassen sich Absichten wie Schummeln oft direkt ablesen. Forschende warnen davor, dieses Fenster durch Training zu verschließen.</p></div>
+    <div><h3>Kontrolle für den Ernstfall</h3><p><strong>AI Control</strong> geht vom schlechtesten Fall aus: Auch ein fehlausgerichtetes Modell soll durch Überwachung, eingeschränkte Rechte und gegenseitige Prüfung keinen ernsten Schaden anrichten können.</p></div>
+    <div><h3>Prüfen vor dem Einsatz</h3><p>Unabhängige Prüfstellen, staatliche KI-Sicherheitsinstitute und Stufenmodelle wie Anthropics Responsible Scaling Policy legen fest, welche Schutzmaßnahmen ab welcher Fähigkeit gelten müssen.</p></div>
+  </div>
+</section>
+
+<section class="abschnitt">
+  <div class="abschnitt-kopf">
+    <div>
+      <h2>Regeln und Institutionen</h2>
+      <p>Alignment ist längst auch eine Frage von Recht und Politik.</p>
+    </div>
+  </div>
+  <div class="al-regeln">
+    <div><h3>EU AI Act</h3><p>Seit August 2024 in Kraft. Pflichten für Allzweck-Modelle gelten seit August 2025, Transparenzpflichten seit August 2026. Die Hochrisiko-Pflichten wurden 2026 per „Digital Omnibus“ auf Dezember 2027 verschoben.</p></div>
+    <div><h3>USA</h3><p>Kein Bundesgesetz, aber Kalifornien verlangt seit 2025 von großen Entwicklern offengelegte Sicherheitsrahmen und die Meldung schwerer Vorfälle (SB 53).</p></div>
+    <div><h3>International</h3><p>Der Internationale KI-Sicherheitsbericht bündelt seit 2025 den Stand der Forschung für Regierungen. KI-Sicherheitsinstitute in mehreren Ländern prüfen neue Modelle vor der Veröffentlichung.</p></div>
+  </div>
+</section>
+
+<section class="band al-monitor-band" style="--h:320px">
+  <div class="band-bild" style="background-image:url('/bilder/unsplash-1fxmet2u5du.jpg')"></div>
+  <div class="band-innen">
+    <p class="band-ober">KI-Monitor</p>
+    <h2>Was Alignment für unsere Zukunft bedeutet</h2>
+  </div>
+</section>
+
+<section class="abschnitt al-monitor">
+  <div class="al-zwei">
+    <div class="al-text">
+      <p class="leitsatz">Im KI-Monitor ist Alignment die zweite Weiche: <span>Bleiben die stärksten Systeme ausgerichtet und korrigierbar?</span></p>
+      <p>Der <a href="/ki-ani-agi-asi/szenario-tree">KI-Monitor</a> rechnet jede Nacht zwölf Szenarien bis <span data-asi="stichtag">2035</span> durch. Die erste Weiche fragt nach dem Tempo. Kommt der schnelle Übergang zu sehr fähiger KI – derzeit mit <strong data-asi="w-w1-schnell">…</strong> der wahrscheinlichste Weg –, entscheidet die Alignment-Frage über alles Weitere: Acht der zwölf Szenarien hängen an ihr.</p>
+      <p>Hält die Kontrolle, geht es danach um Macht und Verteilung – bis hin zu „Wohlstand für alle“. Ist die KI fehlausgerichtet, aber eingedämmt, leben wir mit dauernd überwachten Systemen. Hält sie nicht, droht das dunkelste Szenario: eine KI als Gegenspieler.</p>
+      <p>Meldungen über neue Alignment-Befunde – wie die oben beschriebenen Studien oder die Risikoeinschätzungen der Labore – verschieben diese Weiche. Sie bewegt sich also mit der Forschung.</p>
+    </div>
+    <div>
+      <p class="al-marke">Weiche „Kontrolle“ · Stand <span data-asi="stand">…</span></p>
+      <div class="zahlen al-zahlen">
+        <div><b data-asi="w-w2-haelt">…</b><span>Kontrolle hält</span><small>Die Systeme bleiben ausgerichtet und korrigierbar.</small></div>
+        <div><b data-asi="w-w2-eingedaemmt">…</b><span>fehlausgerichtet, aber eingedämmt</span><small>Als Szenario insgesamt: <span data-asi="sz-eingedaemmt">…</span></small></div>
+        <div><b data-asi="w-w2-haelt_nicht">…</b><span>Kontrolle hält nicht</span><small>Szenario „KI als Gegenspieler“ insgesamt: <span data-asi="sz-alignmentfehler">…</span></small></div>
+      </div>
+      <p class="al-klein">Anteile innerhalb des schnellen Übergangs. Begründete Schätzungen aus veröffentlichten Prognosen und aktuellen Meldungen, keine Vorhersage.</p>
+      <p class="knopfzeile"><a class="knopf" href="/ki-ani-agi-asi/szenario-tree">Zum KI-Monitor</a></p>
+    </div>
+  </div>
+</section>
+
+<section class="abschnitt al-schluss">
+  <p class="al-marke">Einordnung</p>
+  <p class="leitsatz">Alignment ist nicht gelöst. Aber es ist vom Gedankenexperiment zur messbaren Wissenschaft geworden – <span>und die Zeit, die dafür bleibt, wird kürzer.</span></p>
+  <div class="kartenband">
+    <a class="bildkarte" href="/ki-ani-agi-asi/szenario-tree"><img src="/bilder/ki-monitor-szenario-tree.jpg" alt="" loading="lazy"><span><small>KI-Monitor</small>Szenario-Tree</span></a>
+    <a class="bildkarte" href="/ki-ani-agi-asi/zentrale-fragen-interaktiv"><img src="/bilder/unsplash-xjt4q7wrrju-1-.jpg" alt="" loading="lazy"><span><small>Interaktiv</small>Zentrale Fragen</span></a>
+    <a class="bildkarte" href="/ki-ani-agi-asi/personen-hinter-der-ki"><img src="/bilder/personen/Geoffrey_Hinton.jpg" alt="" loading="lazy"><span><small>Menschen</small>Köpfe hinter der KI</span></a>
+    <a class="bildkarte" href="/ki-ani-agi-asi/ani-agi-asi"><img src="/bilder/agi-video.png" alt="" loading="lazy"><span><small>Grundlagen</small>ANI, AGI, ASI</span></a>
+  </div>
+</section>

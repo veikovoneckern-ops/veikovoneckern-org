@@ -196,6 +196,10 @@ window.asiHauptweg = function (d) {
       'eci': u.eci ? zahl(u.eci.eci, 0) : '–', 'eci-beleg': u.eci && u.eci.beleg ? u.eci.beleg.was + ' (' + u.eci.beleg.quelle + ')' : '',
       'diffusion': u.diffusion ? zahl(u.diffusion.anteil, 0) + ' %' : '–', 'diffusion-beleg': u.diffusion && u.diffusion.beleg ? u.diffusion.beleg.was + ' (' + u.diffusion.beleg.quelle + ')' : ''
     };
+    // Jede Weiche und jedes Szenario einzeln: w-<weiche>-<zustand> (z. B. w-w2-haelt) und sz-<id> (z. B. sz-eingedaemmt).
+    // So kann jede Seite einzelne Werte zeigen, ohne dass hier für jede Stelle ein eigener Schlüssel nötig ist.
+    Object.keys(d.weichen || {}).forEach(function (w) { (d.weichen[w].zustaende || []).forEach(function (z) { werte['w-' + w + '-' + z[0]] = zahl(z[2], 1) + ' %'; }); });
+    (d.szenarien || []).forEach(function (s) { werte['sz-' + s.id] = zahl(s.p, 1) + ' %'; });
     stellen.forEach(function (s) { if (s.dataset.asi in werte) s.textContent = werte[s.dataset.asi]; });
     window.ASI_DATEN = d; document.dispatchEvent(new CustomEvent('asi-daten', { detail: d }));
   }).catch(function () { document.dispatchEvent(new CustomEvent('asi-fehler')); });

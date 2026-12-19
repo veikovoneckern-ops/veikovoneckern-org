@@ -723,3 +723,88 @@ form.kuendigen[hidden], .kuendigen-ersatz[hidden] { display: none; }
   .abo-knopf:hover { background: rgba(255,255,255,.14); }
   .abo-knopf.abo-voll:hover { background: rgba(255,255,255,.88); }
 }
+
+/* ---------- Alignment-Seite (/ki-ani-agi-asi/alignment) ----------
+   Eigene Teile mit Vorsilbe al-, sonst die Bausteine der übrigen Seiten (band, abschnitt, leitsatz, zahlen, kartenband). */
+.al-marke { margin: 0 0 14px; font-size: 13px; letter-spacing: .08em; text-transform: uppercase; color: var(--blau); font-weight: 600; }
+.al-marke.hell { color: rgba(255,255,255,.7); }
+.al-zwei { display: grid; grid-template-columns: 1fr 1fr; gap: 24px 64px; align-items: start; }
+.al-zwei > div { min-width: 0; }
+.al-zwei .leitsatz { margin-top: 0; }
+.al-text p { font-size: 18px; line-height: 1.6; color: #2a2a2e; margin: 0 0 1em; }
+.al-text a { color: var(--blau); text-underline-offset: 3px; }
+.al-drei { display: grid; grid-template-columns: repeat(3, 1fr); margin-top: 48px; border-top: 1px solid var(--linie); }
+.al-drei > div { padding: 28px 28px 4px 0; border-right: 1px solid var(--linie); min-width: 0; }
+.al-drei > div + div { padding-left: 28px; }
+.al-drei > div:last-child { border-right: 0; }
+.al-drei b { display: block; font-weight: 300; font-size: 56px; line-height: 1; letter-spacing: -.04em; color: var(--blau); }
+.al-drei strong { display: block; font-weight: 500; font-size: 21px; margin: 14px 0 8px; letter-spacing: -.01em; }
+.al-drei span { display: block; font-size: 16px; line-height: 1.5; color: var(--text-leise); }
+
+.al-gesetze { color: #fff; padding: clamp(36px, 5vw, 72px); display: grid; grid-template-columns: 1fr 1.3fr; gap: 32px 64px;
+  background: radial-gradient(120% 140% at 90% 110%, #1f4dff 0%, #0b2bd6 26%, #071a7a 56%, #050b2e 100%); }
+.al-gesetze h2 { margin: 0; font-size: clamp(32px, 3.4vw, 50px); letter-spacing: -.03em; line-height: 1.08; }
+.al-gesetze-kopf p:last-child { margin: 16px 0 0; font-size: 18px; line-height: 1.5; color: rgba(255,255,255,.72); }
+.al-gesetze-liste { list-style: none; margin: 0; padding: 0; display: grid; gap: 0; }
+.al-gesetze-liste li { padding: 18px 0; border-top: 1px solid rgba(255,255,255,.18); font-size: 18px; line-height: 1.5; }
+.al-gesetze-liste li:first-child { border-top: 0; padding-top: 0; }
+.al-gesetze-liste b { display: block; font-size: 13px; letter-spacing: .08em; text-transform: uppercase; font-weight: 500; color: rgba(255,255,255,.6); margin-bottom: 6px; }
+.al-gesetze-liste li:last-child { color: rgba(255,255,255,.8); }
+.al-gesetze-fuss { grid-column: 1 / -1; border-top: 1px solid rgba(255,255,255,.18); padding-top: 28px; }
+.al-gesetze-fuss h3 { margin: 0 0 10px; font-size: 22px; font-weight: 500; }
+.al-gesetze-fuss p { margin: 0; font-size: 17px; line-height: 1.65; color: rgba(255,255,255,.82); max-width: 92ch; }
+
+.al-zeit { list-style: none; margin: 0; padding: 0; position: relative; }
+.al-zeit::before { content: ""; position: absolute; left: 148px; top: 8px; bottom: 8px; width: 1px; background: var(--linie); }
+.al-zeit li { display: grid; grid-template-columns: 124px 1fr; gap: 48px; padding: 0 0 34px; position: relative; }
+.al-zeit li::before { content: ""; position: absolute; left: 143px; top: 9px; width: 11px; height: 11px; border-radius: 50%; background: var(--grund); box-shadow: inset 0 0 0 2px var(--blau); }
+.al-zeit li.jetzt::before { background: var(--blau); box-shadow: 0 0 0 5px rgba(11,59,255,.15); }
+.al-zeit time { font-size: 22px; font-weight: 300; letter-spacing: -.02em; color: var(--blau); text-align: right; line-height: 1.2; }
+.al-zeit h3 { margin: 0 0 6px; font-size: 21px; font-weight: 500; letter-spacing: -.01em; }
+.al-zeit p { margin: 0; font-size: 16.5px; line-height: 1.6; color: #3a3a40; max-width: 78ch; }
+
+.al-raster { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1px; background: var(--linie); border: 1px solid var(--linie); }
+.al-raster > div { background: var(--flaeche); padding: 30px 28px 32px; min-width: 0; }
+.al-raster b { display: block; font-size: 14px; font-weight: 500; color: var(--blau); letter-spacing: .06em; margin-bottom: 18px; }
+.al-raster h3 { margin: 0 0 10px; font-size: 21px; font-weight: 500; letter-spacing: -.01em; line-height: 1.25; }
+.al-raster p { margin: 0; font-size: 16px; line-height: 1.55; color: var(--text-leise); }
+
+.al-befunde { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
+.al-befunde article { display: flex; flex-direction: column; background: var(--flaeche-2); padding: 28px; min-width: 0; }
+.al-befunde small { font-size: 13.5px; color: var(--text-leise); }
+.al-befunde h3 { margin: 10px 0 10px; font-size: 22px; font-weight: 500; letter-spacing: -.015em; line-height: 1.2; }
+.al-befunde p { margin: 0 0 18px; font-size: 16px; line-height: 1.55; color: #3a3a40; }
+.al-befunde a { margin-top: auto; color: var(--blau); text-decoration: none; font-size: 15px; }
+.al-befunde a::after { content: " →"; }
+@media (hover: hover) { .al-befunde a:hover { text-decoration: underline; text-underline-offset: 3px; } }
+
+.al-wege { display: grid; grid-template-columns: repeat(3, 1fr); gap: 36px 40px; }
+.al-wege > div { border-top: 2px solid var(--schwarz); padding-top: 18px; min-width: 0; }
+.al-wege h3 { margin: 0 0 10px; font-size: 21px; font-weight: 500; letter-spacing: -.01em; }
+.al-wege p { margin: 0; font-size: 16px; line-height: 1.6; color: #3a3a40; }
+
+.al-regeln { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
+.al-regeln > div { border-left: 3px solid var(--blau); padding: 4px 0 4px 22px; min-width: 0; }
+.al-regeln h3 { margin: 0 0 8px; font-size: 21px; font-weight: 500; }
+.al-regeln p { margin: 0; font-size: 16px; line-height: 1.6; color: #3a3a40; }
+
+.al-monitor-band { margin-top: clamp(56px, 7vw, 104px); }
+.al-zahlen { grid-template-columns: 1fr; border-top: 0; }
+.al-zahlen > div, .al-zahlen > div + div { border-right: 0; border-top: 1px solid var(--linie); padding: 20px 0 14px; }
+.al-zahlen b { font-size: clamp(44px, 4.4vw, 64px); }
+.al-klein { font-size: 14px; color: var(--text-leise); line-height: 1.5; margin: 14px 0 0; }
+.al-schluss .leitsatz { max-width: 40ch; margin-bottom: 36px; }
+
+@media (max-width: 1000px) {
+  .al-raster, .al-befunde, .al-wege { grid-template-columns: 1fr 1fr; }
+}
+@media (max-width: 760px) {
+  .al-zwei, .al-gesetze, .al-regeln { grid-template-columns: 1fr; }
+  .al-raster, .al-befunde, .al-wege { grid-template-columns: 1fr; }
+  .al-drei { grid-template-columns: 1fr; }
+  .al-drei > div, .al-drei > div + div { border-right: 0; border-bottom: 1px solid var(--linie); padding: 22px 0; }
+  .al-zeit::before { left: 5px; }
+  .al-zeit li { grid-template-columns: 1fr; gap: 4px; padding-left: 30px; }
+  .al-zeit li::before { left: 0; top: 7px; }
+  .al-zeit time { text-align: left; font-size: 18px; }
+}
