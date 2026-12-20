@@ -483,6 +483,23 @@ window.asiHauptweg = function (d) {
     [].forEach.call(document.querySelectorAll('.blogliste .blogeintrag'), function (a) { a.hidden = !!k.dataset.kat && a.dataset.kat !== k.dataset.kat; });
   });
 })();
+(function () {
+  /* Leuchtfeuer: setzt den drehenden Lichtkegel auf die Laterne im Bild, auch wenn das Bild beschnitten ist. */
+  var ebenen = document.querySelectorAll('.lf-ebene[data-leuchtfeuer]'); if (!ebenen.length) return;
+  function setzen(e) {
+    var lf = e.querySelector('.lf'); if (!lf) { lf = document.createElement('div'); lf.className = 'lf'; lf.innerHTML = '<div class="lf-strahl"></div><div class="lf-glut"></div>'; e.appendChild(lf); }
+    var p = e.dataset.leuchtfeuer.split(','), m = (e.dataset.bild || '1344,768').split(',');
+    var W = e.clientWidth, H = e.clientHeight; if (!W || !H) return;
+    var s = Math.max(W / m[0], H / m[1]), b = m[0] * s, h = m[1] * s;
+    var q = (e.dataset.pos || '.5,.5').split(',');
+    lf.style.left = ((W - b) * q[0] + p[0] * b) + 'px'; lf.style.top = ((H - h) * q[1] + p[1] * h) + 'px';
+    lf.style.setProperty('--lf-l', (b * .85) + 'px'); lf.style.setProperty('--lf-k', (h * .2) + 'px'); lf.style.setProperty('--lf-g', (h * .11) + 'px');
+    lf.classList.add('bereit');
+  }
+  function alle() { [].forEach.call(ebenen, setzen); }
+  alle(); window.addEventListener('resize', alle);
+  if (window.ResizeObserver) { var ro = new ResizeObserver(alle); [].forEach.call(ebenen, function (e) { ro.observe(e); }); }
+})();
 </script>
 {{zaehler}}
 </body>

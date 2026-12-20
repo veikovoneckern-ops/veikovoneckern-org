@@ -886,3 +886,48 @@ form.kuendigen[hidden], .kuendigen-ersatz[hidden] { display: none; }
   .al-zeit li::before { left: 0; top: 7px; }
   .al-zeit time { text-align: left; font-size: 18px; }
 }
+
+/* Leuchtfeuer: ein Lichtkegel dreht sich um die Laterne eines Leuchtturms im Bild.
+   Ebene <div class="lf-ebene" data-leuchtfeuer="x,y" data-bild="b,h"> im Bildkasten;
+   x,y = Laterne als Anteil des Bildes, b,h = Pixelmaße. Platz rechnet seite.html (wie object-fit:cover). */
+.lf-ebene { position: absolute; inset: 0; pointer-events: none; z-index: 0; overflow: hidden; }
+.folie-medium > .lf-ebene { transform: scale(1.08); transition: transform 9s linear; }
+.folie.aktiv .folie-medium > .lf-ebene { transform: scale(1); }
+.lf { position: absolute; width: 0; height: 0; opacity: 0; transition: opacity .8s; }
+.lf.bereit { opacity: 1; }
+.lf-strahl {
+  position: absolute; left: 0; top: calc(var(--lf-k) * -0.5); width: var(--lf-l); height: var(--lf-k);
+  transform-origin: 0 50%; mix-blend-mode: screen;
+  background: linear-gradient(to right, rgba(255,236,190,.95), rgba(255,226,160,.45) 18%, rgba(255,220,150,.14) 55%, rgba(255,220,150,0));
+  clip-path: polygon(0 47%, 100% 0, 100% 100%, 0 53%);
+  filter: blur(calc(var(--lf-k) * .06));
+  animation: lf-dreh 9s linear infinite;
+}
+.lf-glut {
+  position: absolute; left: calc(var(--lf-g) * -0.5); top: calc(var(--lf-g) * -0.5); width: var(--lf-g); height: var(--lf-g);
+  border-radius: 50%; mix-blend-mode: screen;
+  background: radial-gradient(circle, rgba(255,246,220,.95), rgba(255,225,160,.35) 30%, rgba(255,220,150,0) 70%);
+  animation: lf-blitz 9s linear infinite;
+}
+/* Drehung um die Hochachse, von vorn gesehen: Länge folgt dem Kosinus, zum Betrachter hin blitzt es,
+   vom Betrachter weg verdeckt der Turm den Kegel. */
+@keyframes lf-dreh {
+  0% { transform: scaleX(1); opacity: .5; }
+  6.25% { transform: scaleX(.924); } 12.5% { transform: scaleX(.707); opacity: .65; } 18.75% { transform: scaleX(.383); }
+  25% { transform: scaleX(.02); opacity: .95; }
+  31.25% { transform: scaleX(-.383); } 37.5% { transform: scaleX(-.707); opacity: .65; } 43.75% { transform: scaleX(-.924); }
+  50% { transform: scaleX(-1); opacity: .5; }
+  56.25% { transform: scaleX(-.924); } 62.5% { transform: scaleX(-.707); opacity: .28; } 68.75% { transform: scaleX(-.383); opacity: .12; }
+  75% { transform: scaleX(-.02); opacity: .05; }
+  81.25% { transform: scaleX(.383); opacity: .12; } 87.5% { transform: scaleX(.707); opacity: .28; } 93.75% { transform: scaleX(.924); }
+  100% { transform: scaleX(1); opacity: .5; }
+}
+@keyframes lf-blitz {
+  0%, 12% { transform: scale(.55); opacity: .45; }
+  25% { transform: scale(1.5); opacity: 1; }
+  38%, 100% { transform: scale(.55); opacity: .45; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .lf-strahl { display: none; }
+  .lf-glut { animation: none; transform: scale(.7); opacity: .6; }
+}
