@@ -1,22 +1,22 @@
 {
  "article|/bilder/banner-black-hole-new-video-lowres.mp4": {
-  "farbe": "hsl(304 12% 9%)",
+  "farbe": "hsl(301 12% 9%)",
   "hell": false,
-  "stand": 1797590303.0
+  "stand": 1797681833.3696573
  },
  "article|/bilder/hr-breit-lowres.png": {
   "farbe": "hsl(30 12% 9%)",
   "hell": false,
-  "stand": 1797590303.0
+  "stand": 1792335134.893182
  },
  "article|/bilder/performancebackgroundbluelight.jpg": {
   "farbe": "hsl(212 44% 14%)",
   "hell": false,
-  "stand": 1797590303.0
+  "stand": 1792335134.8991818
  },
  "article|/bilder/vve-home-vid.mp4": {
   "farbe": "hsl(263 3% 100%)",
   "hell": true,
-  "stand": 1797590303.0
+  "stand": 1797693746.9555361
  }
 }

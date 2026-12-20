@@ -1,212 +1,241 @@
 <!--seite
 {
   "titel": "ANI, AGI, ASI",
-  "beschreibung": ""
+  "beschreibung": "Die drei Stufen der Künstlichen Intelligenz – von spezialisierter KI über allgemeine bis zur Superintelligenz: Potenzial, Voraussetzungen und Auswirkungen auf Wirtschaft, Unternehmen, Gesellschaft und Mensch."
 }
 -->
 
-<section class="band" data-effekt="parallax" style="--h:236px">
+<!-- Neu gestaltet am 20.12.2026 im Aussehen der neuen Seiten (Alignment): Inhalt wie bisher,
+     gegliedert in Einstieg, drei Stufen mit Potenzial / Voraussetzungen / Impact und Einordnung.
+     Nur Bausteine aus vorlage/stil.css (al-…, abschnitt, kartenband); der kleine Stil unten
+     (aa-…) gilt nur für diese Seite. -->
+
+<style>
+  .aa-stufe { scroll-margin-top: calc(var(--kopfhoehe) + 24px); }
+  .aa-teil { margin-top: 48px; }
+  .aa-teil > .al-marke { margin-bottom: 20px; }
+  .aa-impact { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1px; background: var(--linie); border: 1px solid var(--linie); }
+  .aa-impact > div { background: var(--flaeche); padding: 28px 26px 30px; min-width: 0; }
+  .aa-impact b { display: block; font-size: 14px; font-weight: 500; color: var(--blau); letter-spacing: .06em; text-transform: uppercase; margin-bottom: 14px; }
+  .aa-impact p { margin: 0; font-size: 16px; line-height: 1.55; color: var(--text-leise); }
+  .aa-impact p + p { margin-top: 10px; }
+  .aa-impact.aa-zwei { grid-template-columns: repeat(2, 1fr); }
+  .aa-modell p { margin: 0 0 10px; }
+  .aa-modell dl { margin: auto 0 0; display: grid; gap: 8px; border-top: 1px solid var(--linie); padding-top: 14px; }
+  .aa-modell dt { font-size: 13px; letter-spacing: .06em; text-transform: uppercase; color: var(--text-leise); }
+  .aa-modell dd { margin: 0 0 6px; font-size: 15.5px; line-height: 1.5; }
+  .al-drei a { color: inherit; text-decoration: none; display: block; }
+  @media (hover: hover) { .al-drei a:hover strong { color: var(--blau); } }
+  @media (max-width: 1000px) { .aa-impact { grid-template-columns: 1fr 1fr; } }
+  @media (max-width: 760px) { .aa-impact, .aa-impact.aa-zwei { grid-template-columns: 1fr; } }
+</style>
+
+<section class="band" data-effekt="parallax" style="--h:440px">
   <div class="band-bild" style="background-image:url('/bilder/agi-video.png')"></div>
   <div class="band-innen">
-    <p class="band-ober">Künstliche Intelligenz</p>
+    <p class="band-ober">KI verstehen · Grundlagen</p>
     <h1>ANI, AGI, ASI</h1>
-    <p>Potenzial, Voraussetzungen und Auswirkungen</p>
+    <p>Von der spezialisierten KI zur Superintelligenz: Potenzial, Voraussetzungen und Auswirkungen der drei Stufen.</p>
   </div>
 </section>
 
-<div class="fliess">
-<h2>Artificial Narrow Intelligence (ANI)</h2>
-<p class="leitsatz">verändert bereits die Arbeitswelt grundlegend</p>
-<div class="spalten">
-<div>
-<h4>Potenzial für Effizienz</h4>
-<ul>
-  <li>Army of Specialized Agents: Hochspezialisierte Agenten übernehmen komplette vertikale Aufgabenstränge (z.B. Spesenabrechnung, Terminfindung, First-Level-Support, Code-Refactoring).</li>
-  <li>Beschleunigung der Experten: Fachexperten (Ingenieure, Ärzte, Anwälte) werden nicht ersetzt, aber massiv "augmentiert". Die reine Recherche- und Synthesearbeit entfällt.</li>
-  <li>Hyper-Personalisierung: Marketing und Bildung können in Echtzeit auf das Individuum zugeschnitten werden, was die Konversions- und Lernraten drastisch erhöht<br></li>
-</ul>
-</div>
-<div>
-<h4>Voraussetzungen</h4>
-<ul>
-  <li>Daten-Hygiene: Unternehmen müssen ihre Daten silos aufbrechen ("Holistic Data Strategy"), damit ANI-Tools überhaupt kontextbezogen arbeiten können.</li>
-  <li>Integration: Nahtlose Einbettung in bestehende Workflows (ERP, CRM), statt isolierter Chat-Fenster.</li>
-  <li>Change Management: Mitarbeiter müssen lernen, Ergebnisse zu verifizieren, da ANI zu "Halluzinationen" neigen kann.</li>
-</ul>
-</div>
-</div>
-<h4>Impact</h4>
-<ul>
-  <li>Ökonomie: Produktivitätsboom in digitalen Sektoren. Unternehmen, die ANI nicht nutzen, werden preislich nicht mehr konkurrenzfähig sein.</li>
-  <li>Gesellschaft: Beginnende Spaltung zwischen "KI-Literates" und denen, die sich verweigern. Der Zugang zu Bildung und Wissen wird demokratisiert, aber die Filterblasen verfestigen sich durch algorithmische Kuratierung.</li>
-  <li>Unternehmen: Wegfall von Routine-Jobs (Dateneingabe, einfache Sachbearbeitung). Der "Junior"-Mitarbeiter als Lernender wird zum Kostenfaktor, da die KI seine Aufgaben schneller erledigt.</li>
-  <li>Mensch: Kognitive Entlastung, aber auch Gefahr der kognitiven Verkümmerung bei Routineaufgaben. Druck zur ständigen Weiterbildung ("Upskilling"), um die KI zu orchestrieren.</li>
-</ul>
-</div>
+<section class="abschnitt al-einstieg">
+  <div class="al-zwei">
+    <div>
+      <p class="al-marke">Worum es geht</p>
+      <p class="leitsatz">Künstliche Intelligenz entwickelt sich in drei Stufen – <span>vom Werkzeug über die digitale Arbeitskraft bis zur Ära des Überflusses.</span></p>
+    </div>
+    <div class="al-text">
+      <p>Heute arbeiten wir mit <strong>spezialisierter KI</strong>, die einzelne Aufgaben schneller und besser erledigt als Menschen. Der nächste Schritt ist eine <strong>allgemeine KI</strong>, die wie ein vollwertiger Mitarbeiter denkt, plant und handelt. Am Ende steht eine <strong>Superintelligenz</strong>, die den Menschen in fast allen Bereichen übertrifft.</p>
+      <p>Jede Stufe verändert Wirtschaft, Unternehmen, Gesellschaft und den einzelnen Menschen auf ihre Weise. Diese Seite zeigt für jede Stufe, was sie möglich macht, was dafür nötig ist und welche Folgen sie hat.</p>
+    </div>
+  </div>
 
-<section class="band" style="--h:338px">
-  <video class="bandvideo" src="/bilder/agi-video.mp4" autoplay muted loop playsinline></video>
+  <div class="al-drei">
+    <div><a href="#ani"><b>ANI</b><strong>Artificial Narrow Intelligence</strong><span>Verändert bereits die Arbeitswelt grundlegend.</span></a></div>
+    <div><a href="#agi"><b>AGI</b><strong>Artificial General Intelligence</strong><span>Der Wendepunkt: KI wird vom Werkzeug zur Arbeitskraft.</span></a></div>
+    <div><a href="#asi"><b>ASI</b><strong>Artificial Super Intelligence</strong><span>Die Ära der Abundance: Güter und Energie werden fast kostenlos.</span></a></div>
+  </div>
+</section>
+
+<!-- ============================================================ ANI -->
+
+<section class="abschnitt aa-stufe" id="ani">
+  <div class="abschnitt-kopf">
+    <div>
+      <h2>Artificial Narrow Intelligence</h2>
+      <p>Stufe 1 · Verändert bereits die Arbeitswelt grundlegend.</p>
+    </div>
+  </div>
+
+  <div class="aa-teil">
+    <p class="al-marke">Potenzial für Effizienz</p>
+    <div class="al-wege">
+      <div><h3>Army of Specialized Agents</h3><p>Hochspezialisierte Agenten übernehmen komplette vertikale Aufgabenstränge, etwa Spesenabrechnung, Terminfindung, First-Level-Support oder Code-Refactoring.</p></div>
+      <div><h3>Beschleunigung der Experten</h3><p>Fachexperten wie Ingenieure, Ärzte und Anwälte werden nicht ersetzt, aber massiv „augmentiert“. Die reine Recherche- und Synthesearbeit entfällt.</p></div>
+      <div><h3>Hyper-Personalisierung</h3><p>Marketing und Bildung können in Echtzeit auf das Individuum zugeschnitten werden. Das erhöht Konversions- und Lernraten drastisch.</p></div>
+    </div>
+  </div>
+
+  <div class="aa-teil">
+    <p class="al-marke">Voraussetzungen</p>
+    <div class="al-regeln">
+      <div><h3>Daten-Hygiene</h3><p>Unternehmen müssen ihre Datensilos aufbrechen („Holistic Data Strategy“), damit ANI-Werkzeuge überhaupt kontextbezogen arbeiten können.</p></div>
+      <div><h3>Integration</h3><p>Nahtlose Einbettung in bestehende Abläufe wie ERP und CRM statt isolierter Chat-Fenster.</p></div>
+      <div><h3>Change Management</h3><p>Mitarbeiter müssen lernen, Ergebnisse zu prüfen, denn ANI kann „halluzinieren“.</p></div>
+    </div>
+  </div>
+
+  <div class="aa-teil">
+    <p class="al-marke">Impact</p>
+    <div class="aa-impact">
+      <div><b>Ökonomie</b><p>Produktivitätsboom in digitalen Sektoren. Unternehmen, die ANI nicht nutzen, sind preislich bald nicht mehr konkurrenzfähig.</p></div>
+      <div><b>Gesellschaft</b><p>Beginnende Spaltung zwischen „KI-Literates“ und denen, die sich verweigern. Bildung und Wissen werden zugänglicher, Filterblasen verfestigen sich durch algorithmische Kuratierung.</p></div>
+      <div><b>Unternehmen</b><p>Routine-Jobs wie Dateneingabe und einfache Sachbearbeitung fallen weg. Der „Junior“ als Lernender wird zum Kostenfaktor, weil die KI seine Aufgaben schneller erledigt.</p></div>
+      <div><b>Mensch</b><p>Kognitive Entlastung, aber auch die Gefahr, bei Routineaufgaben geistig zu verkümmern. Druck zur ständigen Weiterbildung, um die KI zu orchestrieren.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="band al-monitor-band" style="--h:380px">
+  <video class="bandvideo" src="/bilder/agi-video.mp4" poster="/bilder/agi-video.png" autoplay muted loop playsinline></video>
   <div class="band-innen">
     <p class="band-ober">Next Step</p>
     <h2>Artificial General Intelligence</h2>
   </div>
 </section>
 
-<div class="fliess">
-<h2>Artificial General Intelligence (AGI)</h2>
-<p class="leitsatz">Der Wendepunkt</p>
-<div class="spalten">
-<div>
-<h4>Potenzial für Effizienz</h4>
-<ul>
-  <li>Der autonome Mitarbeiter: AGI agiert nicht mehr als Tool, sondern als vollwertige, digitale Arbeitskraft. Sie kann Strategien entwickeln, komplexe Verhandlungen führen und Projekte autonom managen.</li>
-  <li>Wissenschaftliche Beschleunigung: Forschung &amp; Entwicklung (R&amp;D) in Pharma und Materialwissenschaften wird um Jahre verkürzt, da AGI Hypothesen selbstständig testen und validieren kann.</li>
-  <li>Schließung der Fachkräftelücke: Kognitive Mangelberufe (Lehrer, Planer, Verwaltungsbeamte) können unbegrenzt digital skaliert werden.<br><br></li>
-</ul>
-</div>
-<div>
-<h4>Voraussetzungen</h4>
-<ul>
-  <li>Alignment &amp; Safety: Es muss sichergestellt werden, dass die Ziele der AGI mit menschlichen Werten übereinstimmen (das "Alignment-Problem").</li>
-  <li>Energie &amp; Compute: Massive Anforderungen an die Energieinfrastruktur, um riesige Rechenzentren zu betreiben.</li>
-  <li>Regulatorische Rahmenbedingungen: Globale Abkommen sind nötig, um Missbrauch zu verhindern und Haftungsfragen zu klären (Wer haftet, wenn die AGI einen Fehler macht?).<br></li>
-</ul>
-</div>
-</div>
-<h4>Impact</h4>
-<ul>
-  <li>Ökonomie: Entkopplung von Arbeit und Wertschöpfung. Kapitaleigner (Besitzer der Rechenleistung) profitieren disproportional. Das klassische Modell "Zeit gegen Geld" bricht für Wissensarbeit zusammen.</li>
-  <li>Soziale Strukturen: Notwendigkeit neuer Verteilungsmechanismen (z.B. Bedingungsloses Grundeinkommen, Robotersteuer), da Vollbeschäftigung in der Wissensökonomie illusorisch wird.</li>
-  <li>Unternehmen: Radikale Verschlankung der Organisationsstrukturen. Viele mittlere Managementebenen werden obsolet. Unternehmen bestehen oft nur noch aus wenigen Entscheidern und einer AGI-Flotte.</li>
-  <li>Mensch: Existenzielle Sinnkrise: "Wozu bin ich nützlich, wenn die KI alles intellektuelle besser kann?". Rückbesinnung auf rein menschliche Attribute: Empathie, physische Nähe, Kunst, Philosophie und Handwerk.<br><br></li>
-</ul>
-</div>
+<!-- ============================================================ AGI -->
 
-<section class="band" style="--h:397px">
-  <video class="bandvideo" src="/bilder/banner-black-hole-new-video-lowres.mp4" autoplay muted loop playsinline></video>
+<section class="abschnitt aa-stufe" id="agi">
+  <div class="abschnitt-kopf">
+    <div>
+      <h2>Artificial General Intelligence</h2>
+      <p>Stufe 2 · Der Wendepunkt.</p>
+    </div>
+  </div>
+
+  <div class="aa-teil">
+    <p class="al-marke">Potenzial für Effizienz</p>
+    <div class="al-wege">
+      <div><h3>Der autonome Mitarbeiter</h3><p>AGI ist kein Werkzeug mehr, sondern eine vollwertige digitale Arbeitskraft. Sie entwickelt Strategien, führt komplexe Verhandlungen und managt Projekte selbstständig.</p></div>
+      <div><h3>Wissenschaftliche Beschleunigung</h3><p>Forschung und Entwicklung in Pharma und Materialwissenschaften wird um Jahre verkürzt, weil AGI Hypothesen selbstständig testen und prüfen kann.</p></div>
+      <div><h3>Schließung der Fachkräftelücke</h3><p>Kognitive Mangelberufe wie Lehrer, Planer und Verwaltungsfachleute lassen sich digital unbegrenzt skalieren.</p></div>
+    </div>
+  </div>
+
+  <div class="aa-teil">
+    <p class="al-marke">Voraussetzungen</p>
+    <div class="al-regeln">
+      <div><h3>Alignment &amp; Safety</h3><p>Die Ziele der AGI müssen mit menschlichen Werten übereinstimmen – das <a href="/ki-ani-agi-asi/alignment">Alignment-Problem</a>.</p></div>
+      <div><h3>Energie &amp; Compute</h3><p>Riesige Rechenzentren stellen massive Anforderungen an die Energieinfrastruktur.</p></div>
+      <div><h3>Regulatorischer Rahmen</h3><p>Globale Abkommen sollen Missbrauch verhindern und Haftungsfragen klären: Wer haftet, wenn die AGI einen Fehler macht?</p></div>
+    </div>
+  </div>
+
+  <div class="aa-teil">
+    <p class="al-marke">Impact</p>
+    <div class="aa-impact">
+      <div><b>Ökonomie</b><p>Arbeit und Wertschöpfung entkoppeln sich. Die Besitzer der Rechenleistung profitieren überproportional. „Zeit gegen Geld“ bricht für Wissensarbeit zusammen.</p></div>
+      <div><b>Gesellschaft</b><p>Neue Verteilungsmechanismen wie Grundeinkommen oder Robotersteuer werden nötig, weil Vollbeschäftigung in der Wissensökonomie illusorisch wird.</p></div>
+      <div><b>Unternehmen</b><p>Radikale Verschlankung: Viele mittlere Managementebenen werden überflüssig. Unternehmen bestehen oft nur noch aus wenigen Entscheidern und einer AGI-Flotte.</p></div>
+      <div><b>Mensch</b><p>Existenzielle Sinnfrage: „Wozu bin ich nützlich, wenn die KI alles Intellektuelle besser kann?“ Rückbesinnung auf Empathie, physische Nähe, Kunst, Philosophie und Handwerk.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="band al-monitor-band" style="--h:420px">
+  <video class="bandvideo" src="/bilder/banner-black-hole-new-video-lowres.mp4" poster="/bilder/banner-black-hole-new-lowres.png" autoplay muted loop playsinline></video>
   <div class="band-innen">
     <p class="band-ober">Singularität</p>
     <h2>Artificial Super Intelligence</h2>
   </div>
 </section>
 
-<div class="fliess">
-<h2>Artificial Super Intelligence (ASI)</h2>
-<p class="leitsatz">Die Ära der Abundance</p>
-<div class="spalten">
-<div>
-<h4>Potenzial: Die Null-Grenzkosten-Gesellschaft</h4>
-<p>Mit ASI erreichen wir den Punkt, an dem die Grenzkosten für die Herstellung von Gütern und Dienstleistungen gegen Null tendieren.</p>
-<ul>
-  <li>Molekulare Fertigung &amp; Robotik:ASI steuert Fertigungsprozesse auf atomarer Ebene. Physische Güter (Wohnraum, Nahrung, Hardware) können extrem kostengünstig und lokal produziert werden, was globale Lieferketten obsolet macht.</li>
-  <li>Energie-Lösung:Durch die Optimierung von Kernfusion oder hocheffizienter Solarenergie stellt ASI nahezu unbegrenzte, saubere Energie zur Verfügung – die Basiswährung jeder Produktion.</li>
-  <li>Automatisierte Logistik:Ein vollständig autonomes Transportnetzwerk verteilt Güter ohne menschliches Zutun, was die Kosten für den Endverbraucher massiv senkt.<br><br></li>
-</ul>
-</div>
-<div>
-<h4>Voraussetzungen: Der neue Gesellschaftsvertrag</h4>
-<p>Die technologische Machbarkeit ist nur der erste Schritt. Die wahre Herausforderung liegt in der Verteilung.</p>
-<ul>
-  <li>Entkopplung von Arbeit und Einkommen:Da menschliche Arbeit keinen ökonomischen Mehrwert mehr bietet, müssen wir das Einkommen von der Erwerbstätigkeit trennen.</li>
-  <li>Demokratisierung der KI-Infrastruktur:Es muss verhindert werden, dass eine einzelne Entität (Unternehmen oder Staat) das Monopol auf die ASI und damit auf die Ressourcenproduktion hat.</li>
-  <li>Globale Verteilungsmechanismen:Nationale Grenzen verlieren an Bedeutung, wenn Wohlstand digital generiert wird. Es braucht Mechanismen, um Ressourcen global gerecht zu verteilen (Post-Nationalstaat-Denken).<br></li>
-</ul>
-</div>
-</div>
-<h4>Impact</h4>
-<ul>
+<!-- ============================================================ ASI -->
 
-<li>
-<p><strong>Ökonomie: Post-Scarcity (Nach der Knappheit)</strong></p>
-<ul>
+<section class="abschnitt aa-stufe" id="asi">
+  <div class="abschnitt-kopf">
+    <div>
+      <h2>Artificial Super Intelligence</h2>
+      <p>Stufe 3 · Die Ära der Abundance.</p>
+    </div>
+  </div>
 
-<li>
-Deflationärer Schock: Preise für lebensnotwendige Güter kollabieren, da Energie und Produktion fast kostenlos sind. Das klassische BIP (Bruttoinlandsprodukt) verliert als Wohlstandsindikator seine Bedeutung.
-</li>
-<li>
-Kapitalismus 2.0 oder Ende des Kapitalismus: Wenn Knappheit nicht mehr existiert, funktionieren Marktmechanismen nicht mehr wie gewohnt. Wir bewegen uns in Richtung einer Ressourcen-basierten Ökonomie.<br>
-</li>
+  <div class="al-zwei">
+    <div>
+      <p class="al-marke">Die Null-Grenzkosten-Gesellschaft</p>
+      <p class="leitsatz">Mit ASI tendieren die Kosten für Güter und Dienstleistungen gegen null. <span>Die Frage ist nicht mehr die Herstellung, sondern die Verteilung.</span></p>
+    </div>
+    <div class="al-text">
+      <p>Die technische Machbarkeit ist nur der erste Schritt. Die wahre Herausforderung liegt darin, den Reichtum der Maschinen so zu verteilen, dass alle davon leben können – und darin, dass Menschen einen Sinn finden, wenn Arbeit nicht mehr nötig ist.</p>
+    </div>
+  </div>
 
-</ul>
-</li>
-<li>
-<p><strong>Der Mensch: Arbeit wird optional</strong></p>
-<ul>
+  <div class="aa-teil">
+    <p class="al-marke">Potenzial</p>
+    <div class="al-wege">
+      <div><h3>Molekulare Fertigung &amp; Robotik</h3><p>ASI steuert Fertigung auf atomarer Ebene. Wohnraum, Nahrung und Hardware entstehen extrem günstig und lokal, globale Lieferketten werden überflüssig.</p></div>
+      <div><h3>Energie ohne Grenzen</h3><p>Durch optimierte Kernfusion oder hocheffiziente Solarenergie gibt es nahezu unbegrenzte, saubere Energie – die Basiswährung jeder Produktion.</p></div>
+      <div><h3>Automatisierte Logistik</h3><p>Ein vollständig autonomes Transportnetz verteilt Güter ohne menschliches Zutun und senkt die Kosten für alle massiv.</p></div>
+    </div>
+  </div>
 
-<li>
-Die Freiwilligkeits-Ökonomie: Arbeit verschwindet nicht, sie wird zum Hobby. Menschen arbeiten an Projekten, die ihnen Sinn stiften (Forschung, Kunst, Pflege, Sport), nicht weil sie müssen, sondern weil sie wollen.
-</li>
-<li>
-Sinn-Suche (Purpose): Die größte Herausforderung für das Individuum wird psychologischer Natur sein: Wie definiere ich meinen Wert ohne Berufsbezeichnung? Es droht eine Sinnkrise für jene, die sich nur über Leistung definieren.
-</li>
-<li>
-Renaissance des Menschlichen: Wir erleben eine neue Blütezeit der Philosophie, der Künste und des sozialen Miteinanders – oder, im negativen Szenario, eine Flucht in virtuelle hedonistische Welten ("Ready Player One"-Szenario).<br>
-</li>
+  <div class="aa-teil">
+    <p class="al-marke">Voraussetzungen: der neue Gesellschaftsvertrag</p>
+    <div class="al-regeln">
+      <div><h3>Arbeit und Einkommen entkoppeln</h3><p>Wenn menschliche Arbeit keinen ökonomischen Mehrwert mehr bietet, muss Einkommen von Erwerbstätigkeit getrennt werden.</p></div>
+      <div><h3>KI-Infrastruktur demokratisieren</h3><p>Keine einzelne Firma und kein einzelner Staat darf das Monopol auf die ASI und damit auf die Produktion aller Ressourcen haben.</p></div>
+      <div><h3>Global verteilen</h3><p>Nationale Grenzen verlieren an Bedeutung, wenn Wohlstand digital entsteht. Es braucht Mechanismen für eine gerechte globale Verteilung.</p></div>
+    </div>
+  </div>
 
-</ul>
-</li>
+  <div class="aa-teil">
+    <p class="al-marke">Impact</p>
+    <div class="aa-impact aa-zwei">
+      <div><b>Ökonomie: Post-Scarcity</b>
+        <p><strong>Deflationärer Schock:</strong> Die Preise für lebensnotwendige Güter kollabieren, weil Energie und Produktion fast kostenlos sind. Das Bruttoinlandsprodukt verliert als Wohlstandsmaßstab seine Bedeutung.</p>
+        <p><strong>Kapitalismus 2.0 oder sein Ende:</strong> Ohne Knappheit funktionieren Märkte nicht mehr wie gewohnt. Wir bewegen uns auf eine ressourcenbasierte Ökonomie zu.</p></div>
+      <div><b>Mensch: Arbeit wird optional</b>
+        <p><strong>Freiwilligkeits-Ökonomie:</strong> Arbeit verschwindet nicht, sie wird zum Hobby. Menschen arbeiten an dem, was ihnen Sinn stiftet – Forschung, Kunst, Pflege, Sport.</p>
+        <p><strong>Sinnsuche:</strong> Wie definiere ich meinen Wert ohne Berufsbezeichnung? Wer sich nur über Leistung definiert, gerät in eine Sinnkrise.</p>
+        <p><strong>Renaissance des Menschlichen:</strong> Eine neue Blüte von Philosophie, Kunst und Miteinander – oder die Flucht in virtuelle Welten („Ready Player One“).</p></div>
+    </div>
+  </div>
+</section>
 
-</ul>
-<ul>
+<section class="abschnitt">
+  <div class="abschnitt-kopf">
+    <div>
+      <h2>Gesellschaft: Wer bekommt wie viel?</h2>
+      <p>Nicht mehr „Wie schaffen wir Arbeit?“, sondern „Wie verteilen wir den Reichtum der Maschinen?“ Drei Modelle stehen zur Wahl.</p>
+    </div>
+  </div>
+  <div class="al-befunde">
+    <article class="aa-modell"><small>Modell 1</small><h3>UBI · Universal Basic Income</h3><p>Jeder erhält monatlich Geld für den freien Markt.</p>
+      <dl><dt>Kern</dt><dd>Sichert die Existenz und die individuelle Wahlfreiheit.</dd><dt>Risiko</dt><dd>Inflation könnte die Kaufkraft auffressen.</dd></dl></article>
+    <article class="aa-modell"><small>Modell 2</small><h3>UHI · Universal High Income</h3><p>Weil KI die Kosten fast auf null senkt, wird nicht nur das Minimum, sondern der Überfluss verteilt. Jeder lebt auf hohem Wohlstandsniveau.</p>
+      <dl><dt>Kern</dt><dd>Verhindert eine Zwei-Klassen-Gesellschaft aus KI-Besitzern und „Almosenempfängern“.</dd><dt>Risiko</dt><dd>Erfordert eine radikale Umverteilung der KI-Gewinne.</dd></dl></article>
+    <article class="aa-modell"><small>Modell 3</small><h3>UBS · Universal Basic Services</h3><p>Lebensnotwendiges – Wohnen, Energie, Nahrung, Gesundheit – ist direkt kostenlos.</p>
+      <dl><dt>Kern</dt><dd>Überleben als Grundrecht, unabhängig von Geld und Währungsschwankungen.</dd><dt>Risiko</dt><dd>Weniger Flexibilität als bei Geld.</dd></dl></article>
+  </div>
+</section>
 
-<li>
-<p><strong>Gesellschaft: Wer bekommt wie viel?</strong></p>
-<p>Die Frage ist nicht mehr "Wie schaffen wir Arbeit?", sondern "Wie verteilen wir den Reichtum der Maschinen?".</p>
-<p>Drei Modelle stehen zur Wahl:</p>
-<ul>
-
-<li>
-<p>UBI (Universal Basic Income): Jeder erhält monatlich Geld für den freien Markt.</p>
-<ul>
-
-<li>
-<p>Kern: Sichert die Existenz und die individuelle Wahlfreiheit.</p>
-</li>
-<li>
-<p>Risiko: Inflation könnte die Kaufkraft auffressen.</p>
-</li>
-
-</ul>
-</li>
-<li>
-<p>UHI (Universal High Income): Da KI die Kosten fast auf Null senkt, wird nicht nur das Minimum, sondern der Überflussverteilt. Jeder lebt auf hohem Wohlstandsniveau.</p>
-<ul>
-
-<li>
-<p>Kern: Verhindert eine Zwei-Klassen-Gesellschaft aus KI-Besitzern und "Almosenempfängern".</p>
-</li>
-<li>
-<p>Risiko: Erfordert radikale Umverteilung der KI-Gewinne.</p>
-</li>
-
-</ul>
-</li>
-<li>
-<p>UBS (Universal Basic Services): Lebensnotwendiges (Wohnen, Energie, Nahrung, Gesundheit) ist direkt kostenlos.</p>
-<ul>
-
-<li>
-<p>Kern: Survival als Grundrecht, unabhängig von Geld und Währungsschwankungen.</p>
-</li>
-<li>
-<p>Risiko: Weniger Flexibilität als bei Bargeld.</p>
-</li>
-
-</ul>
-</li>
-
-</ul>
-</li>
-
-</ul>
-<p>Wir bewegen uns weg von einer Gesellschaft, die auf Wettbewerb um knappe Ressourcenbasiert, hin zu einer, die auf Kooperation im Überfluss fußt. Geld verliert seinen Charakter als Machtinstrument und wird stattdessen zu einer Art "Energie-Token" für die individuelle Entfaltung.</p>
-<p>Die größte Herausforderung dieser Vision ist nicht die Technik oder die Finanzierung – sondern die psychologische Anpassung des Menschen: Wer sind wir, wenn wir uns nicht mehr über unsere Arbeit definieren?</p>
-</div>
-
-<section class="band" style="--h:265px">
-  <div class="band-bild" style="background-image:url('/bilder/unsplash-xjt4q7wrrju.jpg')"></div>
-  <div class="band-innen">
-    <h2>Welche Fragen suchen Antworten?</h2>
-    <p class="knopfzeile"><a class="knopf" href="/ki-ani-agi-asi/zentrale-fragen-interaktiv">Zu den zentralen Fragen</a></p>
+<section class="abschnitt al-schluss">
+  <p class="al-marke">Einordnung</p>
+  <p class="leitsatz">Wir bewegen uns weg vom Wettbewerb um knappe Ressourcen, hin zur Kooperation im Überfluss. <span>Geld verliert seinen Charakter als Machtinstrument und wird zu einer Art „Energie-Token“ für die individuelle Entfaltung.</span></p>
+  <div class="al-zwei" style="margin-bottom:48px">
+    <div class="al-text">
+      <p>Die größte Herausforderung dieser Vision ist nicht die Technik und nicht die Finanzierung, sondern die psychologische Anpassung des Menschen: <strong>Wer sind wir, wenn wir uns nicht mehr über unsere Arbeit definieren?</strong></p>
+    </div>
+    <div>
+      <p class="knopfzeile"><a class="knopf" href="/ki-ani-agi-asi/zentrale-fragen-interaktiv">Zu den zentralen Fragen</a></p>
+    </div>
+  </div>
+  <div class="kartenband">
+    <a class="bildkarte" href="/ki-ani-agi-asi/alignment"><img src="/bilder/unsplash-gz-74mbj4v8.jpg" alt="" loading="lazy"><span><small>Sicherheit</small>Alignment</span></a>
+    <a class="bildkarte" href="/ki-ani-agi-asi/szenario-tree"><img src="/bilder/ki-monitor-szenario-tree.jpg" alt="" loading="lazy"><span><small>KI-Monitor</small>Szenario-Tree</span></a>
+    <a class="bildkarte" href="/ki-ani-agi-asi/zentrale-fragen-interaktiv"><img src="/bilder/unsplash-xjt4q7wrrju-1-.jpg" alt="" loading="lazy"><span><small>Interaktiv</small>Zentrale Fragen</span></a>
+    <a class="bildkarte" href="/ki-ani-agi-asi/personen-hinter-der-ki"><img src="/bilder/personen/Geoffrey_Hinton.jpg" alt="" loading="lazy"><span><small>Menschen</small>Köpfe hinter der KI</span></a>
   </div>
 </section>
