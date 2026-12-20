@@ -236,10 +236,23 @@ p { margin: 0 0 1em; }
 .ueber h1 { margin: 6px 0 0; }
 @media (max-width: 900px) { .ueber-raster { grid-template-columns: 1fr; } }
 .kachelraster { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 20px; }
-/* KI-Monitor auf der Startseite (20.12.2026): die Lage als ruhiger Absatz, darunter die drei Meldungs-Kacheln */
-.monitor-fazit { font-size: clamp(17px, 1.35vw, 20px); line-height: 1.55; color: var(--text-leise); max-width: 78ch; margin: -8px 0 34px; }
+/* Sinn und Zweck unter „Worum es geht“ (20.12.2026): ein Satz, drei Wege, dann die drei Felder */
+.zweck-satz { font-size: clamp(22px, 2.2vw, 32px); line-height: 1.25; letter-spacing: -.02em; margin: 0 0 30px; max-width: 46ch; }
+.zweck-liste { list-style: none; padding: 0; margin: 0 0 40px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
+.zweck-liste li { padding: 18px 0 0; border-top: 2px solid var(--blau); }
+.zweck-liste b { display: block; font-size: 18px; font-weight: 600; margin-bottom: 6px; }
+.zweck-liste span { display: block; font-size: 16px; line-height: 1.5; color: var(--text-leise); }
+.zweck-uebergang { font-size: 18px; color: var(--text-hauch); margin: 0 0 6px; }
+@media (max-width: 800px) { .zweck-liste { grid-template-columns: 1fr; gap: 16px; } }
+/* KI-Monitor auf der Startseite (20.12.2026): eigene Fläche über die ganze Breite, Lage als Absatz, darunter drei Kacheln */
+.monitor-band { max-width: none; margin-top: clamp(56px, 7vw, 104px); padding-top: clamp(44px, 5vw, 72px); padding-bottom: clamp(44px, 5vw, 72px);
+  padding-left: max(var(--rand), calc((100% - var(--breite)) / 2 + var(--rand))); padding-right: max(var(--rand), calc((100% - var(--breite)) / 2 + var(--rand)));
+  background: #eef2ff; }
+.monitor-band + .abschnitt { padding-top: clamp(48px, 6vw, 88px); }
+.monitor-knopf { flex: none; }
+.start-fazit { font-size: clamp(17px, 1.35vw, 20px); line-height: 1.6; color: var(--text); margin: -8px 0 6px; max-width: none; }
 /* Inspiration als Wischleiste: alle Karten gleich groß, Bild oben, Text darunter */
-.blogband { grid-auto-columns: minmax(260px, calc((100% - 60px) / 4)); }
+.kartenband.blogleiste { grid-auto-columns: minmax(240px, calc((100% - 60px) / 4)); }
 .blogkarte { display: flex; flex-direction: column; min-width: 0; scroll-snap-align: start; text-decoration: none; color: inherit; }
 .blogkarte-bild { aspect-ratio: 16 / 10; overflow: hidden; background: var(--flaeche-2); margin-bottom: 14px; }
 .blogkarte-bild img { width: 100%; height: 100%; object-fit: cover; transition: transform 1.2s var(--weich); }
@@ -248,8 +261,13 @@ p { margin: 0 0 1em; }
 .blogkarte strong { font-weight: 400; font-size: 20px; line-height: 1.25; letter-spacing: -.015em; min-height: 3.75em; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
 .blogkarte:hover strong { color: var(--blau); }
 .blogkarte p { margin: 8px 0 0; font-size: 15px; line-height: 1.5; color: var(--text-leise); min-height: 3em; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-@media (max-width: 900px) { .blogband { grid-auto-columns: 78%; } }
+@media (max-width: 1100px) { .kartenband.blogleiste { grid-auto-columns: calc((100% - 20px) / 2); } }
+@media (max-width: 600px) { .kartenband.blogleiste { grid-auto-columns: 82%; } }
 .band-steuer { display: flex; align-items: center; gap: 10px; justify-content: flex-end; margin-top: 18px; }
+.band-lauf { flex: 1; position: relative; height: 22px; margin-right: 14px; cursor: pointer; touch-action: none; }
+.band-lauf::before { content: ""; position: absolute; left: 0; right: 0; top: 10px; height: 2px; background: var(--linie); border-radius: 2px; }
+.band-lauf i { position: absolute; left: 0; top: 8px; height: 6px; border-radius: 6px; background: var(--schwarz); transition: height .2s, top .2s; }
+.band-lauf:hover i, .band-lauf.zieht i { top: 7px; height: 8px; background: var(--blau); }
 
 /* Spotlight: neueste Beiträge (vom Bauskript aus dem Blog erzeugt) */
 .spot { display: grid; grid-template-columns: repeat(6, 1fr); gap: 34px 24px; }

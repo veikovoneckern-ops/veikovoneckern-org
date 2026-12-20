@@ -231,10 +231,30 @@ window.asiHauptweg = function (d) {
     var s = document.createElement('div'); s.className = 'band-steuer';
     s.innerHTML = '<button class="rund" aria-label="Zurück"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M10 3L5 8l5 5"/></svg></button>' +
       '<button class="rund" aria-label="Weiter"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M6 3l5 5-5 5"/></svg></button>';
+    // Laufleiste (20.12.2026, Veiko: das Wischen „sollte unten durch so eine Laufleiste angekündigt sein“): zeigt, wie viel
+    // es noch gibt und wo man steht; ziehen oder antippen springt dorthin.
+    var leiste = document.createElement('div'); leiste.className = 'band-lauf'; leiste.innerHTML = '<i></i>';
+    s.prepend(leiste);
     band.after(s);
     var schritt = function (r) { band.scrollBy({ left: r * band.clientWidth * .8, behavior: 'smooth' }); };
-    s.children[0].onclick = function () { schritt(-1); }; s.children[1].onclick = function () { schritt(1); };
-    var pruefen = function () { s.style.visibility = band.scrollWidth > band.clientWidth + 4 ? 'visible' : 'hidden'; };
+    s.children[1].onclick = function () { schritt(-1); }; s.children[2].onclick = function () { schritt(1); };
+    var griff = leiste.firstChild;
+    var stellen = function () {
+      var max = band.scrollWidth - band.clientWidth, anteil = band.clientWidth / band.scrollWidth;
+      griff.style.width = (anteil * 100) + '%';
+      griff.style.transform = 'translateX(' + (max > 0 ? band.scrollLeft / max * (1 / anteil - 1) * 100 : 0) + '%)';
+    };
+    var ziehen = function (e) {
+      var r = leiste.getBoundingClientRect(), anteil = band.clientWidth / band.scrollWidth;
+      var x = (e.clientX - r.left) / r.width - anteil / 2;
+      band.scrollLeft = Math.max(0, Math.min(1, x / (1 - anteil))) * (band.scrollWidth - band.clientWidth);
+    };
+    leiste.addEventListener('pointerdown', function (e) { leiste.setPointerCapture(e.pointerId); leiste.classList.add('zieht'); ziehen(e); });
+    leiste.addEventListener('pointermove', function (e) { if (leiste.classList.contains('zieht')) ziehen(e); });
+    leiste.addEventListener('pointerup', function () { leiste.classList.remove('zieht'); });
+    leiste.addEventListener('pointercancel', function () { leiste.classList.remove('zieht'); });
+    band.addEventListener('scroll', stellen, { passive: true });
+    var pruefen = function () { s.style.visibility = band.scrollWidth > band.clientWidth + 4 ? 'visible' : 'hidden'; stellen(); };
     addEventListener('resize', pruefen); new MutationObserver(pruefen).observe(band, { attributes: true, subtree: true }); pruefen();
   });
 })();

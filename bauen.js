@@ -146,7 +146,7 @@ function blogauswahl(artikel, anzahl, schlicht) {
 // Kategorie, Titel, zwei Zeilen Auszug -- der Titel steht nie im Bild, weil manche Beitragsbilder selbst Schrift tragen.
 function blogband(artikel) {
   const liste = [...artikel].sort((a, b) => (a.kopf.blog.reihe ?? 999) - (b.kopf.blog.reihe ?? 999));
-  return '<div class="kartenband blogband">' + liste.map(a => {
+  return '<div class="kartenband blogleiste">' + liste.map(a => {
     const b = a.kopf.blog, bild = b.bild ? `<img src="${esc(b.bild)}" alt="" loading="lazy">` : '';
     return `<a class="blogkarte" href="${adresse(a.rel)}"><div class="blogkarte-bild">${bild}</div><small>${esc(b.kategorie || 'Inspiration')}</small>` +
       `<strong>${esc(a.kopf.titel)}</strong><p>${esc(b.auszug || '')}</p></a>`;
