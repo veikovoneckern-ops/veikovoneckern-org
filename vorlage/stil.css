@@ -288,13 +288,24 @@ p { margin: 0 0 1em; }
 /* Großes Band am Seitenende (wie „Subscribe to our Newsletter“) */
 .aufruf {
   position: relative; overflow: hidden; margin: clamp(72px, 8vw, 120px) 0 0; color: #fff;
-  background: radial-gradient(120% 160% at 85% 120%, #1f4dff 0%, #0b2bd6 28%, #071a7a 58%, #050b2e 100%);
+  background: radial-gradient(120% 160% at var(--a-x, 85%) 120%, var(--a-licht, #1f4dff) 0%, var(--a-mitte, #0b2bd6) 28%, var(--a-tief, #071a7a) 58%, var(--a-grund, #050b2e) 100%);
+  transition: background 1.2s var(--weich);
 }
 .aufruf::before {
-  content: ""; position: absolute; inset: -40%; background: conic-gradient(from 0deg at 70% 60%, transparent, rgba(90,140,255,.25), transparent 40%);
+  content: ""; position: absolute; inset: -40%; background: conic-gradient(from 0deg at 70% 60%, transparent, var(--a-schimmer, rgba(90,140,255,.25)), transparent 40%);
   animation: drehen 26s linear infinite; pointer-events: none;
 }
 @keyframes drehen { to { transform: rotate(1turn); } }
+/* Farben aus dem Kopfbild der Seite (20.12.2026, Veiko: der Verlauf unten soll farblich zum Bild oben passen):
+   das Skript misst das Bild im Band oben und setzt --a-grund … --a-schimmer. Dazu ein weiches Licht, das so langsam
+   heranfährt und wandert wie das Kopfbild selbst. Ohne Kopfbild bleibt das bisherige Blau. */
+.aufruf.aus-kopfbild::after {
+  content: ""; position: absolute; width: 70vmax; height: 70vmax; left: calc(var(--a-x, 85%) - 35vmax); top: 55%; border-radius: 50%;
+  background: radial-gradient(circle, var(--a-schimmer, rgba(90,140,255,.25)), transparent 62%);
+  animation: wandern 22s var(--weich) infinite alternate; pointer-events: none;
+}
+.aufruf-innen { z-index: 1; }
+@keyframes wandern { from { transform: translate(-6%, 8%) scale(1.08); } to { transform: translate(6%, -4%) scale(1); } }
 .aufruf-innen { position: relative; max-width: var(--breite); margin: 0 auto; padding: clamp(56px, 6vw, 88px) var(--rand); display: grid; grid-template-columns: 1.5fr 1fr; gap: 40px; align-items: center; }
 .aufruf h2 { margin: 0; font-size: clamp(32px, 3.2vw, 48px); }
 .aufruf p { margin: 10px 0 0; font-size: clamp(20px, 1.9vw, 28px); line-height: 1.3; color: rgba(255,255,255,.62); letter-spacing: -.015em; }
@@ -324,6 +335,10 @@ p { margin: 0 0 1em; }
 .band h3 { font-size: clamp(20px, 1.8vw, 26px) !important; opacity: .85; }
 .band .band-ober { margin: 0 0 14px; font-size: 14px !important; letter-spacing: .08em; text-transform: uppercase; opacity: .8; }
 .band p { margin: .8em 0 0; max-width: 46ch; font-size: clamp(18px, 1.5vw, 22px) !important; line-height: 1.45 !important; opacity: .9; }
+/* Mitmach-Zeile im Seitenkopf: Knopf zum Gespräch und ein Satz daneben */
+.band .band-mitmachen { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 22px; margin-top: 28px; max-width: none; opacity: 1; }
+.band .band-mitmachen .pille { font-size: 17px; }
+.band .band-mitmachen span { font-size: clamp(17px, 1.3vw, 20px); opacity: .88; }
 
 /* ---------- Fließtext ---------- */
 .fliess { max-width: 860px; margin: 0 auto; padding: clamp(40px, 5vw, 72px) var(--rand) 48px; }

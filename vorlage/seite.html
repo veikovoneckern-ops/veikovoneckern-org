@@ -351,6 +351,68 @@ window.asiHauptweg = function (d) {
     img.src = m.currentSrc || m.getAttribute('src');
   });
 })();
+// Abschluss-Band in den Farben des Kopfbildes (20.12.2026, Veiko: ist das Bild oben dunkel mit Blau, soll auch der
+// Verlauf unten dazu passen). Gemessen wird das Bild im ersten Band der Seite: der dunkle Grund, das hellste Licht
+// und wo es sitzt (links oder rechts). Daraus entsteht der Verlauf; ohne Kopfbild bleibt das bisherige Blau.
+(function () {
+  var aufrufe = document.querySelectorAll('main .aufruf:not([data-farbe])');
+  var bild = document.querySelector('main .band .band-bild');
+  if (!aufrufe.length || !bild) return;
+  var q = (bild.style.backgroundImage || '').match(/url\(["']?([^"')]+)["']?\)/);
+  if (!q) return;
+  function hsl(r, g, b) {
+    r /= 255; g /= 255; b /= 255;
+    var mx = Math.max(r, g, b), mn = Math.min(r, g, b), l = (mx + mn) / 2, h = 0, s = 0, d = mx - mn;
+    if (d) {
+      s = d / (1 - Math.abs(2 * l - 1));
+      h = mx === r ? ((g - b) / d) % 6 : mx === g ? (b - r) / d + 2 : (r - g) / d + 4;
+      h = (h * 60 + 360) % 360;
+    }
+    return [h, s, l];
+  }
+  function farbe(h, s, l, a) { return 'hsl(' + h.toFixed(0) + ' ' + (s * 100).toFixed(0) + '% ' + (l * 100).toFixed(0) + '%' + (a != null ? ' / ' + a : '') + ')'; }
+  var img = new Image();
+  img.onload = function () {
+    // gemessen wird, was oben zu sehen ist: der Bildausschnitt im Band und der dunkle Schleier darüber (.band::after)
+    var box = bild.parentElement.getBoundingClientRect(), w = img.naturalWidth, hh = img.naturalHeight;
+    var n = 64, m = Math.max(16, Math.round(n * (box.height / (box.width || 1)))) || n;
+    var c = document.createElement('canvas'); c.width = n; c.height = m;
+    var x = c.getContext('2d', { willReadFrequently: true }), d;
+    var f = Math.max(n / w, m / hh), sw = n / f, sh = m / f;
+    try {
+      x.drawImage(img, (w - sw) / 2, (hh - sh) / 2, sw, sh, 0, 0, n, m);
+      var schleier = x.createLinearGradient(0, m, 0, 0);
+      schleier.addColorStop(0, 'rgba(3,8,30,.72)'); schleier.addColorStop(0.6, 'rgba(3,8,30,.12)'); schleier.addColorStop(1, 'rgba(3,8,30,.12)');
+      x.fillStyle = schleier; x.fillRect(0, 0, n, m);
+      d = x.getImageData(0, 0, n, m).data;
+    } catch (e) { return; }
+    var px = [];
+    for (var i = 0; i < d.length; i += 4) { var p = i / 4; px.push({ r: d[i], g: d[i + 1], b: d[i + 2], y: 0.2126 * d[i] + 0.7152 * d[i + 1] + 0.0722 * d[i + 2], x: p % n }); }
+    px.sort(function (a, b) { return a.y - b.y; });
+    function mittel(teil) {
+      var r = 0, g = 0, b = 0, xs = 0; teil.forEach(function (p) { r += p.r; g += p.g; b += p.b; xs += p.x; });
+      var k = teil.length || 1; return { f: hsl(r / k, g / k, b / k), x: xs / k / (n - 1) };
+    }
+    var dunkel = mittel(px.slice(0, Math.floor(px.length * 0.4)));
+    var hell = mittel(px.slice(Math.floor(px.length * 0.95)));
+    // Farbton: der des Lichts, wenn es kräftig farbig ist; sonst der des Grundes (ein graues Licht färbt nicht)
+    var h = hell.f[1] > 0.25 ? hell.f[0] : dunkel.f[0];
+    var s = Math.min(0.6, Math.max(hell.f[1], dunkel.f[1] * 0.6));
+    if (s < 0.04) s = 0.04;
+    var licht = Math.min(0.5, Math.max(0.42, hell.f[2] * 0.6));   // nie so hell, dass weiße Schrift leidet
+    var grund = Math.min(0.07, Math.max(0.025, dunkel.f[2]));
+    [].forEach.call(aufrufe, function (a) {
+      a.style.setProperty('--a-grund', farbe(dunkel.f[1] > 0.08 ? dunkel.f[0] : h, Math.max(s, dunkel.f[1]), grund));
+      a.style.setProperty('--a-tief', farbe(h, s * 0.9, grund + 0.06));
+      a.style.setProperty('--a-mitte', farbe(h, s, (licht + grund) / 2.2));
+      a.style.setProperty('--a-licht', farbe(h, s, licht));
+      a.style.setProperty('--a-schimmer', farbe(h, Math.min(1, s * 1.2), Math.min(0.75, licht + 0.2), 0.22));
+      a.style.setProperty('--a-x', Math.round(15 + hell.x * 70) + '%');
+      a.classList.add('aus-kopfbild');
+    });
+  };
+  img.src = q[1];
+})();
 // Hochkant-Medien ganz zeigen (19.12.2026, Veiko: ein Video muss „vollständig von der Höhe her zu sehen sein“):
 // ist das Bild oder Video schmaler als sein Feld, wird es nicht mehr zugeschnitten, sondern in voller Höhe mittig
 // gezeigt; der Rand daneben trägt die Farbe der Textfläche.
