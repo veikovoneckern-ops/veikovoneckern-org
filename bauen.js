@@ -262,7 +262,7 @@ if (process.env.EDITOR_RAHMEN) {
 fs.writeFileSync(path.join(AUS, '404.html'), mitBasis(seiteBauen({ rel: '404.html', kopf: { titel: 'Seite nicht gefunden' },
   inhalt: '<div class="fliess"><h1>Seite nicht gefunden</h1><p>Diese Seite gibt es nicht (mehr). <a href="/">Zur Startseite</a></p></div>' }, artikel)));
 
-// Wortwahl (19.12.2026, Veiko: „Auf der Webseite darf nirgendwo das Wort Werkstatt erwähnt werden“): jede ausgelieferte
+// Wortwahl (19.12.2026, Vorgabe: ein bestimmtes Wort darf auf der Website nirgends stehen): jede ausgelieferte
 // Textdatei wird durchsucht, auch Kommentare im Quelltext. Im öffentlichen Bau bricht ein Fund ab -- dann
 // veröffentlicht GitHub nichts und die bisherige Seite bleibt stehen. Die Vorschau warnt nur. Der WebSpace ersetzt das
 // Wort schon beim Speichern; diese Prüfung fängt ab, was an ihm vorbei ins Repo kommt.
@@ -282,7 +282,7 @@ fs.writeFileSync(path.join(AUS, '404.html'), mitBasis(seiteBauen({ rel: '404.htm
   };
   durch(AUS);
   if (funde.length) {
-    console.error('Das Wort „Werkstatt“ steht in ' + funde.length + ' ausgelieferten Datei(en):\n  ' + funde.slice(0, 20).join('\n  '));
+    console.error('Ein gesperrtes Wort steht in ' + funde.length + ' ausgelieferten Datei(en):\n  ' + funde.slice(0, 20).join('\n  '));
     if (!VORSCHAU) { console.error('Abgebrochen: so wird nicht veröffentlicht.'); process.exit(1); }
   }
 }

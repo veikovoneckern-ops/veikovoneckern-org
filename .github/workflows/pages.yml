@@ -1,5 +1,5 @@
 # Baut die Seite bei jedem Push auf main und veröffentlicht sie über GitHub Pages.
-# Andere Zweige (z. B. neo/…) werden NICHT veröffentlicht: öffentlich wird nur,
+# Andere Zweige werden NICHT veröffentlicht: öffentlich wird nur,
 # was nach main übernommen wurde.
 name: Website veröffentlichen
 on:

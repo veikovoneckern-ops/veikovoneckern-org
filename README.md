@@ -18,7 +18,7 @@ bauen.js          setzt alles zu fertigen Seiten in _site/ zusammen
 
 Ein Push auf `main` baut und veröffentlicht automatisch
 (`.github/workflows/pages.yml`). **Öffentlich wird nur, was auf `main` liegt.**
-Änderungen vom Assistenten kommen als Zweig `neo/…` und gehen erst nach
+Änderungen vom Assistenten kommen als eigener Zweig und gehen erst nach
 Veikos Übernahme live.
 
 ## Eine Seite ändern oder anlegen
