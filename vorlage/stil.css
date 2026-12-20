@@ -237,11 +237,15 @@ p { margin: 0 0 1em; }
 @media (max-width: 900px) { .ueber-raster { grid-template-columns: 1fr; } }
 .kachelraster { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 20px; }
 /* Sinn und Zweck unter „Worum es geht“ (20.12.2026): ein Satz, drei Wege, dann die drei Felder */
-.zweck-satz { font-size: clamp(22px, 2.2vw, 32px); line-height: 1.25; letter-spacing: -.02em; margin: 0 0 30px; max-width: 46ch; }
-.zweck-liste { list-style: none; padding: 0; margin: 0 0 40px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
+.zweck-satz { font-size: clamp(22px, 2.2vw, 32px); line-height: 1.25; letter-spacing: -.02em; margin: 0 0 36px; }
+/* Auf der Startseite laufen die Leitsätze über die ganze Breite, bündig mit Linien und Kacheln (Veiko, 20.12.2026) */
+.abschnitt:has(.zweck) .leitsatz { max-width: none; }
+.zweck-liste { list-style: none; padding: 0; margin: 0 0 48px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 32px; }
+.zweck-liste li { display: flex; flex-direction: column; }
 .zweck-liste li { padding: 18px 0 0; border-top: 2px solid var(--blau); }
-.zweck-liste b { display: block; font-size: 18px; font-weight: 600; margin-bottom: 6px; }
-.zweck-liste span { display: block; font-size: 16px; line-height: 1.5; color: var(--text-leise); }
+.zweck-liste b { display: block; font-size: clamp(22px, 1.8vw, 28px); font-weight: 500; letter-spacing: -.015em; margin-bottom: 10px; }
+.zweck-liste span { display: block; font-size: 17px; line-height: 1.6; color: var(--text-leise); margin-bottom: 16px; }
+.zweck-liste .mehr { margin-top: auto; align-self: flex-start; }
 .zweck-uebergang { font-size: 18px; color: var(--text-hauch); margin: 0 0 6px; }
 @media (max-width: 800px) { .zweck-liste { grid-template-columns: 1fr; gap: 16px; } }
 /* KI-Monitor auf der Startseite (20.12.2026): eigene Fläche über die ganze Breite, Lage als Absatz, darunter drei Kacheln */
