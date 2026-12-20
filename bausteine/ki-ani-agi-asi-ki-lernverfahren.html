@@ -1,886 +1,73 @@
-<link href="/schrift/g/schriften.css" rel="stylesheet">
+<!-- KI-Lernverfahren · interaktive Übersicht der Lernparadigmen.
+     Gestaltung wie die neuen Seiten: nur Farben und Schriften aus vorlage/stil.css,
+     alle Klassen mit lv- davor, damit nichts auf den Rest der Seite wirkt.
+     Die Texte stehen unten im Skript (D). -->
+
 <style>
-/* ═══════════════════════════════════════════
-   DESIGN TOKENS
-═══════════════════════════════════════════ */
-.klv {
-  --bg:         #060d33;
-  --surface-1:  #131720;
-  --surface-2:  #1a1f2e;
-  --border:     rgba(80,140,190,0.22);
-  --border-hi:  rgba(100,180,220,0.55);
-  --text:       #dde2ee;
-  --text-dim:   #8a94aa;
-  --text-mute:  #5a6478;
-  --accent:     #7cc0ff;
-  --accent2:    #a9d4ff;
-  --root-fill:  #0f2240;
-  --l2-fill:    #122030;
-  --l3-fill:    #0e1828;
-  --mono:  'Inter', sans-serif;
-  --head:  'Inter', sans-serif;
-  --body:  'Inter', sans-serif;
+.lv-raster { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1px; background: var(--linie); border: 1px solid var(--linie); }
+.lv-karte { background: var(--flaeche); padding: 28px 26px 26px; min-width: 0; display: flex; flex-direction: column; }
+.lv-kopf { all: unset; box-sizing: border-box; display: block; cursor: pointer; }
+.lv-kopf b { display: block; font-size: 14px; font-weight: 500; color: var(--blau); letter-spacing: .06em; margin-bottom: 18px; }
+.lv-kopf strong { display: block; font-size: 21px; font-weight: 500; letter-spacing: -.01em; line-height: 1.25; }
+.lv-kopf small { display: block; margin-top: 8px; font-size: 15.5px; line-height: 1.5; color: var(--text-leise); }
+.lv-kopf:focus-visible, .lv-unter button:focus-visible, .lv-ueber:focus-visible { outline: 2px solid var(--blau); outline-offset: 4px; }
+.lv-unter { list-style: none; margin: 22px 0 0; padding: 0; border-top: 1px solid var(--linie); }
+.lv-unter button { all: unset; box-sizing: border-box; width: 100%; display: flex; justify-content: space-between; gap: 12px; padding: 11px 0; border-bottom: 1px solid var(--linie); cursor: pointer; font-size: 15.5px; line-height: 1.35; color: #2a2a2e; }
+.lv-unter button::after { content: "→"; color: var(--blau); }
+.lv-mehr { margin-top: auto; padding-top: 22px; font-size: 14.5px; color: var(--blau); }
+.lv-mehr::after { content: " →"; }
+.lv-karte.lv-ueberblick { background: var(--blau-tief); color: #fff; }
+.lv-ueberblick .lv-kopf b { color: rgba(255,255,255,.65); }
+.lv-ueberblick .lv-kopf small { color: rgba(255,255,255,.72); }
+.lv-ueberblick .lv-mehr { color: #fff; }
+@media (hover: hover) {
+  .lv-kopf:hover strong { color: var(--blau); }
+  .lv-ueberblick .lv-kopf:hover strong { color: #fff; text-decoration: underline; text-underline-offset: 4px; }
+  .lv-unter button:hover { color: var(--blau); }
+}
+.lv-hinweis { margin: 18px 0 0; font-size: 15px; color: var(--text-leise); }
 
-  /* fluid spacing */
-  --gap:    clamp(8px, 1.4vw, 16px);
-  --radius: 6px;
-  --pad-x:  clamp(14px, 3vw, 32px);
-}
+/* Seitenleiste mit den Details (am Telefon von unten) */
+.lv-schleier { position: fixed; inset: 0; z-index: 200; background: rgba(10, 12, 30, .45); backdrop-filter: blur(3px); opacity: 0; visibility: hidden; transition: opacity .25s var(--weich), visibility .25s; }
+.lv-schleier.offen { opacity: 1; visibility: visible; }
+.lv-leiste { position: fixed; z-index: 201; top: 0; right: 0; bottom: 0; width: min(640px, 100%); background: var(--flaeche); overflow-y: auto; padding: clamp(28px, 4vw, 52px); box-shadow: -20px 0 60px rgba(0,0,0,.18); transform: translateX(100%); visibility: hidden; transition: transform .35s var(--weich), visibility .35s; }
+.lv-leiste.offen { transform: none; visibility: visible; }
+.lv-zu { all: unset; position: absolute; top: 18px; right: 18px; width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; cursor: pointer; font-size: 20px; color: var(--text-leise); }
+.lv-zu:hover, .lv-zu:focus-visible { background: var(--flaeche-2, #f2f2f4); color: var(--text); }
+.lv-leiste h3 { margin: 0 0 26px; padding-right: 36px; font-size: clamp(26px, 2.6vw, 36px); font-weight: 500; letter-spacing: -.02em; line-height: 1.15; }
+.lv-leiste .al-marke { margin-top: 32px; }
+.lv-leiste .al-marke:first-of-type { margin-top: 0; }
+.lv-text { font-size: 17px; line-height: 1.65; color: #2a2a2e; }
+.lv-text em { font-style: italic; }
+.lv-text strong { font-weight: 600; }
+.lv-beispiel { background: var(--flaeche-2, #f2f2f4); border-left: 3px solid var(--blau); padding: 20px 22px; font-size: 16.5px; line-height: 1.6; color: #2a2a2e; }
+.lv-beispiel p { margin: 0; }
+.lv-marken { display: flex; flex-wrap: wrap; gap: 8px; }
+.lv-marken span { font-size: 14.5px; line-height: 1.3; padding: 7px 13px; border-radius: 999px; box-shadow: inset 0 0 0 1px var(--linie); color: #2a2a2e; }
+.lv-liste { list-style: none; margin: 0; padding: 0; }
+.lv-liste li { padding: 11px 0 11px 22px; border-top: 1px solid var(--linie); font-size: 16px; line-height: 1.45; position: relative; }
+.lv-liste li::before { content: ""; position: absolute; left: 2px; top: 19px; width: 7px; height: 7px; border-radius: 50%; background: var(--blau); }
 
-/* ═══════════════════════════════════════════
-   RESET & BASE
-═══════════════════════════════════════════ */
-.klv *, .klv *::before, .klv *::after { box-sizing: border-box; margin: 0; padding: 0; }
-
-.klv {
-  background: var(--bg);
-  color: var(--text);
-  font-family: var(--body);
-  position: relative;
-  overflow-x: clip;
-  line-height: 1.5;
-}
-
-/* ── background effects ── */
-.klv::before {
-  content: '';
-  position: absolute; inset: 0;
-  background-image:
-    linear-gradient(rgba(80,120,200,0.07) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(80,120,200,0.07) 1px, transparent 1px);
-  background-size: 48px 48px;
-  pointer-events: none; z-index: 0;
-}
-.klv::after {
-  content: '';
-  position: absolute; inset: 0;
-  background: radial-gradient(ellipse 80% 55% at 50% 0%, rgba(30,50,120,0.2) 0%, transparent 65%);
-  pointer-events: none; z-index: 0;
-}
-.klv .scanlines {
-  position: absolute; inset: 0;
-  background: repeating-linear-gradient(0deg, transparent, transparent 3px, rgba(0,0,0,0.025) 3px, rgba(0,0,0,0.025) 4px);
-  pointer-events: none; z-index: 1;
-}
-
-/* ═══════════════════════════════════════════
-   LAYOUT
-═══════════════════════════════════════════ */
-.klv .page {
-  position: relative; z-index: 2;
-  max-width: 1300px; margin: 0 auto;
-  padding: 0 var(--pad-x) clamp(60px,10vh,100px);
-}
-
-/* ═══════════════════════════════════════════
-   HEADER
-═══════════════════════════════════════════ */
-.klv header {
-  text-align: center;
-  padding: clamp(32px,6vh,64px) 0 clamp(28px,5vh,52px);
-}
-.klv .header-eyebrow {
-  font-family: var(--mono);
-  font-size: clamp(9px,1.5vw,11px);
-  letter-spacing: 0.22em;
-  color: var(--text-mute);
-  text-transform: uppercase;
-  margin-bottom: 16px;
-  display: flex; align-items: center; justify-content: center; gap: 12px;
-}
-.klv .header-eyebrow::before, .klv .header-eyebrow::after {
-  content: ''; height: 1px; width: clamp(24px,5vw,48px);
-  background: linear-gradient(90deg, transparent, var(--border-hi));
-}
-.klv .header-eyebrow::after { background: linear-gradient(90deg, var(--border-hi), transparent); }
-
-.klv h1 {
-  font-family: var(--head);
-  font-size: clamp(28px, 5.5vw, 62px);
-  font-weight: 700; letter-spacing: 0.04em;
-  color: #fff; line-height: 1.06;
-  margin-bottom: 12px;
-  text-shadow: 0 0 80px rgba(74,158,255,0.18);
-}
-.klv h1 em { color: hsl(210, 72%, 32%); font-style: normal; text-shadow: 0 0 40px hsl(210,60%,22%); }
-.klv h1 .ki { color: hsl(215, 8%, 42%); }
-
-.klv .header-sub {
-  font-family: var(--mono);
-  font-size: clamp(9px,1.4vw,11px);
-  letter-spacing: 0.14em; color: var(--text-mute);
-  text-transform: uppercase; margin-bottom: 14px;
-}
-.klv .header-hint {
-  font-size: clamp(12px,1.6vw,14px);
-  color: var(--text-dim); font-style: italic;
-}
-
-/* ═══════════════════════════════════════════
-   ── SHARED NODE STYLES ──
-═══════════════════════════════════════════ */
-.klv .node {
-  cursor: pointer;
-  border-radius: var(--radius);
-  transition: box-shadow .2s, border-color .2s, background .2s;
-  -webkit-tap-highlight-color: transparent;
-  user-select: none;
-}
-.klv .node:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-
-.klv .node-label {
-  font-family: var(--head);
-  font-weight: 700; text-transform: uppercase;
-  line-height: 1.25;
-}
-.klv .node-sub {
-  font-family: var(--mono);
-  letter-spacing: 0.14em; text-transform: uppercase;
-  color: var(--text-mute);
-}
-.klv .badge {
-  display: inline-block;
-  font-family: var(--mono);
-  color: var(--accent2);
-  border: 1px solid rgba(0,212,170,0.32);
-  border-radius: 2px;
-  line-height: 1;
-}
-
-/* ═══════════════════════════════════════════
-   ── DESKTOP / TABLET TREE (≥ 640px) ──
-═══════════════════════════════════════════ */
-.klv .tree-wrap { display: block; }
-.klv .mob-wrap { display: none; }
-
-/* ─ root ─ */
-.klv .t-root {
-  background: var(--root-fill);
-  border: 2px solid hsl(202, 68%, 56%);
-  box-shadow: 0 0 0 1px hsl(202,52%,34%),
-              0 0 32px hsl(202,65%,40%,0.30),
-              inset 0 1px 0 hsl(202,70%,65%,0.15);
-  padding: clamp(12px,2vh,18px) clamp(24px,4vw,52px);
-  text-align: center;
-}
-.klv .t-root:hover {
-  border-color: hsl(202, 72%, 64%);
-  box-shadow: 0 0 0 1px hsl(202,56%,40%),
-              0 0 44px hsl(202,68%,48%,0.42),
-              inset 0 1px 0 hsl(202,72%,70%,0.2);
-}
-.klv .t-root .node-label { font-size: clamp(14px,2.2vw,22px); color: #fff; }
-.klv .t-root .node-sub { font-size: clamp(8px,1vw,10px); color: hsl(202,68%,68%); margin-top: 4px; display:block; }
-
-/* ─ vertical stem from root ─ */
-.klv .t-stem {
-  width: 1px; height: clamp(20px,3vh,32px); margin: 0 auto;
-  background: linear-gradient(180deg, var(--accent) 0%, var(--border-hi) 100%);
-}
-
-/* ─ horizontal crossbar ─ */
-.klv .t-bar-wrap {
-  position: relative; width: 100%;
-  display: flex; align-items: flex-start;
-  justify-content: center;
-  gap: clamp(6px, 1.2vw, 14px);
-}
-.klv .t-bar-wrap::before {
-  content: '';
-  position: absolute; top: 0;
-  left: calc(var(--pad-x) / 2 + var(--gap));
-  right: calc(var(--pad-x) / 2 + var(--gap));
-  height: 1px;
-  background: linear-gradient(90deg, transparent 0%, var(--border-hi) 8%, var(--border-hi) 92%, transparent 100%);
-}
-
-/* ─ L2 column ─ */
-.klv .t-col {
-  display: flex; flex-direction: column; align-items: center;
-  flex: 1; min-width: 0;
-}
-.klv .t-col-stem {
-  width: 1px; height: clamp(16px,2.5vh,26px);
-  background: var(--border-hi); flex-shrink: 0;
-}
-
-/* ─ L2 node — Lernparadigma: border oben 3px + alle Seiten 1px sichtbar ─ */
-.klv .t-l2 {
-  width: 100%;
-  background: var(--l2-fill);
-  border: 1px solid hsl(210,30%,28%);
-  border-top: 3px solid hsl(210,60%,52%);
-  padding: clamp(10px,1.5vh,14px) clamp(6px,1vw,10px);
-  text-align: center; overflow: hidden;
-}
-.klv .t-l2:hover, .klv .t-l2.active {
-  background: #1a2240;
-  box-shadow: 0 0 18px rgba(74,158,255,0.14);
-}
-.klv .t-l2 .node-label { font-size: clamp(9px,1.1vw,13px); color: #fff; }
-.klv .t-l2 .node-sub { font-size: clamp(7px,.85vw,9px); margin-top: 3px; display: block; }
-.klv .t-l2 .badge { font-size: clamp(6px,.8vw,8px); padding: 1px 4px; margin-top: 4px; display: inline-block; }
-
-/* ─ L3 area ─ */
-.klv .t-l3-wrap {
-  display: flex; flex-direction: column; align-items: center; width: 100%;
-}
-.klv .t-l3-stem {
-  width: 1px; height: clamp(12px,1.8vh,18px);
-  background: var(--border); flex-shrink: 0;
-}
-.klv .t-l3-stack { display: flex; flex-direction: column; gap: clamp(3px,.5vh,5px); width: 100%; }
-
-/* ─ L3 node — Unterverfahren: nur linker Rand farbig (klar schwächer als L2) ─ */
-.klv .t-l3 {
-  width: 100%;
-  background: var(--l3-fill);
-  border: 1px solid hsl(210,20%,22%);
-  border-left: 3px solid hsl(210,50%,44%);
-  border-radius: 3px;
-  padding: clamp(6px,1vh,10px) clamp(5px,.8vw,8px);
-  text-align: center;
-}
-.klv .t-l3:hover, .klv .t-l3.active {
-  background: #121e28;
-  box-shadow: 0 0 10px rgba(80,160,210,0.12);
-}
-.klv .t-l3 .node-label { font-size: clamp(8px,1vw,11px); color: var(--text); }
-.klv .t-l3 .badge { font-size: clamp(6px,.75vw,8px); padding: 1px 3px; margin-left: 3px; vertical-align: middle; }
-
-/* ═══════════════════════════════════════════
-   ── MOBILE ACCORDION (< 640px) ──
-═══════════════════════════════════════════ */
-.klv .mob-root {
-  background: var(--root-fill);
-  border: 2px solid hsl(202,68%,56%);
-  box-shadow: 0 0 0 1px hsl(202,52%,34%), 0 0 28px hsl(202,65%,40%,0.28);
-  border-radius: 8px;
-  padding: 18px 20px;
-  text-align: center;
-  margin-bottom: 18px;
-}
-.klv .mob-root:active { box-shadow: 0 0 24px rgba(74,158,255,0.2); }
-.klv .mob-root .node-label { font-size: 20px; color: #fff; }
-.klv .mob-root .node-sub { font-size: 9px; color: var(--accent); margin-top: 5px; display: block; letter-spacing: 0.15em; text-transform: uppercase; font-family: var(--mono); }
-
-.klv .mob-divider {
-  display: flex; align-items: center; gap: 10px;
-  margin-bottom: 10px;
-}
-.klv .mob-divider::before, .klv .mob-divider::after {
-  content: ''; flex: 1; height: 1px;
-  background: var(--border-hi); opacity: 0.45;
-}
-.klv .mob-divider span {
-  font-family: var(--mono); font-size: 8px; letter-spacing: 0.22em;
-  color: var(--text-mute); text-transform: uppercase; white-space: nowrap;
-}
-
-/* ─ accordion card ─ */
-.klv .acc-card {
-  border: 1px solid hsl(210,28%,26%);
-  border-top: 3px solid hsl(210,60%,52%);
-  border-radius: 6px; margin-bottom: 7px;
-  overflow: hidden; background: var(--l2-fill);
-}
-.klv .acc-head {
-  display: flex; align-items: center;
-  padding: 15px 15px; gap: 10px; cursor: pointer;
-  min-height: 62px;
-}
-.klv .acc-head:active { background: rgba(74,158,255,0.05); }
-.klv .acc-text { flex: 1; }
-.klv .acc-text .node-label { font-size: 16px; color: #fff; }
-.klv .acc-text .node-sub { font-size: 9px; margin-top: 3px; display: block; }
-.klv .acc-text .badge { font-size: 8px; padding: 2px 5px; margin-top: 5px; display: inline-block; }
-.klv .acc-info {
-  background: none; border: 1px solid var(--border); border-radius: 4px;
-  color: var(--accent); font-family: var(--mono); font-size: 10px;
-  padding: 8px 12px; cursor: pointer; flex-shrink: 0; min-height: 36px;
-}
-.klv .acc-info:active { background: rgba(74,158,255,0.1); border-color: var(--accent); }
-.klv .acc-arrow {
-  font-family: var(--mono); font-size: 13px;
-  color: var(--text-mute); transition: transform 0.25s; flex-shrink: 0; width: 18px; text-align: center;
-}
-.klv .acc-card.open .acc-arrow { transform: rotate(90deg); }
-
-/* ─ children list ─ */
-.klv .acc-body {
-  display: none; flex-direction: column; gap: 5px;
-  padding: 4px 12px 12px; background: var(--bg);
-  border-top: 1px solid var(--border);
-}
-.klv .acc-card.open .acc-body { display: flex; }
-
-.klv .acc-child {
-  display: flex; align-items: center; gap: 10px;
-  padding: 13px 14px; min-height: 50px;
-  background: var(--l3-fill);
-  border: 1px solid hsl(210,18%,20%);
-  border-left: 3px solid hsl(210,50%,44%);
-  border-radius: 4px; cursor: pointer;
-}
-.klv .acc-child:active { background: #121e28; }
-.klv .acc-child-label {
-  flex: 1; font-family: var(--head); font-size: 14px; font-weight: 600;
-  letter-spacing: 0.07em; color: var(--text); text-transform: uppercase;
-}
-.klv .acc-child-label .badge { font-size: 8px; padding: 1px 4px; margin-left: 6px; vertical-align: middle; }
-.klv .acc-child-arrow { font-family: var(--mono); font-size: 12px; color: var(--text-mute); }
-
-/* ─ direct-link cards (no children) ─ */
-.klv .acc-card.direct .acc-head { cursor: pointer; }
-
-/* ═══════════════════════════════════════════
-   BRANCH COLOR SYSTEM — aus Bildpixeln extrahiert
-   Hue-Quelle: Bild mit KI-Gehirn/Cyan-Atmosphäre
-   Hues 196–217°, Sät. 22–75 %
-   1–5: leuchtendes Blau-Cyan (heller werdend)
-   6–7: gedämpftes Blaugrau (heller werdend)
-═══════════════════════════════════════════ */
-/* 1 · Zone 1 — tiefes Marineblau  #305479-Familie */
-.klv [data-branch="1"] {
-  --bf:  hsl(210, 55%, 18%);
-  --bfh: hsl(210, 62%, 25%);
-  --bt:  hsl(204, 60%, 52%);
-  --bb:  hsl(208, 42%, 30%);
-  --bl:  hsl(204, 56%, 48%);
-  --bgl: rgba(48, 112, 172, 0.30);
-}
-/* 2 · Zone 2 — mittleres Blau  #386e99-Familie */
-.klv [data-branch="2"] {
-  --bf:  hsl(207, 52%, 21%);
-  --bfh: hsl(207, 60%, 28%);
-  --bt:  hsl(198, 68%, 58%);
-  --bb:  hsl(204, 38%, 34%);
-  --bl:  hsl(198, 62%, 54%);
-  --bgl: rgba(60, 144, 196, 0.28);
-}
-/* 3 · Zone 3 — helles Cyan-Blau  #7dbfd6-Familie */
-.klv [data-branch="3"] {
-  --bf:  hsl(203, 50%, 24%);
-  --bfh: hsl(203, 58%, 31%);
-  --bt:  hsl(196, 70%, 64%);
-  --bb:  hsl(200, 34%, 38%);
-  --bl:  hsl(196, 66%, 60%);
-  --bgl: rgba(74, 168, 212, 0.27);
-}
-/* 4 · Zone 4 — hellstes Cyan  Peak-Glow #a0d0e1-Familie */
-.klv [data-branch="4"] {
-  --bf:  hsl(199, 46%, 27%);
-  --bfh: hsl(199, 54%, 34%);
-  --bt:  hsl(196, 75%, 72%);
-  --bb:  hsl(198, 30%, 42%);
-  --bl:  hsl(196, 72%, 67%);
-  --bgl: rgba(88, 188, 228, 0.25);
-}
-/* 5 · Zone 5 — kühleres Cyan  #6babcc-Familie */
-.klv [data-branch="5"] {
-  --bf:  hsl(200, 44%, 25%);
-  --bfh: hsl(200, 52%, 32%);
-  --bt:  hsl(200, 65%, 66%);
-  --bb:  hsl(200, 28%, 40%);
-  --bl:  hsl(200, 60%, 62%);
-  --bgl: rgba(80, 172, 214, 0.26);
-}
-/* 6 · Zone 6 — gedämpftes Blaugrau  #263143-Familie */
-.klv [data-branch="6"] {
-  --bf:  hsl(216, 24%, 20%);
-  --bfh: hsl(216, 30%, 27%);
-  --bt:  hsl(207, 44%, 58%);
-  --bb:  hsl(212, 18%, 36%);
-  --bl:  hsl(207, 40%, 54%);
-  --bgl: rgba(100, 132, 160, 0.22);
-}
-/* 7 · Zone 7 — helles Blaugrau  #243952-Familie */
-.klv [data-branch="7"] {
-  --bf:  hsl(213, 22%, 25%);
-  --bfh: hsl(213, 28%, 32%);
-  --bt:  hsl(210, 34%, 68%);
-  --bb:  hsl(212, 16%, 42%);
-  --bl:  hsl(210, 30%, 63%);
-  --bgl: rgba(122, 150, 174, 0.20);
-}
-
-/* ── Gemeinsame Regeln ────────────────── */
-.klv [data-branch] .t-l2 {
-  background:        var(--bf);
-  border-color:      var(--bb);          /* alle 4 Seiten sichtbar */
-  border-top:        3px solid var(--bt); /* oben dicker & heller  */
-}
-.klv [data-branch] .t-l2:hover, .klv [data-branch] .t-l2.active {
-  background:   var(--bfh);
-  border-color: var(--bt);
-  box-shadow:   0 0 26px var(--bgl);
-}
-.klv [data-branch] .t-col-stem { background: var(--bt); opacity: 0.68; }
-.klv [data-branch] .t-l3-stem { background: var(--bl); opacity: 0.52; }
-
-.klv [data-branch] .t-l3 {
-  background:        var(--bf);
-  border-color:      hsl(210,20%,22%);   /* sehr dezent, fast unsichtbar */
-  border-left:       3px solid var(--bl); /* nur links farbig             */
-  filter: brightness(0.84);
-}
-.klv [data-branch] .t-l3:hover, .klv [data-branch] .t-l3.active {
-  background:        var(--bfh);
-  border-left-color: var(--bt);
-  box-shadow:        0 0 14px var(--bgl);
-  filter: brightness(1);
-}
-
-/* ── Mobile Accordion ─────────────────── */
-.klv .acc-card[data-branch] {
-  background:    var(--bf);
-  border-color:  var(--bb);         /* alle 4 Seiten sichtbar */
-  border-top:    3px solid var(--bt); /* oben dicker           */
-}
-.klv .acc-card[data-branch] .acc-body {
-  background:  var(--bf);
-  filter:      brightness(0.78);
-  border-top-color: var(--bb);
-}
-.klv .acc-card[data-branch] .acc-head:active { background: var(--bfh); }
-.klv .acc-card[data-branch] .acc-info {
-  color:        var(--bt);
-  border-color: var(--bl);
-}
-.klv .acc-card[data-branch] .acc-info:active {
-  background:   var(--bfh);
-  border-color: var(--bt);
-}
-.klv .acc-card[data-branch] .acc-child {
-  background:   var(--bf);
-  border-color: hsl(210,18%,20%);    /* dezente Ränder       */
-  border-left:  3px solid var(--bl); /* nur links farbig     */
-  filter: brightness(0.82);
-}
-.klv .acc-card[data-branch] .acc-child:active {
-  background:        var(--bfh);
-  border-left-color: var(--bt);
-  filter: brightness(1);
-}
-/* ═══════════════════════════════════════════
-   ── DETAIL PANEL (desktop side) ──
-═══════════════════════════════════════════ */
-.klv #side-panel {
-  position: fixed; top: 0; right: 0;
-  width: clamp(340px, 32vw, 480px); height: 100vh;
-  background: #0e1422;
-  border-left: 1px solid var(--border-hi);
-  z-index: 300;
-  transform: translateX(100%);
-  transition: transform .36s cubic-bezier(.22,1,.36,1);
-  display: flex; flex-direction: column; overflow: hidden;
-}
-.klv #side-panel.open { transform: translateX(0); }
-
-/* ─ bottom sheet (mobile) ─ */
-.klv #bottom-sheet {
-  position: fixed; bottom: 0; left: 0; right: 0;
-  height: 86vh;
-  background: #0b0f1c;
-  border-top: 2px solid var(--accent);
-  border-radius: 14px 14px 0 0;
-  z-index: 300;
-  transform: translateY(100%);
-  transition: transform .38s cubic-bezier(.22,1,.36,1);
-  display: flex; flex-direction: column; overflow: hidden;
-}
-.klv #bottom-sheet.open { transform: translateY(0); }
-
-.klv .sheet-drag {
-  flex-shrink: 0; display: flex; justify-content: center;
-  padding: 10px 0 2px;
-}
-.klv .sheet-drag-bar {
-  width: 38px; height: 4px; border-radius: 2px; background: var(--border-hi);
-}
-
-/* ─ shared panel inner ─ */
-.klv .panel-hd {
-  padding: 18px 20px 16px;
-  border-bottom: 1px solid var(--border); flex-shrink: 0;
-  background: linear-gradient(180deg, rgba(74,158,255,0.05) 0%, transparent 100%);
-  position: relative;
-}
-.klv .panel-close {
-  position: absolute; top: 14px; right: 14px;
-  width: 30px; height: 30px;
-  background: none; border: 1px solid var(--border); border-radius: 4px;
-  color: var(--text-dim); cursor: pointer;
-  font-size: 14px; font-family: var(--mono);
-  display: flex; align-items: center; justify-content: center;
-}
-.klv .panel-close:hover, .klv .panel-close:active { border-color: var(--accent); color: var(--accent); }
-.klv .panel-type {
-  font-family: var(--mono); font-size: 9px; letter-spacing: 0.22em;
-  color: var(--text-mute); text-transform: uppercase; margin-bottom: 7px;
-}
-.klv .panel-title {
-  font-family: var(--head); font-size: clamp(18px,2.5vw,24px); font-weight: 700;
-  letter-spacing: 0.06em; color: #fff; text-transform: uppercase;
-  line-height: 1.15; padding-right: 40px;
-}
-.klv .panel-body {
-  padding: 20px; overflow-y: auto; flex: 1;
-  scrollbar-width: thin; scrollbar-color: var(--border) transparent;
-  -webkit-overflow-scrolling: touch;
-}
-.klv .panel-body::-webkit-scrollbar { width: 3px; }
-.klv .panel-body::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
-
-/* ─ panel content ─ */
-.klv .sec-head {
-  font-family: var(--mono); font-size: 9px; letter-spacing: 0.22em;
-  color: var(--accent); text-transform: uppercase;
-  margin-bottom: 10px;
-  display: flex; align-items: center; gap: 8px;
-}
-.klv .sec-head::after { content: ''; flex: 1; height: 1px; background: var(--border); }
-.klv .p-desc { font-size: 14px; line-height: 1.78; color: var(--text); margin-bottom: 22px; }
-.klv .p-example {
-  background: rgba(0,212,170,0.04); border: 1px solid rgba(0,212,170,0.17);
-  border-radius: 5px; padding: 14px 16px; margin-bottom: 20px;
-}
-.klv .p-example p { font-size: 13.5px; line-height: 1.72; color: var(--text); }
-.klv .p-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; margin-bottom: 20px; }
-.klv .p-tag {
-  font-family: var(--mono); font-size: 10px; letter-spacing: 0.05em;
-  color: var(--accent); border: 1px solid rgba(74,158,255,0.24);
-  border-radius: 2px; padding: 4px 8px; background: rgba(74,158,255,0.06);
-}
-.klv .p-apps { display: flex; flex-direction: column; gap: 6px; margin-top: 10px; padding-bottom: 8px; }
-.klv .p-app {
-  font-size: 13px; color: var(--text-dim);
-  padding-left: 14px; position: relative; line-height: 1.5;
-}
-.klv .p-app::before { content: '→'; position: absolute; left: 0; color: var(--accent2); font-family: var(--mono); font-size: 11px; }
-
-/* ═══════════════════════════════════════════
-   OVERLAY
-═══════════════════════════════════════════ */
-.klv #overlay {
-  position: fixed; inset: 0; z-index: 299;
-  background: rgba(0,0,0,0.52); opacity: 0; pointer-events: none;
-  transition: opacity .28s;
-}
-.klv #overlay.on { opacity: 1; pointer-events: all; }
-
-/* ═══════════════════════════════════════════
-   LEGEND
-═══════════════════════════════════════════ */
-.klv .legend {
-  display: flex; justify-content: center; flex-wrap: wrap; gap: 14px;
-  padding: clamp(20px,3vh,28px) 0 0;
-  font-family: var(--mono); font-size: clamp(9px,1.2vw,10px); letter-spacing: 0.1em; color: var(--text-mute);
-}
-.klv .legend-item { display: flex; align-items: center; gap: 6px; }
-.klv .leg-dot { width: 9px; height: 9px; border-radius: 2px; flex-shrink: 0; }
-.klv .ld-r { background: #1c2445; border: 1px solid #4a9eff; }
-.klv .ld-2 { background: #131a2c; border: 1px solid rgba(74,158,255,0.4); }
-.klv .ld-3 { background: #0f1420; border-left: 2px solid rgba(0,212,170,0.5); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); border-right: 1px solid var(--border); }
-
-/* ═══════════════════════════════════════════
-   FOOTER
-═══════════════════════════════════════════ */
-.klv footer {
-  position: relative; z-index: 2; text-align: center;
-  padding: 26px 20px; border-top: 1px solid var(--border);
-  font-family: var(--mono); font-size: 10px;
-  letter-spacing: 0.14em; color: var(--text-mute); text-transform: uppercase;
-}
-
-/* ═══════════════════════════════════════════
-   RESPONSIVE BREAKPOINTS
-═══════════════════════════════════════════ */
-/* ── mid tablet tweak ── */
-@media (max-width: 900px) {
-  .klv .t-l2 .node-label { font-size: clamp(8px,1.3vw,11px); }
-  .klv .t-l3 .node-label { font-size: clamp(7px,1.1vw,10px); }
-  .klv #side-panel { width: min(400px, 48vw); }
-}
-
-/* ── switch to accordion below 640px ── */
-@media (max-width: 639px) {
-  .klv .tree-wrap { display: none; }
-  .klv .mob-wrap { display: block; }
-  .klv #side-panel { display: none !important; }
-  .klv .page { padding-bottom: 90px; }
+@media (max-width: 1100px) { .lv-raster { grid-template-columns: repeat(2, 1fr); } }
+@media (max-width: 640px) {
+  .lv-raster { grid-template-columns: 1fr; }
+  .lv-leiste { top: auto; left: 0; width: 100%; max-height: 88vh; border-radius: 18px 18px 0 0; transform: translateY(100%); box-shadow: 0 -20px 60px rgba(0,0,0,.18); }
 }
 </style>
-<div class="klv">
-<div class="scanlines"></div>
-<div id="overlay"></div>
 
-<!-- ══ DESKTOP SIDE PANEL ══ -->
-<div id="side-panel" role="dialog" aria-modal="true" aria-label="Verfahren-Details">
-  <div class="panel-hd">
-    <div class="panel-type" id="sp-type"></div>
-    <div class="panel-title" id="sp-title"></div>
-    <button class="panel-close" onclick="closeAll()" aria-label="Schließen">✕</button>
-  </div>
-  <div class="panel-body" id="sp-body"></div>
-</div>
+<div class="lv-raster" id="lv-raster"></div>
+<p class="lv-hinweis">Ein Verfahren anklicken für Beschreibung, Alltagsbeispiel, Algorithmen und Anwendungen.</p>
 
-<!-- ══ MOBILE BOTTOM SHEET ══ -->
-<div id="bottom-sheet" role="dialog" aria-modal="true" aria-label="Verfahren-Details">
-  <div class="sheet-drag"><div class="sheet-drag-bar"></div></div>
-  <div class="panel-hd">
-    <div class="panel-type" id="bs-type"></div>
-    <div class="panel-title" id="bs-title"></div>
-    <button class="panel-close" onclick="closeAll()" aria-label="Schließen">✕</button>
-  </div>
-  <div class="panel-body" id="bs-body"></div>
-</div>
+<div class="lv-schleier" id="lv-schleier"></div>
+<aside class="lv-leiste" id="lv-leiste" role="dialog" aria-modal="true" aria-labelledby="lv-titel" aria-hidden="true">
+  <button class="lv-zu" type="button" aria-label="Schließen" id="lv-zu">✕</button>
+  <p class="al-marke" id="lv-art"></p>
+  <h3 id="lv-titel"></h3>
+  <div id="lv-inhalt"></div>
+</aside>
 
-<div class="page">
-
-  <!-- ══ HEADER ══ -->
-  <header>
-    <div class="header-eyebrow">Künstliche Intelligenz · Systemanalyse</div>
-    <h1><span class="ki">KI-</span><em>Lernverfahren</em></h1>
-    <div class="header-sub">Interaktive Baumstruktur · Alle Paradigmen &amp; Unterverfahren</div>
-    <div class="header-hint">Auf einen Knoten klicken für Beschreibung &amp; Beispiel</div>
-  </header>
-
-  <!-- ══════════════════════════════════════
-       DESKTOP / TABLET TREE
-  ══════════════════════════════════════ -->
-  <div class="tree-wrap" id="tree">
-
-    <!-- ROOT -->
-    <div style="display:flex;justify-content:center">
-      <div class="node t-root" onclick="show('root')" tabindex="0">
-        <div class="node-label">AI Learning Methods</div>
-        <div class="node-sub">Übersicht aller Lernparadigmen</div>
-      </div>
-    </div>
-
-    <div class="t-stem"></div>
-
-    <!-- L2 ROW -->
-    <div class="t-bar-wrap" id="l2-row">
-
-      <!-- 1 Supervised -->
-      <div class="t-col" data-branch="1">
-        <div class="t-col-stem"></div>
-        <div class="node t-l2" onclick="show('supervised')" tabindex="0">
-          <div class="node-label">Supervised<br>Learning</div>
-        </div>
-        <div class="t-l3-wrap">
-          <div class="t-l3-stem"></div>
-          <div class="t-l3-stack">
-            <div class="node t-l3" onclick="show('classification')" tabindex="0"><div class="node-label">Classification</div></div>
-            <div class="node t-l3" onclick="show('regression')" tabindex="0"><div class="node-label">Regression</div></div>
-          </div>
-        </div>
-      </div>
-
-      <!-- 2 Unsupervised -->
-      <div class="t-col" data-branch="2">
-        <div class="t-col-stem"></div>
-        <div class="node t-l2" onclick="show('unsupervised')" tabindex="0">
-          <div class="node-label">Unsupervised<br>Learning</div>
-        </div>
-        <div class="t-l3-wrap">
-          <div class="t-l3-stem"></div>
-          <div class="t-l3-stack">
-            <div class="node t-l3" onclick="show('clustering')" tabindex="0"><div class="node-label">Clustering</div></div>
-            <div class="node t-l3" onclick="show('dimreduction')" tabindex="0"><div class="node-label">Dimensionality<br>Reduction</div></div>
-          </div>
-        </div>
-      </div>
-
-      <!-- 3 Reinforcement -->
-      <div class="t-col" data-branch="3">
-        <div class="t-col-stem"></div>
-        <div class="node t-l2" onclick="show('reinforcement')" tabindex="0">
-          <div class="node-label">Reinforcement<br>Learning</div>
-        </div>
-        <div class="t-l3-wrap">
-          <div class="t-l3-stem"></div>
-          <div class="t-l3-stack">
-            <div class="node t-l3" onclick="show('valuebased')" tabindex="0"><div class="node-label">Value-based<br>(Q-Learning)</div></div>
-            <div class="node t-l3" onclick="show('policybased')" tabindex="0"><div class="node-label">Policy-based<br>(PPO)</div></div>
-            <div class="node t-l3" onclick="show('actorcritic')" tabindex="0"><div class="node-label">Actor-Critic</div></div>
-            <div class="node t-l3" onclick="show('rlhf')" tabindex="0"><div class="node-label">RLHF</div></div>
-          </div>
-        </div>
-      </div>
-
-      <!-- 4 Self-Supervised -->
-      <div class="t-col" data-branch="4">
-        <div class="t-col-stem"></div>
-        <div class="node t-l2" onclick="show('selfsupervised')" tabindex="0">
-          <div class="node-label">Self-Supervised<br>Learning</div>
-        </div>
-        <div class="t-l3-wrap">
-          <div class="t-l3-stem"></div>
-          <div class="t-l3-stack">
-            <div class="node t-l3" onclick="show('contrastive')" tabindex="0"><div class="node-label">Contrastive<br>Learning</div></div>
-          </div>
-        </div>
-      </div>
-
-      <!-- 5 Semi-Supervised -->
-      <div class="t-col" data-branch="5">
-        <div class="t-col-stem"></div>
-        <div class="node t-l2" onclick="show('semisupervised')" tabindex="0">
-          <div class="node-label">Semi-Supervised<br>Learning</div>
-        </div>
-      </div>
-
-      <!-- 6 Transfer -->
-      <div class="t-col" data-branch="6">
-        <div class="t-col-stem"></div>
-        <div class="node t-l2" onclick="show('transfer')" tabindex="0">
-          <div class="node-label">Transfer<br>Learning</div>
-        </div>
-      </div>
-
-      <!-- 7 Recursive -->
-      <div class="t-col" data-branch="7">
-        <div class="t-col-stem"></div>
-        <div class="node t-l2" onclick="show('recursive')" tabindex="0">
-          <div class="node-label">Recursive<br>Learning</div>
-          <div class="node-sub" style="font-size:clamp(6px,.75vw,8px);margin-top:3px">/ Iterative Self-Training</div>
-        </div>
-      </div>
-
-    </div><!-- /l2-row -->
-  </div><!-- /tree-wrap -->
-
-
-  <!-- ══════════════════════════════════════
-       MOBILE ACCORDION
-  ══════════════════════════════════════ -->
-  <div class="mob-wrap">
-
-    <div class="node mob-root" onclick="show('root')">
-      <div class="node-label">AI Learning Methods</div>
-      <div class="node-sub">Antippen für Gesamtübersicht</div>
-    </div>
-
-    <div class="mob-divider"><span>Lernparadigmen</span></div>
-
-    <!-- Supervised -->
-    <div class="acc-card" data-branch="1" id="acc-sup">
-      <div class="acc-head" onclick="toggleAcc('acc-sup')">
-        <div class="acc-text">
-          <div class="node-label" style="font-size:16px;color:#fff">Supervised Learning</div>
-          <div class="node-sub" style="font-size:9px;margin-top:3px">Mit beschrifteten Daten</div>
-        </div>
-        <button class="acc-info" onclick="event.stopPropagation();show('supervised')">Info</button>
-        <div class="acc-arrow">▶</div>
-      </div>
-      <div class="acc-body">
-        <div class="acc-child" onclick="show('classification')"><div class="acc-child-label">Classification</div><div class="acc-child-arrow">→</div></div>
-        <div class="acc-child" onclick="show('regression')"><div class="acc-child-label">Regression</div><div class="acc-child-arrow">→</div></div>
-      </div>
-    </div>
-
-    <!-- Unsupervised -->
-    <div class="acc-card" data-branch="2" id="acc-uns">
-      <div class="acc-head" onclick="toggleAcc('acc-uns')">
-        <div class="acc-text">
-          <div class="node-label" style="font-size:16px;color:#fff">Unsupervised Learning</div>
-          <div class="node-sub" style="font-size:9px;margin-top:3px">Ohne Labels – Muster finden</div>
-        </div>
-        <button class="acc-info" onclick="event.stopPropagation();show('unsupervised')">Info</button>
-        <div class="acc-arrow">▶</div>
-      </div>
-      <div class="acc-body">
-        <div class="acc-child" onclick="show('clustering')"><div class="acc-child-label">Clustering</div><div class="acc-child-arrow">→</div></div>
-        <div class="acc-child" onclick="show('dimreduction')"><div class="acc-child-label">Dimensionality Reduction</div><div class="acc-child-arrow">→</div></div>
-      </div>
-    </div>
-
-    <!-- Reinforcement -->
-    <div class="acc-card" data-branch="3" id="acc-rl">
-      <div class="acc-head" onclick="toggleAcc('acc-rl')">
-        <div class="acc-text">
-          <div class="node-label" style="font-size:16px;color:#fff">Reinforcement Learning</div>
-          <div class="node-sub" style="font-size:9px;margin-top:3px">Belohnung &amp; Bestrafung</div>
-        </div>
-        <button class="acc-info" onclick="event.stopPropagation();show('reinforcement')">Info</button>
-        <div class="acc-arrow">▶</div>
-      </div>
-      <div class="acc-body">
-        <div class="acc-child" onclick="show('valuebased')"><div class="acc-child-label">Value-based (Q-Learning)</div><div class="acc-child-arrow">→</div></div>
-        <div class="acc-child" onclick="show('policybased')"><div class="acc-child-label">Policy-based (PPO)</div><div class="acc-child-arrow">→</div></div>
-        <div class="acc-child" onclick="show('actorcritic')"><div class="acc-child-label">Actor-Critic</div><div class="acc-child-arrow">→</div></div>
-        <div class="acc-child" onclick="show('rlhf')"><div class="acc-child-label">RLHF</div><div class="acc-child-arrow">→</div></div>
-      </div>
-    </div>
-
-    <!-- Self-Supervised -->
-    <div class="acc-card" data-branch="4" id="acc-ss">
-      <div class="acc-head" onclick="toggleAcc('acc-ss')">
-        <div class="acc-text">
-          <div class="node-label" style="font-size:16px;color:#fff">Self-Supervised Learning</div>
-          <div class="node-sub" style="font-size:9px;margin-top:3px">Eigene Labels erzeugen</div>
-        </div>
-        <button class="acc-info" onclick="event.stopPropagation();show('selfsupervised')">Info</button>
-        <div class="acc-arrow">▶</div>
-      </div>
-      <div class="acc-body">
-        <div class="acc-child" onclick="show('contrastive')"><div class="acc-child-label">Contrastive Learning</div><div class="acc-child-arrow">→</div></div>
-      </div>
-    </div>
-
-    <!-- Semi-Supervised (direct) -->
-    <div class="acc-card direct" data-branch="5" id="acc-semi">
-      <div class="acc-head" onclick="show('semisupervised')">
-        <div class="acc-text">
-          <div class="node-label" style="font-size:16px;color:#fff">Semi-Supervised Learning</div>
-          <div class="node-sub" style="font-size:9px;margin-top:3px">Wenig Labels + viel ungelabelt</div>
-        </div>
-        <div class="acc-arrow" style="transform:none">→</div>
-      </div>
-    </div>
-
-    <!-- Transfer (direct) -->
-    <div class="acc-card direct" data-branch="6" id="acc-tr">
-      <div class="acc-head" onclick="show('transfer')">
-        <div class="acc-text">
-          <div class="node-label" style="font-size:16px;color:#fff">Transfer Learning</div>
-          <div class="node-sub" style="font-size:9px;margin-top:3px">Vorwissen übertragen</div>
-        </div>
-        <div class="acc-arrow" style="transform:none">→</div>
-      </div>
-    </div>
-
-    <!-- Recursive (direct) -->
-    <div class="acc-card direct" data-branch="7" id="acc-rec">
-      <div class="acc-head" onclick="show('recursive')">
-        <div class="acc-text">
-          <div class="node-label" style="font-size:16px;color:#fff">Recursive Learning</div>
-          <div class="node-sub" style="font-size:9px;margin-top:3px">/ Iterative Self-Training</div>
-        </div>
-        <div class="acc-arrow" style="transform:none">→</div>
-      </div>
-    </div>
-
-  </div><!-- /mob-wrap -->
-
-  <!-- ── LEGEND ── -->
-  <div class="legend">
-    <div class="legend-item"><div class="leg-dot ld-r"></div><span>Root</span></div>
-    <div class="legend-item"><div class="leg-dot ld-2"></div><span>Lernparadigma</span></div>
-    <div class="legend-item"><div class="leg-dot ld-3"></div><span>Unterverfahren</span></div>
-  </div>
-
-</div><!-- /page -->
-<footer>KI-Singularität · Systemanalyse &#160;·&#160; veikovoneckern.org</footer>
-</div><!-- /klv -->
-
-<!-- ══════════════════════════════════════════
-     DATA + LOGIC
-══════════════════════════════════════════ -->
 <script>
+(function () {
 const D = {
 
   root: { type:'Übersicht', title:'AI Learning Methods',
@@ -985,65 +172,87 @@ const D = {
     ap:['Mathematisches Schlussfolgern (o1, o3)','Automatische Code-Generierung und Selbstkorrektur','Wissenschaftliche Hypothesenentwicklung (AlphaEvolve)','LLM-Selbstverbesserung ohne menschliche Annotationen','KI-Sicherheitsforschung (Verhalten bei RSI)'] }
 };
 
-/* ── panel rendering ── */
-function buildHTML(d) {
-  let h = `<div class="sec-head">Beschreibung</div><div class="p-desc">${d.desc}</div>`;
-  h += `<div class="sec-head">Alltagsbeispiel</div><div class="p-example"><p>${d.ex}</p></div>`;
-  if (d.al && d.al.length) {
-    h += `<div class="sec-head">Algorithmen &amp; Varianten</div><div class="p-tags">`;
-    d.al.forEach(a => h += `<span class="p-tag">${a}</span>`);
-    h += `</div>`;
+  const PARADIGMEN = [
+    ['supervised',     'Mit beschrifteten Daten',      ['classification', 'regression']],
+    ['unsupervised',   'Ohne Labels – Muster finden',  ['clustering', 'dimreduction']],
+    ['reinforcement',  'Belohnung und Bestrafung',     ['valuebased', 'policybased', 'actorcritic', 'rlhf']],
+    ['selfsupervised', 'Eigene Labels erzeugen',       ['contrastive']],
+    ['semisupervised', 'Wenig Labels und viele ohne',  []],
+    ['transfer',       'Vorwissen übertragen',         []],
+    ['recursive',      'Iteratives Selbsttraining',    []]
+  ];
+
+  const raster = document.getElementById('lv-raster');
+  const leiste = document.getElementById('lv-leiste');
+  const schleier = document.getElementById('lv-schleier');
+  document.body.appendChild(schleier); document.body.appendChild(leiste); /* aus dem Abschnitt lösen, damit Einblend-Effekte die Leiste nicht verschieben */
+  let zuletzt = null;
+
+  function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; }
+
+  function karte(nr, id, unterzeile, kinder, extraKlasse) {
+    const k = el('div', 'lv-karte' + (extraKlasse ? ' ' + extraKlasse : ''));
+    const kopf = el('button', 'lv-kopf'); kopf.type = 'button';
+    kopf.appendChild(el('b', '', nr));
+    kopf.appendChild(el('strong', '', D[id].title));
+    kopf.appendChild(el('small', '', unterzeile));
+    kopf.addEventListener('click', function () { zeigen(id, kopf); });
+    k.appendChild(kopf);
+    if (kinder.length) {
+      const ul = el('ul', 'lv-unter');
+      kinder.forEach(function (c) {
+        const li = el('li'); const b = el('button', '', D[c].title); b.type = 'button';
+        b.addEventListener('click', function () { zeigen(c, b); });
+        li.appendChild(b); ul.appendChild(li);
+      });
+      k.appendChild(ul);
+    }
+    const mehr = el('span', 'lv-mehr', 'Mehr erfahren');
+    mehr.addEventListener('click', function () { zeigen(id, kopf); });
+    mehr.style.cursor = 'pointer';
+    k.appendChild(mehr);
+    raster.appendChild(k);
   }
-  if (d.ap && d.ap.length) {
-    h += `<div class="sec-head">Anwendungen</div><div class="p-apps">`;
-    d.ap.forEach(a => h += `<div class="p-app">${a}</div>`);
-    h += `</div>`;
+
+  PARADIGMEN.forEach(function (p, i) { karte(String(i + 1).padStart(2, '0'), p[0], p[1], p[2]); });
+  karte('Überblick', 'root', 'Woher kommt das Lernsignal? Alle Paradigmen im Vergleich.', [], 'lv-ueberblick');
+
+  function inhalt(d) {
+    let h = '<p class="al-marke">Beschreibung</p><div class="lv-text">' + d.desc + '</div>';
+    if (d.ex) h += '<p class="al-marke">Alltagsbeispiel</p><div class="lv-beispiel"><p>' + d.ex + '</p></div>';
+    if (d.al && d.al.length) h += '<p class="al-marke">Algorithmen und Varianten</p><div class="lv-marken">' + d.al.map(function (a) { return '<span>' + a + '</span>'; }).join('') + '</div>';
+    if (d.ap && d.ap.length) h += '<p class="al-marke">Anwendungen</p><ul class="lv-liste">' + d.ap.map(function (a) { return '<li>' + a + '</li>'; }).join('') + '</ul>';
+    return h;
   }
-  return h;
-}
 
-function isMobile() { return window.innerWidth < 640; }
-
-function show(id) {
-  const d = D[id]; if (!d) return;
-  const html = buildHTML(d);
-  if (isMobile()) {
-    document.getElementById('bs-type').textContent  = d.type;
-    document.getElementById('bs-title').textContent = d.title;
-    const b = document.getElementById('bs-body');
-    b.innerHTML = html; b.scrollTop = 0;
-    document.getElementById('bottom-sheet').classList.add('open');
-  } else {
-    document.getElementById('sp-type').textContent  = d.type;
-    document.getElementById('sp-title').textContent = d.title;
-    const b = document.getElementById('sp-body');
-    b.innerHTML = html; b.scrollTop = 0;
-    document.getElementById('side-panel').classList.add('open');
+  function zeigen(id, ausloeser) {
+    const d = D[id]; if (!d) return;
+    zuletzt = ausloeser || null;
+    document.getElementById('lv-art').textContent = d.type;
+    document.getElementById('lv-titel').textContent = d.title;
+    document.getElementById('lv-inhalt').innerHTML = inhalt(d);
+    leiste.scrollTop = 0;
+    leiste.classList.add('offen'); schleier.classList.add('offen');
+    leiste.setAttribute('aria-hidden', 'false');
+    document.body.style.overflow = 'hidden';
+    document.getElementById('lv-zu').focus();
   }
-  document.getElementById('overlay').classList.add('on');
-}
 
-function closeAll() {
-  document.getElementById('side-panel').classList.remove('open');
-  document.getElementById('bottom-sheet').classList.remove('open');
-  document.getElementById('overlay').classList.remove('on');
-}
+  function schliessen() {
+    if (!leiste.classList.contains('offen')) return;
+    leiste.classList.remove('offen'); schleier.classList.remove('offen');
+    leiste.setAttribute('aria-hidden', 'true');
+    document.body.style.overflow = '';
+    if (zuletzt) zuletzt.focus();
+  }
 
-function toggleAcc(id) {
-  document.getElementById(id).classList.toggle('open');
-}
+  document.getElementById('lv-zu').addEventListener('click', schliessen);
+  schleier.addEventListener('click', schliessen);
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') schliessen(); });
 
-/* keyboard nav */
-document.querySelectorAll('.klv [tabindex="0"]').forEach(el => {
-  el.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); el.click(); } });
-});
-
-/* swipe down to close bottom sheet */
-let tsY = 0;
-const bs = document.getElementById('bottom-sheet');
-bs.addEventListener('touchstart', e => { tsY = e.touches[0].clientY; }, { passive: true });
-bs.addEventListener('touchmove',  e => { if (e.touches[0].clientY - tsY > 72) closeAll(); }, { passive: true });
-
-document.getElementById('overlay').addEventListener('click', closeAll);
-document.addEventListener('keydown', e => { if (e.key === 'Escape') closeAll(); });
+  /* am Telefon: nach unten wischen schließt */
+  let startY = 0;
+  leiste.addEventListener('touchstart', function (e) { startY = e.touches[0].clientY; }, { passive: true });
+  leiste.addEventListener('touchmove', function (e) { if (leiste.scrollTop <= 0 && e.touches[0].clientY - startY > 80) schliessen(); }, { passive: true });
+})();
 </script>
