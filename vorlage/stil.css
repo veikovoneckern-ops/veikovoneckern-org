@@ -768,6 +768,7 @@ form.kuendigen[hidden], .kuendigen-ersatz[hidden] { display: none; }
 .al-raster b { display: block; font-size: 14px; font-weight: 500; color: var(--blau); letter-spacing: .06em; margin-bottom: 18px; }
 .al-raster h3 { margin: 0 0 10px; font-size: 21px; font-weight: 500; letter-spacing: -.01em; line-height: 1.25; }
 .al-raster p { margin: 0; font-size: 16px; line-height: 1.55; color: var(--text-leise); }
+.al-raster.vier { grid-template-columns: repeat(4, 1fr); }
 
 .al-befunde { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
 .al-befunde article { display: flex; flex-direction: column; background: var(--flaeche-2); padding: 28px; min-width: 0; }
@@ -796,11 +797,11 @@ form.kuendigen[hidden], .kuendigen-ersatz[hidden] { display: none; }
 .al-schluss .leitsatz { max-width: 40ch; margin-bottom: 36px; }
 
 @media (max-width: 1000px) {
-  .al-raster, .al-befunde, .al-wege { grid-template-columns: 1fr 1fr; }
+  .al-raster, .al-raster.vier, .al-befunde, .al-wege { grid-template-columns: 1fr 1fr; }
 }
 @media (max-width: 760px) {
   .al-zwei, .al-gesetze, .al-regeln { grid-template-columns: 1fr; }
-  .al-raster, .al-befunde, .al-wege { grid-template-columns: 1fr; }
+  .al-raster, .al-raster.vier, .al-befunde, .al-wege { grid-template-columns: 1fr; }
   .al-drei { grid-template-columns: 1fr; }
   .al-drei > div, .al-drei > div + div { border-right: 0; border-bottom: 1px solid var(--linie); padding: 22px 0; }
   .al-zeit::before { left: 5px; }
