@@ -74,6 +74,18 @@ die Technik (Wechsel, Reiter-Knöpfe, Pfeile) setzt die Vorlage selbst dazu.
     </article>
   </section>
   ```
+- **Grundregel für Bühne, Banner und Themenblock: nie eine harte Schnittkante.** Bild oder Video und Farbfläche müssen
+  in jeder Fensterbreite ineinander übergehen (Rechner, schmales Fenster, Tablet, Telefon). Ist ein Medium schmaler
+  als sein Feld, füllt die Vorlage den Rand selbst mit einem weichgezeichneten Hof aus demselben Bild oder Video,
+  lässt das Medium links und rechts darin auslaufen und tönt Schwarz im Bild in die Farbe der Fläche. Dafür gilt:
+  - Bilder und Videos nur als `<img>` oder `<video>` direkt in `folie-medium` bzw. im Bildfeld des Themenblocks
+    einsetzen, ohne eigene Rahmen, Hintergründe, feste Breiten oder Inline-Stile, die das Einpassen aushebeln.
+  - Die Farbe der Fläche kommt aus dem Bild (ohne `data-farbe` misst die Seite selbst). Ein fester Wert
+    (`data-farbe="#040a22"`) nur, wenn er sichtbar zum Bild passt, etwa zum Nachtblau des Seitenkopfs.
+  - Neue Folien und Bänder vor dem Veröffentlichen in breiter und in schmaler Ansicht ansehen.
+  - Ausnahme: helle Aufnahmen vor weißer Wand (Fläche wird hell) behalten ihre eigene Einpassung.
+- **Abschluss-Band in den Farben des Kopfbildes:** Hat eine Seite oben ein Band mit Bild, nimmt das Aufruf-Band
+  unten (`.aufruf`) dessen Farben für Verlauf und Schimmer. Ohne Kopfbild bleibt das Signalblau.
 - **Abschnitt mit Kopf** (großer Titel, graue Unterzeile, Link rechts):
   `<section class="abschnitt"><div class="abschnitt-kopf"><div><h2>Titel</h2><p>Unterzeile</p></div><a class="mehr" href="/x">Mehr</a></div> … </section>`
 - **Leitsatz**: `<p class="leitsatz">Dunkler Teil. <span>Grauer Teil.</span></p>`

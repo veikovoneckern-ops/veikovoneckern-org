@@ -691,6 +691,31 @@ form.kuendigen[hidden], .kuendigen-ersatz[hidden] { display: none; }
 @media (max-width: 760px) { .blogeintrag.aktuell { padding-bottom: 36px; margin-bottom: 8px; } }
 /* Schmal liegt das Medium über dem Text: dort mittig, die Unterkante sitzt auf der Kante zur Textfläche */
 @media (max-width: 900px) { .folie-medium.medium-ganz > video { right: 0; margin: 0 auto; transform-origin: center bottom; } }
+/* Grundregel Banner (20.12.2026, Veiko: „das sieht wie reingeschnitten aus“): ist ein Bild oder Video schmaler als sein
+   Feld, füllt ein weicher Hof aus demselben Medium den Rand (weichgezeichnet, abgedunkelt, in der Farbe der Textfläche
+   getönt), das Medium läuft links und rechts darin aus und die Kante zur Textfläche bleibt ein Verlauf. So gibt es
+   keine harte Schnittkante, in keiner Fensterbreite. Helle Folien (Aufnahme vor weißer Wand) sind ausgenommen. */
+.folie-medium > .medium-hof, .thema-buehne > div:last-child > .medium-hof {
+  position: absolute; inset: -10%; width: 120%; height: 120%; max-width: none; object-fit: cover; z-index: 0;
+  filter: blur(32px) saturate(1.15) brightness(.55); transform: none; transition: none; pointer-events: none;
+}
+.folie-medium.medium-ganz > :not(.medium-hof), .thema-buehne > div.medium-ganz > img:not(.medium-hof) { z-index: 1; }
+.folie:not(.flaeche-hell) .folie-medium.medium-ganz > :is(img, video):not(.medium-hof),
+.thema-buehne > div.medium-ganz > img:not(.medium-hof) {
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 14%, #000 86%, transparent);
+          mask-image: linear-gradient(to right, transparent, #000 14%, #000 86%, transparent);
+}
+/* Bilder so breit wie ihr Inhalt, damit der Verlauf an der Bildkante sitzt (wie beim Video) */
+.folie:not(.flaeche-hell) .folie-medium.medium-ganz > img:not(.medium-hof),
+.thema-buehne > div.medium-ganz > img:not(.medium-hof) { left: 0; right: 0; width: auto; margin: 0 auto; }
+.folie:not(.flaeche-hell) .folie-medium.medium-ganz::before { display: block; z-index: 2; }
+.folie:not(.flaeche-hell) .folie-medium.medium-ganz::after { content: ""; z-index: 2;
+  background: radial-gradient(ellipse at center, transparent 45%, color-mix(in srgb, var(--flaechenfarbe, #000) 55%, transparent) 100%); }
+.folie.flaeche-hell .medium-hof { display: none; }
+/* Schwarz im Bild nimmt die Farbe der Fläche an (etwa Weltraum auf Nachtblau): kein dunkler Kasten im Farbfeld */
+.folie:not(.flaeche-hell) .folie-medium.medium-ganz > :is(img, video):not(.medium-hof),
+.thema-buehne > div.medium-ganz > img:not(.medium-hof) { mix-blend-mode: lighten; }
+.folie:not(.flaeche-hell) .folie-medium.medium-ganz > .medium-hof, .thema-buehne > div.medium-ganz > .medium-hof { opacity: .8; mix-blend-mode: lighten; }
 
 /* Ganze Folie antippbar (19.12.2026, siehe Bühnen-Skript in seite.html); Wischen bleibt dem Skript, senkrecht scrollt die Seite */
 .folie { cursor: pointer; }

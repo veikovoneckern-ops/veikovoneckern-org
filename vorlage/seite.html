@@ -415,13 +415,34 @@ window.asiHauptweg = function (d) {
 })();
 // Hochkant-Medien ganz zeigen (19.12.2026, Veiko: ein Video muss „vollständig von der Höhe her zu sehen sein“):
 // ist das Bild oder Video schmaler als sein Feld, wird es nicht mehr zugeschnitten, sondern in voller Höhe mittig
-// gezeigt; der Rand daneben trägt die Farbe der Textfläche.
+// gezeigt; den Rand daneben füllt ein weicher Hof aus demselben Bild (siehe hof()).
 (function () {
   function pruefen(m) {
     var w = m.videoWidth || m.naturalWidth, h = m.videoHeight || m.naturalHeight, k = m.parentNode;
     if (!w || !h || !k) return;
     var r = k.getBoundingClientRect(), feld = r.width && r.height ? r.width / r.height : 1;
-    k.classList.toggle('medium-ganz', w / h < feld * 0.85);
+    var ganz = w / h < feld * 0.85;
+    k.classList.toggle('medium-ganz', ganz);
+    hof(k, m, ganz);
+  }
+  // Grundregel Banner (20.12.2026, Veiko: ein schmaleres Bild oder Video darf nie „wie reingeschnitten“ aussehen):
+  // der freie Rand neben dem Medium wird nicht einfarbig gefüllt, sondern mit einer weichgezeichneten, abgedunkelten
+  // Kopie desselben Bildes oder Videos (läuft mit). Das Medium selbst läuft links und rechts weich darin aus.
+  // Helle Folien (Aufnahme vor weißer Wand) bleiben wie sie sind.
+  function hof(k, m, an) {
+    var h = k.querySelector(':scope > .medium-hof');
+    if (!an) { if (h) h.remove(); return; }
+    if (h) return;
+    h = m.cloneNode(false);
+    h.removeAttribute('id'); h.className = 'medium-hof'; h.setAttribute('aria-hidden', 'true'); h.alt = '';
+    k.insertBefore(h, m.nextSibling);   // hinter dem Medium im Aufbau: Bühne und Ton-Knopf finden weiter das echte Video
+    if (m.tagName === 'VIDEO') {
+      h.muted = true; h.removeAttribute('autoplay');
+      var mit = function () { try { h.currentTime = m.currentTime; } catch (e) {} if (!m.paused) { var p = h.play(); if (p && p.catch) p.catch(function () {}); } };
+      m.addEventListener('play', mit); m.addEventListener('seeked', mit);
+      m.addEventListener('pause', function () { h.pause(); });
+      if (!m.paused) mit();
+    }
   }
   [].forEach.call(document.querySelectorAll('.folie-medium > video, .folie-medium > img, .thema-buehne > div:last-child > img'), function (m) {
     if (m.tagName === 'VIDEO') { if (m.readyState >= 1) pruefen(m); else m.addEventListener('loadedmetadata', function () { pruefen(m); }); }
