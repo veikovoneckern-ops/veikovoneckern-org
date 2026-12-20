@@ -84,6 +84,9 @@ die Technik (Wechsel, Reiter-Knöpfe, Pfeile) setzt die Vorlage selbst dazu.
     (`data-farbe="#040a22"`) nur, wenn er sichtbar zum Bild passt, etwa zum Nachtblau des Seitenkopfs.
   - Neue Folien und Bänder vor dem Veröffentlichen in breiter und in schmaler Ansicht ansehen.
   - Ausnahme: helle Aufnahmen vor weißer Wand (Fläche wird hell) behalten ihre eigene Einpassung.
+- **Ton-Knopf auf Videos in Bühne und Bannern: nur das Lautsprecher-Zeichen**, nie ein Text wie „Ton an“ oder
+  „Ton aus“ daneben. Die Vorlage setzt den Knopf selbst (`.ton-knopf`); was er tut, steht nur im Namen für
+  Vorleseprogramme und beim Darüberfahren.
 - **Abschluss-Band in den Farben des Kopfbildes:** Hat eine Seite oben ein Band mit Bild, nimmt das Aufruf-Band
   unten (`.aufruf`) dessen Farben für Verlauf und Schimmer. Ohne Kopfbild bleibt das Signalblau.
 - **Abschnitt mit Kopf** (großer Titel, graue Unterzeile, Link rechts):

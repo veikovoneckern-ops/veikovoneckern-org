@@ -87,7 +87,11 @@
     function tonZeigen() {
       b.querySelectorAll('.ton-knopf').forEach(function (k) {
         k.innerHTML = '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 8v4h3l4 3V5L6 8H3z"/>' +
-          (tonAn ? '<path d="M13 7.5a3.5 3.5 0 010 5M15.5 5a7 7 0 010 10"/>' : '<path d="M13.5 8l4 4M17.5 8l-4 4"/>') + '</svg>' + (tonAn ? 'Ton aus' : 'Ton an');
+          (tonAn ? '<path d="M13 7.5a3.5 3.5 0 010 5M15.5 5a7 7 0 010 10"/>' : '<path d="M13.5 8l4 4M17.5 8l-4 4"/>') + '</svg>';
+        // Nur das Lautsprecher-Zeichen, kein Text „Ton an/aus“ im Banner (Vorgabe vom 20.12.2026);
+        // was der Knopf tut, steht für Vorleseprogramme und beim Darüberfahren im Namen.
+        k.setAttribute('aria-label', tonAn ? 'Ton aus' : 'Ton an'); k.title = tonAn ? 'Ton aus' : 'Ton an';
+        k.setAttribute('aria-pressed', tonAn ? 'true' : 'false');
       });
       folien.forEach(function (f, n) { var v = f.querySelector('.folie-medium video'); if (v) v.muted = !(tonAn && n === i); });
     }

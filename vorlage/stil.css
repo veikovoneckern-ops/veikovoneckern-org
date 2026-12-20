@@ -184,8 +184,9 @@ p { margin: 0 0 1em; }
 .rund:hover { background: #e2e2e6; }
 .rund svg { width: 16px; height: 16px; }
 .ton-knopf {
-  position: absolute; right: 22px; bottom: 20px; z-index: 3; display: inline-flex; align-items: center; gap: 10px;
-  background: none; border: 0; color: #fff; font: inherit; font-size: 16px; cursor: pointer; padding: 6px 0;
+  /* Nur das Zeichen, nie ein Text daneben -- auf jedem Banner (20.12.2026). */
+  position: absolute; right: 22px; bottom: 20px; z-index: 3; display: inline-grid; place-items: center;
+  width: 40px; height: 40px; background: none; border: 0; border-radius: 50%; color: #fff; cursor: pointer; padding: 0;
 }
 .ton-knopf svg { width: 20px; height: 20px; }
 
@@ -598,7 +599,7 @@ form.kuendigen[hidden], .kuendigen-ersatz[hidden] { display: none; }
 .folie.flaeche-hell .folie-medium.medium-ganz { background: #fff; }
 .folie.flaeche-hell .folie-text { background: color-mix(in srgb, var(--flaechenfarbe, #fff) 95%, #1b1f2a); }
 /* Ton-Knopf auf hellem Medium (etwa Video vor weißer Wand): dunkel statt weiß */
-.folie.flaeche-hell .ton-knopf { color: var(--text); background: rgba(255,255,255,.8); padding: 6px 14px; border-radius: 999px; }
+.folie.flaeche-hell .ton-knopf { color: var(--text); background: rgba(255,255,255,.8); }
 
 /* Bühnensteuerung IN der Textfläche (19.12.2026): dezent, in der Schriftfarbe der Fläche */
 .buehne-leiste { position: absolute; z-index: 4; left: clamp(24px, 3vw, 48px); bottom: clamp(18px, 2.2vw, 30px);
