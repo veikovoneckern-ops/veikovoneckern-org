@@ -310,6 +310,7 @@ p { margin: 0 0 1em; }
 .aufruf h2 { margin: 0; font-size: clamp(32px, 3.2vw, 48px); }
 .aufruf p { margin: 10px 0 0; font-size: clamp(20px, 1.9vw, 28px); line-height: 1.3; color: rgba(255,255,255,.62); letter-spacing: -.015em; }
 .aufruf .pille { justify-self: end; }
+.aufruf p.aufruf-hinweis { margin-top: 18px; font-size: clamp(16px, 1.2vw, 18px); line-height: 1.5; letter-spacing: 0; color: rgba(255,255,255,.78); }
 
 /* ---------- Bänder (Seitenköpfe der Unterseiten) ---------- */
 .band {

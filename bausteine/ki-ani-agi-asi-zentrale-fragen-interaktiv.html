@@ -83,8 +83,8 @@
     <p class="al-marke">Detaillierte Fragestellungen</p>
     <ol class="zf-fragen" id="zf-fragen"></ol>
     <div class="zf-meinung">
-      <p><strong>Was meinst Du?</strong>Schick mir Deine Sicht auf diese Fragen. Ich freue mich auf den Austausch.</p>
-      <a class="pille blau" id="zf-mail" href="mailto:info@veikovoneckern.org?subject=Zentrale%20Fragen">Meinung schicken</a>
+      <p><strong>Was meinst Du?</strong>Schick mir Deine Sicht direkt zu diesen drei Fragen – sie stehen schon in der Mail. Ich freue mich auf den Austausch.</p>
+      <a class="pille blau" id="zf-mail" href="mailto:info@veikovoneckern.org?subject=Zentrale%20Fragen">Meinung zu diesen Fragen schicken</a>
     </div>
   </div>
 </div>
@@ -248,7 +248,9 @@
     const ol = document.getElementById('zf-fragen');
     ol.innerHTML = '';
     d.q.forEach(function (q) { ol.appendChild(el('li', '', q)); });
-    const text = 'Zu: ' + d.cat + ' – ' + d.title + '\n\nMeine Meinung:\n';
+    // Mailvorlage (20.12.2026, Veiko): Betreff bleibt gleich, im Text stehen immer die drei Fragen des Feldes
+    const text = 'Diese Meinung bezieht sich auf:\n' + d.cat + ' – ' + d.title + '\n\n' +
+      d.q.map(function (q, n) { return (n + 1) + '. ' + q; }).join('\n') + '\n\nMeine Meinung:\n\n';
     document.getElementById('zf-mail').href = 'mailto:' + MAIL + '?subject=' + encodeURIComponent(BETREFF) + '&body=' + encodeURIComponent(text);
     schleier.classList.add('offen');
     schleier.setAttribute('aria-hidden', 'false');
