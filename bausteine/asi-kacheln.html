@@ -1,0 +1,79 @@
+<!-- KI-Monitor auf der Startseite (20.12.2026, Veiko: „3 Top-Meldungen, die gleichzeitig durchlaufen und sich verändern,
+     als Kacheln nebeneinander“): dieselben Meldungen wie das Band im Szenario-Tree (daten/asi.json, „belastbar“), aber
+     drei auf einmal. Alle drei wechseln zugleich, gestaffelt eingeblendet; ein Balken oben zeigt die Zeit bis zum
+     Wechsel. Mit der Maus darauf hält es an. Am Telefon wischbar nebeneinander. -->
+<div class="asi-kacheln" aria-live="polite"><p class="asi-k-leer">Die Meldungen werden geladen …</p></div>
+<style>
+.asi-kacheln { position: relative; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; margin: 28px 0 0; padding-top: 16px; }
+.asi-kacheln .asi-k-leer { grid-column: 1 / -1; margin: 0; color: var(--text-leise); font-size: 15px; }
+.asi-kachel { position: relative; display: flex; flex-direction: column; min-height: 230px; padding: 22px 22px 20px; background: var(--flaeche);
+  box-shadow: 0 0 0 1px var(--linie); text-decoration: none; color: inherit; overflow: hidden; overflow-wrap: anywhere; }
+.asi-kachel::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 3px; background: var(--blau); }
+.asi-kachel:hover .asi-k-titel { color: var(--blau); }
+.asi-k-ober { font-size: 12px; letter-spacing: .07em; text-transform: uppercase; color: var(--text-leise); margin-bottom: 10px; }
+.asi-k-titel { display: block; font-size: 19px; line-height: 1.3; font-weight: 500; letter-spacing: -.01em; margin-bottom: 10px; }
+.asi-k-kurz { font-size: 15px; line-height: 1.5; color: var(--text-leise); display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; margin: 0 0 14px; }
+.asi-k-wirkt { margin-top: auto; display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 13.5px; color: var(--text-leise); }
+.asi-k-wirkt span { white-space: nowrap; }
+/* Einblenden: die Kachel klappt leicht nach vorn, die drei nacheinander */
+.asi-kachel.neu { animation: asi-k-rein .7s var(--weich) both; }
+.asi-kachel.neu:nth-child(2) { animation-delay: .12s; } .asi-kachel.neu:nth-child(3) { animation-delay: .24s; }
+@keyframes asi-k-rein { from { opacity: 0; transform: perspective(900px) rotateX(-12deg) translateY(16px); } to { opacity: 1; transform: none; } }
+.asi-k-takt { position: absolute; left: 0; right: 0; top: 0; height: 2px; background: var(--linie); overflow: hidden; }
+.asi-k-takt i { display: block; height: 100%; background: var(--blau); transform-origin: left; transform: scaleX(0); animation: asi-k-takt linear forwards; }
+.asi-kacheln.halt .asi-k-takt i { animation-play-state: paused; }
+@keyframes asi-k-takt { to { transform: scaleX(1); } }
+.asi-k-fuss { grid-column: 1 / -1; display: flex; justify-content: flex-end; font-size: 13px; color: var(--text-leise); font-variant-numeric: tabular-nums; }
+@media (prefers-reduced-motion: reduce) { .asi-kachel.neu { animation: none; } .asi-k-takt { display: none; } }
+@media (max-width: 800px) {
+  .asi-kacheln { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: 84%; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; }
+  .asi-kacheln::-webkit-scrollbar { display: none; }
+  .asi-kachel { scroll-snap-align: start; }
+  .asi-k-fuss { display: none; }
+}
+</style>
+<script>
+(function () {
+  if (window.__asiKacheln) return; window.__asiKacheln = true;
+  var esc = function (t) { return String(t == null ? '' : t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
+  var zahl = function (x) { return Number(x).toLocaleString('de-DE', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); };
+  var datum = function (t) { return t ? new Date(t * 1000).toLocaleDateString('de-DE', { day: 'numeric', month: 'long' }) : ''; };
+  var TAKT = 9000, ZAHL = 3;
+
+  function los(D) {
+    var NAME = {}; (D.szenarien || []).forEach(function (z) { NAME[z.id] = String(z.name || z.id).replace(/:.*$/, ''); });
+    var ids = (D.belastbar || []).filter(function (i) { return D.meldungs_texte && D.meldungs_texte[i]; });
+    document.querySelectorAll('.asi-kacheln').forEach(function (box) {
+      if (!ids.length) { box.innerHTML = '<p class="asi-k-leer">Zurzeit gibt es keine Meldung, die die Szenarien messbar bewegt hat.</p>'; return; }
+      var start = 0, uhr = null, halt = false, dreht = ids.length > ZAHL;
+      function kachel(id, neu) {
+        var m = D.meldungs_texte[id];
+        var w = (m.wirkung || []).slice(0, 2).map(function (x) { return '<span>' + esc(NAME[x[0]] || x[0]) + ' ' + (x[1] > 0 ? '▲ ' : '▼ ') + zahl(Math.abs(x[1])) + ' Pkt.</span>'; }).join('');
+        var href = m.url ? ' href="' + esc(m.url) + '" target="_blank" rel="noopener"' : ' href="/ki-ani-agi-asi/szenario-tree"';
+        return '<a class="asi-kachel' + (neu ? ' neu' : '') + '"' + href + '><span class="asi-k-ober">' + esc(datum(m.zeit)) + (m.quelle ? ' · ' + esc(m.quelle) : '') + '</span>'
+          + '<span class="asi-k-titel">' + esc(m.titel) + '</span>' + (m.kurz ? '<p class="asi-k-kurz">' + esc(m.kurz) + '</p>' : '')
+          + '<span class="asi-k-wirkt">' + w + '</span></a>';
+      }
+      function zeigen(neu) {
+        var html = '';
+        for (var k = 0; k < Math.min(ZAHL, ids.length); k++) html += kachel(ids[(start + k) % ids.length], neu);
+        if (dreht) {
+          html += '<span class="asi-k-takt" aria-hidden="true"><i style="animation-duration:' + TAKT + 'ms"></i></span>';
+          html += '<span class="asi-k-fuss">' + ids.length + ' Meldungen im Wechsel</span>';
+        }
+        box.innerHTML = html;
+      }
+      function planen() { clearTimeout(uhr); if (dreht && !halt) uhr = setTimeout(function () { start = (start + ZAHL) % ids.length; zeigen(true); planen(); }, TAKT); }
+      // Anhalten, solange die Maus darauf liegt: der Balken bleibt stehen, nach dem Verlassen beginnt der Takt neu
+      box.addEventListener('mouseenter', function () { halt = true; box.classList.add('halt'); clearTimeout(uhr); });
+      box.addEventListener('mouseleave', function () { halt = false; box.classList.remove('halt'); zeigen(false); planen(); });
+      zeigen(true); planen();
+    });
+  }
+  if (window.ASI_DATEN) los(window.ASI_DATEN);
+  else document.addEventListener('asi-daten', function (e) { los(e.detail); }, { once: true });
+  document.addEventListener('asi-fehler', function () {
+    document.querySelectorAll('.asi-kacheln').forEach(function (b) { b.innerHTML = '<p class="asi-k-leer">Die Meldungen sind gerade nicht abrufbar.</p>'; });
+  }, { once: true });
+})();
+</script>

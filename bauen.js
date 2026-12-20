@@ -140,6 +140,19 @@ function blogauswahl(artikel, anzahl, schlicht) {
   }).join('') + '</div>';
 }
 
+// Inspiration als Wischleiste (20.12.2026, Veiko: „immer die neuesten zuerst, alle eine einheitliche Größe, und so eine
+// Laufleiste, dass man rüberwischen kann“): <!--blogband--> setzt ALLE Beiträge in der Reihenfolge der Blogübersicht
+// in ein Kartenband (dieselben Pfeile und dasselbe Wischen wie die Themenkarten oben). Jede Karte gleich groß: Bild,
+// Kategorie, Titel, zwei Zeilen Auszug -- der Titel steht nie im Bild, weil manche Beitragsbilder selbst Schrift tragen.
+function blogband(artikel) {
+  const liste = [...artikel].sort((a, b) => (a.kopf.blog.reihe ?? 999) - (b.kopf.blog.reihe ?? 999));
+  return '<div class="kartenband blogband">' + liste.map(a => {
+    const b = a.kopf.blog, bild = b.bild ? `<img src="${esc(b.bild)}" alt="" loading="lazy">` : '';
+    return `<a class="blogkarte" href="${adresse(a.rel)}"><div class="blogkarte-bild">${bild}</div><small>${esc(b.kategorie || 'Inspiration')}</small>` +
+      `<strong>${esc(a.kopf.titel)}</strong><p>${esc(b.auszug || '')}</p></a>`;
+  }).join('') + '</div>';
+}
+
 // Farbe der Textfläche neben Bild oder Video (19.12.2026): gemessen vom WebSpace beim Bau (daten/flaechenfarben.json,
 // webspace.flaechenfarben_schreiben), hier fest in die Seite geschrieben -- so stimmt sie auch dort, wo der Browser
 // keine Pixel lesen darf (abgeschottete Vorschau). Blöcke mit eigenem data-farbe bleiben unberührt.
@@ -174,6 +187,7 @@ function seiteBauen(s, artikel) {
     if (andere.length) inhalt += `\n<section class="abschnitt artikel-mehr"><div class="abschnitt-kopf"><div><h2>Mehr Inspiration</h2></div><a class="mehr" href="/inspiration-blog/">Alle Beiträge</a></div>${blogauswahl(andere, 3, true)}</section>`;
     inhalt = `<article class="artikel">${inhalt}</article>`;
   }
+  inhalt = inhalt.replace(/<!--blogband-->/g, () => blogband(artikel));
   inhalt = inhalt.replace(/<!--blogauswahl(?: (\d+))?-->/g, (m, n) => blogauswahl(artikel, Number(n) || 5));
   if (inhalt.includes('<!--blogliste-->')) inhalt = inhalt.replace('<!--blogliste-->', blogliste(artikel));
   // Interaktive Bausteine liegen in bausteine/<name>.html; in der Seite steht nur
