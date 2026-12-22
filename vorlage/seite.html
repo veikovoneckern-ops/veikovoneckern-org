@@ -302,15 +302,55 @@ window.asiHauptweg = function (d) {
   if (form && !lib) { form.hidden = true; var e = document.querySelector('.kuendigen-ersatz'); if (e) e.hidden = false; }
   var ziel = link ? link.getAttribute('data-pruefen') : (lib ? lib + '/status' : '');
   if (!ziel || !window.fetch) return;
-  var c = window.AbortController ? new AbortController() : null;
-  if (c) setTimeout(function () { c.abort(); }, 3500);
-  fetch(ziel, { mode: 'cors', credentials: 'omit', signal: c && c.signal }).then(function (r) {
-    if (!r.ok) throw 0;
-    if (link) link.hidden = false;
-    offen();
-  }).catch(function () {
-    if (form && lib) { form.hidden = true; var e = document.querySelector('.kuendigen-ersatz'); if (e) e.hidden = false; }
+  var lage = '?';   // '?' noch offen, 'offen' Library antwortet, 'zu' nicht erreichbar
+  function pruefen(ms) {
+    var k = window.AbortController ? new AbortController() : null;
+    if (k) setTimeout(function () { k.abort(); }, ms);
+    return fetch(ziel, { mode: 'cors', credentials: 'omit', cache: 'no-store', signal: k && k.signal })
+      .then(function (r) { if (!r.ok) throw 0; lage = 'offen'; return true; })
+      .catch(function () { lage = 'zu'; return false; });
+  }
+  pruefen(3500).then(function (ok) {
+    if (ok) { if (link) link.hidden = false; offen(); }
+    else if (form && lib) { form.hidden = true; var e = document.querySelector('.kuendigen-ersatz'); if (e) e.hidden = false; }
   });
+  // Anmelden (22.12.2026, Veiko): blockiert das Netzwerk die Anmeldeseite (Firmenfilter), erscheint statt einer
+  // Fehlerseite ein Hinweis, der sagt, dass die Seite ungefährlich ist und die Netzwerk-Einstellungen sie sperren.
+  if (!link || link.hasAttribute('data-vorschau')) return;
+  link.addEventListener('click', function (ev) {
+    if (lage === 'offen' || ev.ctrlKey || ev.metaKey || ev.shiftKey) return;
+    ev.preventDefault();
+    var ziel2 = link.href;
+    pruefen(3000).then(function (ok) { if (ok) location.href = ziel2; else netzHinweis(ziel2); });
+  });
+  function netzHinweis(href) {
+    var alt = document.querySelector('.netz-hinweis'); if (alt) alt.remove();
+    var host = ''; try { host = new URL(href).host; } catch (e) {}
+    var d = document.createElement('div');
+    d.className = 'netz-hinweis';
+    d.innerHTML = '<div class="netz-kasten" role="dialog" aria-modal="true" aria-labelledby="netz-titel">'
+      + '<p class="netz-marke">Kein Grund zur Sorge</p>'
+      + '<h2 id="netz-titel">Ihr Netzwerk blockiert die Anmeldung</h2>'
+      + '<p>Sie wollten die Anmeldeseite von veikovoneckern.org öffnen. <strong>Diese Seite ist völlig ungefährlich</strong> – '
+      + 'sie gehört zu dieser Website und enthält nichts Schädliches.</p>'
+      + '<p>Das Netzwerk, mit dem Ihr Gerät gerade verbunden ist, lässt die Verbindung zu ihr trotzdem nicht zu. '
+      + 'Das kommt vor allem in Firmen- und öffentlichen Netzwerken vor: Deren Einstellungen sperren vorsorglich Adressen, '
+      + 'die sie nicht kennen – auch harmlose. An der Seite selbst liegt es nicht.</p>'
+      + '<p class="netz-was"><strong>So kommen Sie trotzdem hin:</strong> Öffnen Sie die Seite über ein anderes Netzwerk, '
+      + 'zum Beispiel am Smartphone mit mobilen Daten oder zu Hause. Oder bitten Sie Ihre IT, '
+      + (host ? '<code></code>' : 'die Adresse') + ' freizugeben.</p>'
+      + '<div class="netz-knoepfe"><button type="button" class="netz-zu">Verstanden</button>'
+      + '<a class="netz-trotzdem" rel="noopener">Trotzdem versuchen</a></div></div>';
+    if (host) d.querySelector('code').textContent = host;
+    d.querySelector('.netz-trotzdem').href = href;
+    function zu() { d.remove(); document.removeEventListener('keydown', taste); link.focus(); }
+    function taste(e) { if (e.key === 'Escape') zu(); }
+    d.addEventListener('click', function (e) { if (e.target === d) zu(); });
+    d.querySelector('.netz-zu').addEventListener('click', zu);
+    document.addEventListener('keydown', taste);
+    document.body.appendChild(d);
+    d.querySelector('.netz-zu').focus();
+  }
 })();
 // Farbe der Textfläche aus dem Bild daneben (19.12.2026): gemessen wird der Teil des Bildes, der an den Text grenzt
 // (Video: das Vorschaubild), daraus ein dunkler, satter Ton, auf dem weiße Schrift immer gut lesbar bleibt.

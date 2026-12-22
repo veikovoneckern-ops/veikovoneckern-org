@@ -931,3 +931,15 @@ form.kuendigen[hidden], .kuendigen-ersatz[hidden] { display: none; }
   .lf-strahl { display: none; }
   .lf-glut { animation: none; transform: scale(.7); opacity: .6; }
 }
+
+/* Hinweis, wenn das Netzwerk die Anmeldeseite sperrt (22.12.2026, Veiko): beruhigend, nicht wie eine Warnung */
+.netz-hinweis { position: fixed; inset: 0; z-index: 1000; display: grid; place-items: center; padding: var(--rand); background: rgba(10, 12, 20, .45); }
+.netz-kasten { max-width: 520px; width: 100%; background: var(--flaeche); color: var(--text); border-radius: 14px; padding: 30px 30px 24px; box-shadow: 0 24px 60px rgba(0,0,0,.25); }
+.netz-kasten h2 { margin: 0 0 14px; font-size: 22px; line-height: 1.25; }
+.netz-kasten p { margin: 0 0 12px; font-size: 16px; line-height: 1.55; }
+.netz-kasten code { font-size: 14px; padding: 1px 6px; border-radius: 4px; background: var(--grund); border: 1px solid var(--linie); }
+.netz-marke { display: inline-block; font-size: 12.5px !important; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; color: #1f6b3a; background: #e7f5ec; padding: 4px 10px; border-radius: 999px; }
+.netz-was { color: var(--text-leise); }
+.netz-knoepfe { display: flex; flex-wrap: wrap; align-items: center; gap: 18px; margin-top: 20px; }
+.netz-zu { font: inherit; font-size: 15px; font-weight: 600; padding: 10px 22px; border: 0; border-radius: 999px; background: var(--schwarz); color: #fff; cursor: pointer; }
+.netz-trotzdem { font-size: 15px; color: var(--text-leise); }
