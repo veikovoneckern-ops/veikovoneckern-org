@@ -115,9 +115,10 @@ function blogliste(artikel) {
 function aktionen() {
   const knoepfe = (cfg.aktionen || []).filter(a => a && a.text && a.href)
     .map((a, n) => `<a class="pille${a.art === 'blau' ? ' blau' : ''}${n > 0 ? ' nur-breit' : ''}" href="${esc(a.href)}">${esc(a.text)}</a>`).join('');
-  // Anmelden als schlichter Textlink (Veiko, 18.12.: oben darf nichts dominant hervorstechen). Er erscheint erst, wenn der
-  // Library-Dienst antwortet -- in der Vorschau sofort, weil die abgeschottete Vorschau nichts abfragen darf.
-  const konto = LIB ? `<a class="konto-link" href="${esc(LIB)}/konto" data-pruefen="${esc(LIB)}/status"${VORSCHAU ? '' : ' hidden'} aria-label="Anmelden" title="Anmelden"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4.5 21a7.5 7.5 0 0 1 15 0"/></svg></a>` : '';
+  // Anmelden als schlichter Textlink (Veiko, 18.12.: oben darf nichts dominant hervorstechen). Seit 22.12.2026 immer sichtbar
+  // (Veiko): am Firmennotebook erreichte die Abfrage der Library den Dienst nicht, und das Symbol fehlte ganz.
+  // data-vorschau sagt dem Skript, dass es nichts abfragen darf (abgeschottete Vorschau).
+  const konto = LIB ? `<a class="konto-link" href="${esc(LIB)}/konto" data-pruefen="${esc(LIB)}/status"${VORSCHAU ? ' data-vorschau' : ''} aria-label="Anmelden" title="Anmelden"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4.5 21a7.5 7.5 0 0 1 15 0"/></svg></a>` : '';
   return knoepfe + konto;
 }
 function fuss() {
