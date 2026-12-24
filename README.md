@@ -13,6 +13,7 @@ seiten.json       Menü, Name, Mailadresse
 bausteine/        interaktive Bausteine (Fragen, Personen, Lernverfahren …)
 bilder/, schrift/ Bilder, Videos, Schriften Inter und Outfit
 daten/            kleine Daten für Bausteine (asi.json, nachts erneuert)
+sprachen/en/      Wörterbücher für die englische Fassung (sprache.js)
 bauen.js          setzt alles zu fertigen Seiten in _site/ zusammen
 ```
 
@@ -20,6 +21,24 @@ Ein Push auf `main` baut und veröffentlicht automatisch
 (`.github/workflows/pages.yml`). **Öffentlich wird nur, was auf `main` liegt.**
 Änderungen vom Assistenten kommen als eigener Zweig und gehen erst nach
 Veikos Übernahme live.
+
+## Zwei Sprachen
+
+Deutsch liegt an der Wurzel, Englisch unter `/en/…`; oben rechts führt ein Globus auf dieselbe Seite in der anderen
+Sprache. Es gibt **keine zweiten Seitendateien**: `bauen.js` setzt die englische Fassung aus derselben Datei und einem
+Wörterbuch zusammen (`sprachen/en/`, deutsches Textstück → englisches, Technik in `sprache.js`). Aufbau und Bilder sind
+dadurch immer gleich; fehlt eine Übersetzung, steht dort der deutsche Text, und der Bau meldet, wie viele fehlen.
+
+- Im Editor lässt sich jede der beiden Sprachen bearbeiten, die andere wird von selbst nachgezogen.
+- Wer hier von Hand ändert: `node sprache.js offen` zeigt, was fehlt. Ein leerer Wert (`""`) heißt „bleibt wie im
+  Deutschen“ (Namen, Codewörter).
+- Feste Wörter in `bauen.js` laufen über `W('…')` und stehen in `FESTE_WOERTER` (`sprache.js`).
+
+## Neue Seiten erscheinen überall in ihrem Bereich
+
+Zeigt eine Kartenreihe (`kartenband`, `kachelraster`) mindestens drei Seiten desselben Ordners, ergänzt der Bau fehlende
+öffentliche Seiten dieses Ordners am Ende. Bild ist `"bild"` aus dem Kopf, sonst das erste Bild der Seite. Eine Karte von
+Hand geht vor; `"karte": false` im Kopf nimmt eine Seite davon aus.
 
 ## Eine Seite ändern oder anlegen
 

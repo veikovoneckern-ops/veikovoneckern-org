@@ -1,0 +1,14 @@
+{
+ "<b data-spz=\"summe\">0&nbsp;€</b><span>gespendet</span><small>an One Tree Planted</small>": "<b data-spz=\"summe\">0&nbsp;€</b><span>donated</span><small>to One Tree Planted</small>",
+ "<b data-spz=\"anzahl\">0</b><span data-spz=\"wort\">Spenden</span><small>jede einzeln in der Liste unten</small>": "<b data-spz=\"anzahl\">0</b><span data-spz=\"wort\">donations</span><small>each listed individually below</small>",
+ "<b data-spz=\"letzte\">–</b><span>letzte Spende</span><small data-spz=\"stand\">Noch keine Spende eingetragen</small>": "<b data-spz=\"letzte\">–</b><span>latest donation</span><small data-spz=\"stand\">No donations recorded yet</small>",
+ "\\s*(?:€|EUR|Euro)": "",
+ "\\s*B(?:ä|a\\u0308?)um": "",
+ "Spende": "donation",
+ "Spenden": "donations",
+ "an One Tree Planted": "to One Tree Planted",
+ "Von One Tree Planted bestätigt: ": "Confirmed by One Tree Planted: ",
+ " Baum.": " tree.",
+ " Bäume.": " trees.",
+ "DOMContentLoaded": ""
+}

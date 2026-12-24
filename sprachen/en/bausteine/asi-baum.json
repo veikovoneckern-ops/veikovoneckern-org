@@ -1,0 +1,20 @@
+{
+ "ASI Szenario-Tree: Weichen und Szenarien mit ihren aktuellen Wahrscheinlichkeiten": "ASI scenario tree: branches and scenarios with their current probabilities",
+ "Der Szenario-Tree wird geladen …": "Loading the scenario tree …",
+ "<span><b>KI-SZENARIO-TREE</b> · bis ": "<span><b>AI SCENARIO TREE</b> · up to ",
+ "<span class=\"asi-steuer\" role=\"group\" aria-label=\"Ansicht\"><button data-modus=\"weg\"": "<span class=\"asi-steuer\" role=\"group\" aria-label=\"View\"><button data-modus=\"weg\"",
+ ">nach Weg</button>": ">by path</button>",
+ ">nach Wahrscheinlichkeit</button>": ">by probability</button>",
+ "❚❚ Anhalten": "❚❚ Pause",
+ "▶ Verlauf": "▶ History",
+ "Woche bis ": "Week up to ",
+ "Stand ": "As of ",
+ "Woche im Verlauf": "Week in history",
+ "xMidYMid meet": "",
+ " – Erklärung": " – Explanation",
+ "schrift ast-knopf": "",
+ "Heute": "Today",
+ " – Details": "",
+ "Enter": "",
+ "Der aktuelle Stand des Szenario-Trees ist gerade nicht abrufbar.": "The latest state of the scenario tree is currently unavailable."
+}

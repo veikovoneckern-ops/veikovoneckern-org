@@ -45,7 +45,7 @@
     else if (/^tel:/i.test(h)) k = 'telefon';
     else if (a.host && a.host !== location.host) k = /library\./.test(a.host) ? (/newsletter/.test(a.pathname) ? 'newsletter' : 'library') : 'ausgang';
     else if (/\.(pdf|docx?|pptx?|xlsx?|zip|mp3|mp4|m4a)$/i.test(a.pathname)) k = 'download';
-    else if (/^\/termin/.test(a.pathname)) k = 'termin';
+    else if (/^\/(en\/)?termin/.test(a.pathname)) k = 'termin';
     if (k) senden({ a: 'x', id: id, p: location.pathname, k: k, z: a.href || h });
   }, true);
   var videos = {};

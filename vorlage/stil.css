@@ -719,6 +719,11 @@ form.kuendigen[hidden], .kuendigen-ersatz[hidden] { display: none; }
 .konto-link { padding: 8px; border-radius: 999px; }
 .konto-link svg { width: 22px; height: 22px; }
 .konto-link:hover { background: var(--flaeche-2); text-decoration: none; }
+/* Sprachwechsel: Globus und Kürzel, so zurückhaltend wie das Personen-Symbol daneben */
+.sprach-link { display: inline-flex; align-items: center; gap: 6px; padding: 8px; border-radius: 999px; font-size: 13.5px; font-weight: 500; letter-spacing: .06em; color: var(--text); text-decoration: none; opacity: .85; }
+.sprach-link svg { width: 21px; height: 21px; fill: none; stroke: currentColor; stroke-width: 1.5; }
+.sprach-link:hover, .sprach-link:focus-visible { opacity: 1; background: var(--flaeche-2); }
+.sprach-hinweis { font-size: 15px; color: var(--text-leise); }
 /* Neuester Beitrag oben (19.12.2026, Veiko: „muss sich deutlicher vom Rest abheben, aber dezent“): kleine Marke
    „AKTUELL“ mit blauem Strich, darunter mehr Luft und eine feine Linie, bevor die übrigen Beiträge beginnen. */
 .blog-aktuell { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; font-size: 13px; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: var(--blau); }
