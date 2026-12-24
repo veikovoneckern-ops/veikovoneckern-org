@@ -1,17 +1,23 @@
 <!-- Spendenbereich. Knopf und QR-Code (bilder/spenden-qr.svg) gehören zu genau einem Link: ändert er sich,
      muss auch der QR-Code neu erzeugt werden. Von PayPal wird hier nichts geladen. -->
 <style>
-.spp { display: grid; grid-template-columns: 1.5fr 1fr; background: #fff; border: 1px solid #e3e3e6; }
+/* Look des Bereichs: blaues Bergpanorama links, grüner Wald rechts (bilder/klima-wald.jpg), wie das Band darüber (.baumband) */
+.baumband { display: flex; align-items: center; min-height: clamp(170px, 19vw, 270px); padding: 0 clamp(24px, 5vw, 80px); margin-bottom: clamp(36px, 4vw, 60px); background: #0a4f82 center 38%/cover no-repeat; color: #fff; text-decoration: none; }
+.baumband span { font-size: clamp(30px, 4.2vw, 62px); line-height: 1.05; letter-spacing: -.03em; text-shadow: 0 1px 18px rgba(3,34,62,.65); }
+.baumband small { display: block; margin-bottom: 8px; font-size: clamp(16px, 1.5vw, 21px); letter-spacing: 0; }
+.baumband:hover span { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 8px; }
+.baumband:focus-visible, .spp a:focus-visible { outline: 3px solid #0b3bff; outline-offset: 3px; }
+.spp { display: grid; grid-template-columns: 1.5fr 1fr; color: #fff; background: linear-gradient(90deg, rgba(5,55,95,.94) 0, rgba(5,55,95,.86) 46%, rgba(5,55,95,0) 72%), #0a4f82 url('/bilder/klima-wald.jpg') right center/cover no-repeat; }
 .spp-text { padding: clamp(28px, 4vw, 60px); min-width: 0; }
 .spp-text h3 { margin: 0 0 16px; font-size: clamp(28px, 2.8vw, 42px); line-height: 1.12; letter-spacing: -.025em; }
-.spp-text p { margin: 0 0 1em; font-size: 18px; line-height: 1.6; max-width: 52ch; color: #2a2a2e; }
-.spp-knopf { display: inline-block; margin-top: 12px; padding: 16px 30px; border-radius: 999px; background: #0c2f24; color: #fff; font-size: 18px; font-weight: 500; text-decoration: none; }
-.spp-knopf:hover { background: #14503d; }
-.spp-text .spp-klein { margin: 18px 0 0; font-size: 15px; color: #6e6e73; }
-.spp-code { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; padding: clamp(28px, 4vw, 56px); background: #0c2f24; color: #fff; min-width: 0; }
+.spp-text p { margin: 0 0 1em; font-size: 18px; line-height: 1.6; max-width: 50ch; color: rgba(255,255,255,.92); }
+.spp-knopf { display: inline-block; margin-top: 12px; padding: 16px 30px; border-radius: 999px; background: #fff; color: #06375f; font-size: 18px; font-weight: 600; text-decoration: none; }
+.spp-knopf:hover { background: #d9ecf8; }
+.spp-text .spp-klein { margin: 18px 0 0; font-size: 15px; color: rgba(255,255,255,.84); }
+.spp-code { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; padding: clamp(28px, 4vw, 56px); min-width: 0; }
 .spp-code img { width: min(240px, 100%); aspect-ratio: 1; background: #fff; }
-.spp-code span { font-size: 17px; }
-@media (max-width: 760px) { .spp { grid-template-columns: 1fr; } .spp-knopf { display: block; text-align: center; } }
+.spp-code span { font-size: 17px; font-weight: 500; padding: 6px 14px; border-radius: 999px; background: rgba(5,55,95,.88); }
+@media (max-width: 760px) { .spp { grid-template-columns: 1fr; background: linear-gradient(180deg, rgba(5,55,95,.95) 0, rgba(5,55,95,.88) 55%, rgba(5,55,95,0) 78%), #0a4f82 url('/bilder/klima-wald.jpg') 88% bottom/cover no-repeat; } .spp-knopf { display: block; text-align: center; } }
 </style>
 <div class="spp">
   <div class="spp-text">
