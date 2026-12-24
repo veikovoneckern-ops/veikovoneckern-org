@@ -1,0 +1,51 @@
+<!-- Spendenzähler: liest die Liste .spendenliste derselben Seite. Eine Zeile je Spende, z. B.
+     "24.12.2026: 50 € – 50 Bäume". Ohne Baumzahl zählt nur der Betrag. Richtwert: 10 kg CO₂ je Baum und Jahr, 20 Jahre. -->
+<style>
+.spz { display: grid; grid-template-columns: repeat(3, 1fr); background: #0c2f24; color: #fff; }
+.spz > div { padding: clamp(26px, 3.4vw, 48px); min-width: 0; border-right: 1px solid rgba(255,255,255,.18); }
+.spz > div:last-child { border-right: 0; }
+.spz b { display: block; font-weight: 300; font-size: clamp(38px, 4.6vw, 72px); line-height: 1.05; letter-spacing: -.035em; font-variant-numeric: tabular-nums; }
+.spz span { display: block; font-size: 18px; margin-top: 12px; }
+.spz small { display: block; font-size: 14.5px; line-height: 1.5; margin-top: 8px; color: rgba(255,255,255,.76); }
+.spz-stand { margin: 14px 0 0; font-size: 15px; color: #6e6e73; }
+.spendenliste { list-style: none; margin: 0; padding: 0; }
+.spendenliste li { padding: 14px 0; border-top: 1px solid #e3e3e6; font-size: 18px; }
+@media (max-width: 760px) { .spz { grid-template-columns: 1fr; } .spz > div { border-right: 0; border-bottom: 1px solid rgba(255,255,255,.18); } .spz > div:last-child { border-bottom: 0; } }
+</style>
+<div class="spz">
+  <div><b data-spz="summe">0&nbsp;€</b><span>gespendet</span><small>an One Tree Planted</small></div>
+  <div><b data-spz="baeume">0</b><span>Bäume finanziert</span><small>laut Bestätigung der Organisation</small></div>
+  <div><b data-spz="co2">0&nbsp;kg</b><span>CO₂-Aufnahme in 20 Jahren</span><small data-spz="spanne">Geschätzt mit 10&nbsp;kg je Baum und Jahr</small></div>
+</div>
+<p class="spz-stand" data-spz="stand">Noch keine Spende eingetragen.</p>
+<script>
+(function () {
+  var zahl = function (s) {                       // deutsch: 1.250,50
+    return parseFloat(s.replace(/[.\s\u00a0](?=\d{3}(?!\d))/g, '').replace(',', '.')) || 0;
+  };
+  var fmt = function (n, stellen) { return n.toLocaleString('de-DE', { minimumFractionDigits: stellen || 0, maximumFractionDigits: stellen || 0 }); };
+  var menge = function (kg) {
+    return kg < 1000 ? fmt(Math.round(kg)) + '\u00a0kg' : (kg / 1000).toLocaleString('de-DE', { maximumFractionDigits: 1 }) + '\u00a0t';
+  };
+  var Z = '(\\d[\\d.\\u00a0]*(?:,\\d+)?)';
+  function rechnen() {
+    var summe = 0, baeume = 0, anzahl = 0, zuletzt = null;
+    document.querySelectorAll('.spendenliste li').forEach(function (li) {
+      var t = li.textContent, b = t.match(new RegExp(Z + '\\s*(?:€|EUR|Euro)', 'i')), n = t.match(new RegExp(Z + '\\s*B(?:ä|a\\u0308?)um', 'i'));
+      if (!b) return;
+      anzahl++; summe += zahl(b[1]); if (n) baeume += zahl(n[1]);
+      var d = t.match(/(\d{1,2})\.(\d{1,2})\.(\d{4})/);
+      if (d) { var k = d[3] + d[2].padStart(2, '0') + d[1].padStart(2, '0'); if (!zuletzt || k > zuletzt.k) zuletzt = { k: k, t: d[0] }; }
+    });
+    var setze = function (n, t) { document.querySelectorAll('[data-spz="' + n + '"]').forEach(function (e) { e.textContent = t; }); };
+    if (!anzahl) return;
+    setze('summe', fmt(summe, summe % 1 ? 2 : 0) + '\u00a0€');
+    setze('baeume', fmt(baeume));
+    setze('co2', menge(baeume * 200));
+    if (baeume) setze('spanne', 'Geschätzt. Je nach Ort und Waldart ' + menge(baeume * 90) + ' bis ' + menge(baeume * 814));
+    setze('stand', (anzahl === 1 ? 'Eine Spende' : anzahl + ' Spenden') + (zuletzt ? ', zuletzt am ' + zuletzt.t : '') + '.');
+  }
+  // Die Liste steht hinter dem Zähler, deshalb erst nach dem Laden der ganzen Seite rechnen.
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', rechnen); else rechnen();
+})();
+</script>

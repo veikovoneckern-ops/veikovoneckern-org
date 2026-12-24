@@ -1,0 +1,27 @@
+<!-- Spendenbereich. Knopf und QR-Code (bilder/spenden-qr.svg) gehören zu genau einem Link: ändert er sich,
+     muss auch der QR-Code neu erzeugt werden. Von PayPal wird hier nichts geladen. -->
+<style>
+.spp { display: grid; grid-template-columns: 1.5fr 1fr; background: #fff; border: 1px solid #e3e3e6; }
+.spp-text { padding: clamp(28px, 4vw, 60px); min-width: 0; }
+.spp-text h3 { margin: 0 0 16px; font-size: clamp(28px, 2.8vw, 42px); line-height: 1.12; letter-spacing: -.025em; }
+.spp-text p { margin: 0 0 1em; font-size: 18px; line-height: 1.6; max-width: 52ch; color: #2a2a2e; }
+.spp-knopf { display: inline-block; margin-top: 12px; padding: 16px 30px; border-radius: 999px; background: #0c2f24; color: #fff; font-size: 18px; font-weight: 500; text-decoration: none; }
+.spp-knopf:hover { background: #14503d; }
+.spp-text .spp-klein { margin: 18px 0 0; font-size: 15px; color: #6e6e73; }
+.spp-code { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; padding: clamp(28px, 4vw, 56px); background: #0c2f24; color: #fff; min-width: 0; }
+.spp-code img { width: min(240px, 100%); aspect-ratio: 1; background: #fff; }
+.spp-code span { font-size: 17px; }
+@media (max-width: 760px) { .spp { grid-template-columns: 1fr; } .spp-knopf { display: block; text-align: center; } }
+</style>
+<div class="spp">
+  <div class="spp-text">
+    <h3>Diese Website unterstützen</h3>
+    <p>Deine Spende bezahlt zuerst den Betrieb von veikovoneckern.org. Was nach Kosten und Steuern übrig bleibt, spende ich an One Tree Planted.</p>
+    <a class="spp-knopf" href="https://www.paypal.com/ncp/payment/KH4T63BPT8NKJ" target="_blank" rel="noopener">Mit PayPal spenden</a>
+    <p class="spp-klein">Der Knopf öffnet die Seite von PayPal in einem neuen Tab. veikovoneckern.org ist keine gemeinnützige Organisation. Eine Spendenbescheinigung für das Finanzamt kann ich deshalb nicht ausstellen, eine Zahlungsbestätigung bekommst Du auf Wunsch per E-Mail.</p>
+  </div>
+  <div class="spp-code">
+    <img src="/bilder/spenden-qr.svg" width="240" height="240" alt="QR-Code zur PayPal-Seite von veikovoneckern.org">
+    <span>Mit dem Handy scannen</span>
+  </div>
+</div>
