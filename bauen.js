@@ -126,7 +126,7 @@ function aktionen() {
   // Anmelden als schlichter Textlink (Veiko, 18.12.: oben darf nichts dominant hervorstechen). Seit 22.12.2026 immer sichtbar
   // (Veiko): am Firmennotebook erreichte die Abfrage der Library den Dienst nicht, und das Symbol fehlte ganz.
   // data-vorschau sagt dem Skript, dass es nichts abfragen darf (abgeschottete Vorschau).
-  const konto = LIB ? `<a class="konto-link" href="${esc(LIB)}/konto" data-pruefen="${esc(LIB)}/status"${VORSCHAU ? ' data-vorschau' : ''} aria-label="${W('Anmelden')}" title="${W('Anmelden')}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4.5 21a7.5 7.5 0 0 1 15 0"/></svg></a>` : '';
+  const konto = LIB ? `<a class="konto-link" href="${esc(LIB)}/konto?sprache=${SP}" data-pruefen="${esc(LIB)}/status"${VORSCHAU ? ' data-vorschau' : ''} aria-label="${W('Anmelden')}" title="${W('Anmelden')}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4.5 21a7.5 7.5 0 0 1 15 0"/></svg></a>` : '';
   // Sprachwechsel: ein Globus und das Kürzel der ANDEREN Sprache, führt immer auf dieselbe Seite dort.
   return knoepfe + `<a class="sprach-link" href="{{wechsel}}" hreflang="${SP === 'en' ? 'de' : 'en'}" lang="${SP === 'en' ? 'de' : 'en'}" aria-label="${SP === 'en' ? 'Diese Seite auf Deutsch' : 'This page in English'}" title="${SP === 'en' ? 'Auf Deutsch' : 'In English'}"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.6 2.4 3.9 5.2 3.9 8.5s-1.3 6.1-3.9 8.5c-2.6-2.4-3.9-5.2-3.9-8.5s1.3-6.1 3.9-8.5z"/></svg><span>${SP === 'en' ? 'DE' : 'EN'}</span></a>` + konto;
 }
@@ -135,7 +135,7 @@ function fuss() {
   return (cfg.fuss || []).flatMap(sp => (sp.links || []).filter(l => !verborgenFuss.has(l.href))).map(l =>
     `<a href="${esc(l.href)}"${/^https?:/.test(l.href) ? ' target="_blank" rel="noopener"' : ''}>${esc(W(l.text))}</a>`).join('')
     // Newsletter (19.12.2026): nur, wenn die Library antwortet (data-lib-offen, siehe seite.html) -- vorher führte er ins Leere.
-    + (LIB ? `<a href="${esc(LIB)}/" data-lib-offen${VORSCHAU ? '' : ' hidden'}>Library</a><a href="${esc(LIB)}/newsletter" data-lib-offen${VORSCHAU ? '' : ' hidden'}>Newsletter</a>` : '');
+    + (LIB ? `<a href="${esc(LIB)}/?sprache=${SP}" data-lib-offen${VORSCHAU ? '' : ' hidden'}>Library</a><a href="${esc(LIB)}/newsletter?sprache=${SP}" data-lib-offen${VORSCHAU ? '' : ' hidden'}>Newsletter</a>` : '');
 }
 
 // Spotlight auf der Startseite: <!--blogauswahl 5--> setzt die neuesten Beiträge ein (Reihenfolge wie in der
@@ -240,7 +240,8 @@ function seiteBauen(s, artikel) {
       inhalt = `<script>window.ASI_ROH=${roh.replace(/</g, '\\u003c')};</script>\n` + inhalt;
     }
   }
-  inhalt = inhalt.replace(/\{\{library\}\}/g, esc(LIB));
+  // Links in die Library tragen die Sprache der Seite: der Dienst merkt sie sich und antwortet auf Deutsch oder Englisch
+  inhalt = inhalt.replace(/((?:href|action)="\{\{library\}\}\/[a-z\/]*)"/g, `$1?sprache=${SP}"`).replace(/\{\{library\}\}/g, esc(LIB));
   const st = stufe(s.kopf);
   if (VORSCHAU && st !== 'oeffentlich') {
     inhalt = `<div style="position:sticky;top:0;z-index:50;background:#7a4b00;color:#fff;font:600 14px/1.4 system-ui,sans-serif;padding:8px 16px;text-align:center">${HINWEIS[st]}</div>\n` + inhalt;
