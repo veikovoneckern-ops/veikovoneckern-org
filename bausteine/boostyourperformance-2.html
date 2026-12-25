@@ -36,9 +36,9 @@
   -webkit-font-smoothing:antialiased;
   box-sizing:border-box;
   width:100%;
-  max-width:var(--maxw);
-  margin:0 auto;            /* zentriert; KEIN Außen-Padding -> kein weißer Rand */
-  padding:0;
+  max-width:calc(var(--maxw) + 2 * var(--rand, 24px));
+  margin:0 auto;
+  padding:0 var(--rand, 24px);   /* derselbe Seitenrand wie überall: ohne ihn klebte der Block in schmaleren Fenstern am Rand */
   background:transparent;   /* übernimmt den Hintergrund der Seite */
 }
 /* Reset NUR für Elemente innerhalb der Komponente */
@@ -129,7 +129,7 @@
 .kwf .panel-inner{padding:26px 28px 28px 34px}
 .kwf .p-top{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:6px}
 .kwf .p-step{
-  font-size:.72rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase;
+  font-size:.76rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;
   color:#fff;background:var(--grad);padding:5px 12px;border-radius:100px;
 }
 .kwf .p-title{
@@ -230,14 +230,14 @@
 .kwf .back .bnum{width:26px;height:26px;border-radius:8px;background:rgba(255,255,255,.2);display:grid;place-items:center;font-size:.85rem;flex:none}
 .kwf .back p{font-size:.9rem;color:rgba(255,255,255,.92);margin-bottom:10px}
 .kwf .back .apply{border-top:1px solid rgba(255,255,255,.28);padding-top:10px;margin-top:auto}
-.kwf .back .apply .lbl{font-size:.68rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:rgba(255,255,255,.72);display:block;margin-bottom:4px}
+.kwf .back .apply .lbl{font-size:.75rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:rgba(255,255,255,.72);display:block;margin-bottom:4px}
 .kwf .back .apply p{font-size:.88rem;margin:0;color:#fff}
 
 .kwf .reveal{opacity:0;transform:translateY(18px)}
 .kwf .reveal.in{opacity:1;transform:none;transition:opacity .6s ease,transform .6s cubic-bezier(.2,.8,.2,1)}
 
-@media(max-width:880px){
-  .kwf .grid{grid-template-columns:repeat(2,1fr)}
+@media(max-width:1100px){.kwf .grid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:760px){
   .kwf .p-grid{grid-template-columns:1fr}
 }
 @media(max-width:560px){

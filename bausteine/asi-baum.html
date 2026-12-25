@@ -73,11 +73,15 @@
     dRoh.szenarien.forEach(function (s) { ordnung[s.id] = s.p || 0; });
     // schmal = hoher, schmaler Kasten (Telefon, eigene Seite): Baum senkrecht gestreckt. klein = wenig Platz in der
     // Breite: Zustands- und Kurzsätze fallen weg, die Schrift der Szenarien wird größer, damit sie lesbar bleibt.
-    var klein = box.clientWidth < 560, schmal = klein && box.clientWidth / Math.max(1, box.clientHeight) < .9;
+    // Auch ein flacher Kasten (Bühne im schmalen Fenster) ist klein: dort zählt die Höhe.
+    var klein = box.clientWidth < 560 || box.clientHeight < 440, schmal = klein && box.clientWidth / Math.max(1, box.clientHeight) < .9;
     // Breite der Zeichenfläche nach dem Seitenverhältnis des Kastens: so bleibt die Schrift in der Bühne (halbe Breite)
     // genauso groß wie auf der ASI-Seite (volle Breite), statt mitzuschrumpfen.
-    var H = schmal ? 1120 : 780, oben = schmal ? 70 : 70, unten = 30;
-    var W = schmal ? 1000 : Math.max(880, Math.min(1500, Math.round(H * box.clientWidth / Math.max(1, box.clientHeight))));
+    var H = schmal ? Math.max(960, Math.round(640 * box.clientHeight / box.clientWidth)) : 780, oben = klein ? Math.max(70, 30 * H / Math.max(1, box.clientHeight)) : 70, unten = 30;
+    var W = schmal ? 640 : Math.max(880, Math.min(1500, Math.round(H * box.clientWidth / Math.max(1, box.clientHeight))));
+    // Schrift der Szenarien, wenn wenig Platz ist: auf dem Bildschirm mindestens gut 10 Punkt (25.12.2026, vorher rund 7).
+    // Im hohen, schmalen Kasten stehen Wert und Name untereinander, damit dem Baum daneben Breite bleibt.
+    var fs = schmal ? 24 : Math.max(24, Math.min(40, 10.5 * H / Math.max(1, box.clientHeight)));
     box.innerHTML = '';
     var kz = document.createElement('div'); kz.className = 'kopfzeile';
     var tag = new Date(d.zeit * 1000).toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric' });
@@ -130,7 +134,7 @@
     var mitTop = {}; (function mark(n) { var t = n.blatt ? !!top[n.blatt.id] : n.kinder.map(mark).some(Boolean); mitTop[n.k] = t; return t; })(wurzel);
     var abst = (H - oben - unten) / blaetter.length;
     blaetter.forEach(function (b, i) { b.y = oben + abst * (i + .5); });
-    var maxT = 4, xBlatt = schmal ? 470 : W - (klein ? 470 : 410);
+    var maxT = 4, xBlatt = schmal ? 215 : W - (klein ? fs * 22.5 : 410);
     var spalte = function (t) { return 40 + t * ((xBlatt - 40) / (maxT + 1)); };
     (function lage(n) { n.kinder.forEach(lage); if (!n.blatt) n.y = n.kinder.reduce(function (a, c) { return a + c.y; }, 0) / n.kinder.length; n.x = n.blatt ? xBlatt : spalte(n.tiefe); })(wurzel);
     // Im Verlauf: Weichen stehen (oben gerechnet), die Szenarien bekommen den Platz ihres Rangs in dieser Woche.
@@ -185,13 +189,13 @@
     blaetter.forEach(function (b, i) {
       var s = b.blatt, f = TON[s.ton] || '#fff', g = el('g', { 'class': 'blatt', 'data-id': s.id, role: 'button', tabindex: '0', 'aria-label': s.name + ', ' + pz(s.p) + ' – Details' });
       // ganze Zeile anklickbar (19.12.2026): öffnet die Details des Szenarios
-      g.appendChild(el('rect', { x: b.x - 10, y: b.y - (klein ? 22 : 18), width: W - b.x, height: klein ? 44 : 40, fill: 'transparent', 'class': 'treffer' })); g.style.setProperty('--v', (1 + i * .06) + 's');
+      g.appendChild(el('rect', { x: b.x - 10, y: b.y - (schmal ? 36 : klein ? 22 : 18), width: W - b.x, height: schmal ? 72 : klein ? 44 : 40, fill: 'transparent', 'class': 'treffer' })); g.style.setProperty('--v', (1 + i * .06) + 's');
       var rang = top[s.id], blass = rang ? 1 : .62;
       g.appendChild(el('circle', { cx: b.x, cy: b.y, r: rang ? 7 : 5, fill: f }));
       if (rang) g.appendChild(el('circle', { cx: b.x, cy: b.y, r: 11, fill: 'none', stroke: f, 'stroke-opacity': .5 }));
-      g.appendChild(el('rect', { x: b.x + 14, y: b.y + (klein ? 12 : 26), height: rang ? 3.5 : 2.5, rx: 1.2, width: Math.max(4, (s.p / maxP) * (W - b.x - 40)), fill: f, opacity: rang ? .8 : .35 }));
-      g.appendChild(el('text', { x: b.x + 14, y: b.y + 1, fill: '#fff', 'fill-opacity': blass, 'font-size': klein ? 24 : 17, 'font-weight': rang ? 700 : 500 }, pz(s.p)));
-      var name = el('text', { x: b.x + (klein ? 104 : 84), y: b.y + 1, fill: '#fff', 'fill-opacity': blass, 'font-size': klein ? 24 : 16.5, 'font-weight': rang ? 700 : 400 }, (rang ? rang + '. ' : '') + s.name.replace(/:.*$/, ''));
+      g.appendChild(el('rect', { x: b.x + 14, y: b.y + (schmal ? 30 : klein ? fs / 2 : 26), height: rang ? 3.5 : 2.5, rx: 1.2, width: Math.max(4, (s.p / maxP) * (W - b.x - 40)), fill: f, opacity: rang ? .8 : .35 }));
+      g.appendChild(el('text', { x: b.x + (schmal ? 20 : 14), y: b.y + (schmal ? -8 : 1), fill: '#fff', 'fill-opacity': blass, 'font-size': klein ? fs : 17, 'font-weight': rang ? 700 : 500 }, pz(s.p)));
+      var name = el('text', { x: b.x + (schmal ? 20 : klein ? fs * 4.7 : 84), y: b.y + (schmal ? 20 : 1), fill: '#fff', 'fill-opacity': blass, 'font-size': klein ? fs : 16.5, 'font-weight': rang ? 700 : 400 }, (rang ? rang + '. ' : '') + s.name.replace(/:.*$/, ''));
       g.appendChild(name);
       if (!klein) g.appendChild(el('text', { x: b.x + 84, y: b.y + 19, fill: 'rgba(219,229,255,.6)', 'font-size': 13, 'class': 'satz' }, s.satz));
       // (satz ohne Schattenrand: dort liegt kein Ast darunter, der Rand machte die Schrift nur unscharf)

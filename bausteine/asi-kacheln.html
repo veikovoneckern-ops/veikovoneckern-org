@@ -25,12 +25,13 @@
 @keyframes asi-k-takt { to { transform: scaleX(1); } }
 .asi-k-fuss { grid-column: 1 / -1; display: flex; justify-content: flex-end; font-size: 13px; color: var(--text-leise); font-variant-numeric: tabular-nums; }
 @media (prefers-reduced-motion: reduce) { .asi-kachel.neu { animation: none; } .asi-k-takt { display: none; } }
-@media (max-width: 800px) {
-  .asi-kacheln { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: 84%; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; }
+@media (max-width: 900px) {
+  .asi-kacheln { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: calc((100% - 20px) / 2); overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; }
   .asi-kacheln::-webkit-scrollbar { display: none; }
   .asi-kachel { scroll-snap-align: start; }
   .asi-k-fuss { display: none; }
 }
+@media (max-width: 600px) { .asi-kacheln { grid-auto-columns: 86%; gap: 14px; } }
 </style>
 <script>
 (function () {

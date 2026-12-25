@@ -31,7 +31,7 @@
   --linie: #e3e3e6;
   --akzent: var(--blau);
   --band: #111111;
-  --breite: 1320px;
+  --breite: clamp(1320px, 78vw, 1760px);   /* wächst auf großen Bildschirmen mit, statt links und rechts leer zu bleiben */
   --rand: clamp(16px, 3.4vw, 64px);
   --kopfhoehe: 76px;
   --weich: cubic-bezier(.2, .7, .2, 1);
@@ -115,14 +115,16 @@ p { margin: 0 0 1em; }
 
 /* ---------- Bühne (wechselnde Folien oben auf der Startseite) ---------- */
 .buehne { position: relative; margin: 0 var(--rand); }
-.buehne-flaeche { position: relative; height: clamp(520px, 74vh, 720px); overflow: hidden; background: var(--blau); }
+/* Alle Folien liegen in derselben Rasterzelle: die Bühne ist mindestens so hoch wie angegeben und wächst mit dem längsten
+   Text -- in niedrigen Fenstern schob sich der Link sonst unter die Steuerung. */
+.buehne-flaeche { position: relative; display: grid; min-height: clamp(440px, 74vh, max(720px, 36vw)); overflow: hidden; background: var(--blau); }
 .folie {
-  position: absolute; inset: 0; display: grid; grid-template-columns: 1fr 1fr;
+  position: relative; grid-area: 1 / 1; min-width: 0; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   opacity: 0; visibility: hidden; transition: opacity .9s var(--weich), visibility .9s;
 }
 .folie.aktiv { opacity: 1; visibility: visible; z-index: 1; }
 .folie-text {
-  position: relative; display: flex; flex-direction: column; justify-content: space-between;
+  position: relative; display: flex; flex-direction: column; justify-content: space-between; gap: 20px;
   padding: clamp(28px, 3.4vw, 52px) clamp(24px, 3vw, 48px) clamp(28px, 3vw, 46px);
   background: var(--flaechenfarbe, var(--blau)); color: #fff; overflow: hidden; transition: background-color 1.2s var(--weich);
 }
@@ -136,7 +138,7 @@ p { margin: 0 0 1em; }
 .folie-medium::before, .thema-buehne > div:last-child::before { content: ""; position: absolute; z-index: 1; inset: 0 auto 0 0; width: 22%;
   background: linear-gradient(to right, var(--flaechenfarbe, var(--blau)), transparent); pointer-events: none; transition: background 1.2s var(--weich); }
 .folie-text h1, .folie-text h2 {
-  margin: 0; font-size: clamp(36px, 4.1vw, 68px); line-height: 1.07; font-weight: 400; letter-spacing: -.03em; max-width: 15ch;
+  margin: 0; font-size: clamp(36px, 4.1vw, max(68px, 3.3vw)); line-height: 1.07; font-weight: 400; letter-spacing: -.03em; max-width: 15ch;
 }
 .folie-text .folie-ober { font-size: 14px; letter-spacing: .08em; text-transform: uppercase; opacity: .78; margin: 0 0 18px; }
 .folie-text .folie-unter { font-size: clamp(17px, 1.35vw, 21px); line-height: 1.45; opacity: .86; max-width: 34ch; margin: 22px 0 0; }
@@ -193,6 +195,7 @@ p { margin: 0 0 1em; }
 /* ---------- Abschnitte nach WEF-Muster: großer Kopf, graue Unterzeile, Link rechts ---------- */
 .abschnitt { max-width: var(--breite); margin: 0 auto; padding: clamp(56px, 7vw, 104px) var(--rand) 0; }
 .abschnitt-kopf { display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; margin-bottom: 30px; }
+.abschnitt-kopf > div { min-width: 0; max-width: 100%; }
 .abschnitt-kopf h2 { margin: 0; font-size: clamp(34px, 3.8vw, 56px); letter-spacing: -.03em; }
 .abschnitt-kopf p { margin: 6px 0 0; font-size: clamp(20px, 1.9vw, 28px); line-height: 1.3; color: var(--text-hauch); letter-spacing: -.015em; max-width: 42ch; }
 .mehr { display: inline-flex; align-items: center; gap: 10px; font-size: 16px; text-decoration: none; white-space: nowrap; padding-bottom: 6px; }
@@ -208,34 +211,54 @@ p { margin: 0 0 1em; }
   border: 0; background: none; font: inherit; font-size: clamp(16px, 1.5vw, 20px); padding: 9px 20px; border-radius: 999px;
   cursor: pointer; color: var(--text); transition: background .25s, color .25s;
 }
+@media (max-width: 520px) {   /* eine wischbare Zeile statt drei Zeilen in einer aufgeblähten Pille */
+  .reiter-knoepfe { display: flex; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+  .reiter-knoepfe::-webkit-scrollbar { display: none; }
+  .reiter-knoepfe button { flex: none; padding: 9px 15px; font-size: 15px; white-space: nowrap; }
+}
 .reiter-knoepfe button[aria-selected="true"] { background: var(--schwarz); color: #fff; }
 .reiter-teil { animation: einblenden .6s var(--weich); }
 .reiter-teil[hidden] { display: none; }
 @keyframes einblenden { from { opacity: 0; transform: translateY(14px); } }
 
-/* Kartenband: waagerecht wischbar, große Bildkarten mit Text unten links */
+/* Kartenband: waagerecht wischbar, Bildkarten mit Text unten links.
+   Kacheln (25.12.2026, Veiko: „riesig, aber der Inhalt ist nicht gut zu sehen, da nur ein Ausschnitt sichtbar“): immer
+   Querformat wie die Bilder selbst, und die Zahl nebeneinander folgt dem Fenster -- 1, 2, 3, auf sehr breiten 4. Vorher
+   war die Karte hochkant und unter 900 Punkt 78 % breit, also bis 700 Punkt hoch mit halbem Bild. */
 .kartenband {
-  display: grid; grid-auto-flow: column; grid-auto-columns: minmax(280px, calc((100% - 40px) / 3));
+  --spalten: 3;
+  display: grid; grid-auto-flow: column; grid-auto-columns: calc((100% - 20px * (var(--spalten) - 1)) / var(--spalten));
   gap: 20px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; padding-bottom: 4px;
 }
 .kartenband::-webkit-scrollbar { display: none; }
 .bildkarte {
-  position: relative; display: block; aspect-ratio: 4 / 4.6; overflow: hidden; scroll-snap-align: start;
+  position: relative; display: block; min-width: 0; aspect-ratio: 4 / 3; overflow: hidden; scroll-snap-align: start;
   text-decoration: none; color: #fff; background: var(--blau-tief);
 }
 .bildkarte img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: transform 1.2s var(--weich); }
 .bildkarte::after { content: ""; position: absolute; inset: 0; background: linear-gradient(to top, rgba(4,10,40,.82), rgba(4,10,40,.05) 55%); }
 @media (hover: hover) { .bildkarte:hover img { transform: scale(1.06); } }
-.bildkarte span { position: absolute; z-index: 1; left: 24px; right: 24px; bottom: 22px; font-size: clamp(22px, 2vw, 30px); line-height: 1.15; letter-spacing: -.02em; }
+.bildkarte span { position: absolute; z-index: 1; left: 24px; right: 24px; bottom: 20px; font-size: clamp(20px, 1.6vw, 28px); line-height: 1.15; overflow-wrap: break-word; letter-spacing: -.02em; }
 .bildkarte small { display: block; font-size: 14px; letter-spacing: .02em; opacity: .8; margin-bottom: 8px; }
-.ueber-raster { display: grid; grid-template-columns: minmax(280px, 5fr) 7fr; gap: clamp(28px, 4vw, 64px); align-items: center; }
+.ueber-raster { display: grid; grid-template-columns: minmax(260px, 5fr) minmax(0, 7fr); gap: clamp(28px, 4vw, 64px); align-items: center; }
 /* Avatar auf „Über“ (19.12.2026, wie auf der Startseite): ganz zeigen statt zuschneiden -- bei cover lag der Kopf an der
    Oberkante, weil er schon in der Aufnahme fast oben beginnt. Unten aufgesetzt, oben Luft, Weiß wie der Grund der Aufnahme. */
-.ueber-video { background: #fff; aspect-ratio: 4 / 4.6; max-width: 460px; overflow: hidden; display: flex; align-items: flex-end; justify-content: center; }
+.ueber-video { background: #fff; aspect-ratio: 4 / 4.6; width: 100%; max-width: min(460px, 68svh); overflow: hidden; display: flex; align-items: flex-end; justify-content: center; }
 .ueber-video video { display: block; height: 90%; width: auto; max-width: 100%; object-fit: contain; object-position: center bottom; }
 .ueber h1 { margin: 6px 0 0; }
-@media (max-width: 900px) { .ueber-raster { grid-template-columns: 1fr; } }
-.kachelraster { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 20px; }
+@media (max-width: 700px) { .ueber-raster { grid-template-columns: 1fr; } }
+/* Kachelraster: drei, zwei oder eine Spalte. Bleibt am Ende eine Lücke, werden die erste und/oder letzte Kachel doppelt
+   breit -- so ist jede Reihe voll, auch wenn eine neue Seite dazukommt. */
+.kachelraster { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
+@media (min-width: 901px) {
+  .kachelraster > :first-child:nth-last-child(3n+1):not(:last-child), .kachelraster > :first-child:nth-last-child(3n+2),
+  .kachelraster > :last-child:nth-child(3n+1):not(:first-child) { grid-column: span 2; aspect-ratio: auto; }
+}
+@media (min-width: 521px) and (max-width: 900px) {
+  .kachelraster { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .kachelraster > :last-child:nth-child(odd) { grid-column: span 2; aspect-ratio: 8 / 3; }
+}
+@media (max-width: 520px) { .kachelraster { grid-template-columns: minmax(0, 1fr); } }
 /* Sinn und Zweck unter „Worum es geht“ (20.12.2026): ein Satz, drei Wege, dann die drei Felder */
 .zweck-satz { font-size: clamp(22px, 2.2vw, 32px); line-height: 1.25; letter-spacing: -.02em; margin: 0 0 36px; }
 /* Auf der Startseite laufen die Leitsätze über die ganze Breite, bündig mit Linien und Kacheln (Veiko, 20.12.2026) */
@@ -256,7 +279,7 @@ p { margin: 0 0 1em; }
 .monitor-knopf { flex: none; }
 .start-fazit { font-size: clamp(17px, 1.35vw, 20px); line-height: 1.6; color: var(--text); margin: -8px 0 6px; max-width: none; }
 /* Inspiration als Wischleiste: alle Karten gleich groß, Bild oben, Text darunter */
-.kartenband.blogleiste { grid-auto-columns: minmax(240px, calc((100% - 60px) / 4)); }
+.kartenband.blogleiste { --spalten: 4; }
 .blogkarte { display: flex; flex-direction: column; min-width: 0; scroll-snap-align: start; text-decoration: none; color: inherit; }
 .blogkarte-bild { aspect-ratio: 16 / 10; overflow: hidden; background: var(--flaeche-2); margin-bottom: 14px; }
 .blogkarte-bild img { width: 100%; height: 100%; object-fit: cover; transition: transform 1.2s var(--weich); }
@@ -265,8 +288,10 @@ p { margin: 0 0 1em; }
 .blogkarte strong { font-weight: 400; font-size: 20px; line-height: 1.25; letter-spacing: -.015em; min-height: 3.75em; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
 .blogkarte:hover strong { color: var(--blau); }
 .blogkarte p { margin: 8px 0 0; font-size: 15px; line-height: 1.5; color: var(--text-leise); min-height: 3em; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-@media (max-width: 1100px) { .kartenband.blogleiste { grid-auto-columns: calc((100% - 20px) / 2); } }
-@media (max-width: 600px) { .kartenband.blogleiste { grid-auto-columns: 82%; } }
+@media (min-width: 1800px) { .kartenband { --spalten: 4; } .kartenband.blogleiste { --spalten: 5; } }
+@media (max-width: 1100px) { .kartenband.blogleiste { --spalten: 3; } }
+@media (max-width: 900px) { .kartenband, .kartenband.blogleiste { --spalten: 2; } }
+@media (max-width: 520px) { .kartenband, .kartenband.blogleiste { grid-auto-columns: 86%; gap: 14px; } }
 .band-steuer { display: flex; align-items: center; gap: 10px; justify-content: flex-end; margin-top: 18px; }
 .band-lauf { flex: 1; position: relative; height: 22px; margin-right: 14px; cursor: pointer; touch-action: none; }
 .band-lauf::before { content: ""; position: absolute; left: 0; right: 0; top: 10px; height: 2px; background: var(--linie); border-radius: 2px; }
@@ -316,7 +341,7 @@ p { margin: 0 0 1em; }
 .zahlen > div { padding: 28px 28px 8px 0; border-right: 1px solid var(--linie); }
 .zahlen > div:last-child { border-right: 0; }
 .zahlen > div + div { padding-left: 28px; }
-.zahlen b { display: block; font-weight: 300; font-size: clamp(48px, 5.4vw, 84px); line-height: 1; letter-spacing: -.04em; color: var(--blau); }
+.zahlen b { display: block; font-weight: 300; font-size: clamp(38px, 5.4vw, 84px); line-height: 1; letter-spacing: -.04em; color: var(--blau); }
 .zahlen b span { display: inline; font-size: inherit; margin: 0; }
 .zahlen > div > span { display: block; font-size: 17px; margin-top: 12px; }
 .zahlen small { display: block; font-size: 14px; color: var(--text-leise); margin-top: 6px; line-height: 1.45; }
@@ -352,7 +377,8 @@ p { margin: 0 0 1em; }
 .band {
   position: relative; overflow: hidden;
   display: flex; align-items: flex-end;
-  min-height: max(var(--h, 260px), 300px);
+  /* --h ist das Maß am üblichen Rechner: niedriges Fenster → flacher, sehr breites → höher, sonst bliebe nur ein Streifen */
+  min-height: max(min(var(--h, 260px), 68svh), 300px, min(23vw, 60svh));
   margin: 0 var(--rand);
   background-color: var(--blau-tief);
   color: #fff; padding: 48px 0 44px;
@@ -514,23 +540,22 @@ p { margin: 0 0 1em; }
   .menu-offen { overflow: hidden; }
 }
 @media (max-width: 900px) {
-  .folie { grid-template-columns: 1fr; grid-template-rows: 40% 60%; }
-  .folie-text h1, .folie-text h2 { font-size: clamp(28px, 7.6vw, 44px); max-width: none; }
+  /* Bild so hoch, dass ein Querformat (16:9) fast ganz zu sehen ist, höchstens knapp das halbe Fenster */
+  .folie { grid-template-columns: minmax(0, 1fr); grid-template-rows: clamp(200px, 49vw, 46svh) 1fr; }
+  .folie-text h1, .folie-text h2 { font-size: clamp(28px, 2.4vw + 20px, 40px); max-width: none; }
   .folie-text .folie-ober { font-size: 12px; margin-bottom: 10px; }
-  .folie-text .folie-unter { font-size: 16px; margin-top: 12px; }
+  .folie-text .folie-unter { font-size: 16px; margin-top: 12px; max-width: 60ch; }
   .buehne-titel { display: none; }
   .buehne-leiste { padding: 14px var(--rand) 0; }
   .folie-medium { order: -1; }
   .folie-medium::before { inset: auto 0 0 0; width: auto; height: 26%; background: linear-gradient(to top, var(--flaechenfarbe, var(--blau)), transparent); }
-  .buehne-flaeche { height: min(860px, calc(100svh - var(--kopfhoehe) - 70px)); min-height: 560px; }
-  .kartenband { grid-auto-columns: 78%; }
+  .buehne-flaeche { min-height: min(860px, calc(100svh - var(--kopfhoehe) - 70px)); }
   .spot { grid-template-columns: 1fr 1fr; }
   .spot a, .spot a.gross { grid-column: span 1; }
   .spot a.gross:first-child { grid-column: 1 / -1; }
   .thema-buehne, .thema-liste { grid-template-columns: 1fr; }
   .thema-buehne > div:last-child { min-height: 240px; }
-  .zahlen { grid-template-columns: 1fr; }
-  .zahlen > div, .zahlen > div + div { border-right: 0; border-bottom: 1px solid var(--linie); padding: 22px 0; }
+  .zahlen > div { padding-right: 16px; } .zahlen > div + div { padding-left: 18px; }
   .aufruf-innen { grid-template-columns: 1fr; }
   .aufruf .pille { justify-self: start; }
   .fuss-innen { grid-template-columns: 1fr 1fr; }
@@ -544,9 +569,9 @@ p { margin: 0 0 1em; }
   .aktionen .pille { height: 40px; padding: 0 16px; font-size: 14.5px; }
   .aktionen .pille.nur-breit { display: none; }
   .buehne, .band { margin: 0; }
-  .spot { grid-template-columns: 1fr; }
+  .zahlen { grid-template-columns: 1fr; }
+  .zahlen > div, .zahlen > div + div { border-right: 0; border-bottom: 1px solid var(--linie); padding: 22px 0; }
   .thema-liste a { grid-template-columns: 112px 1fr; }
-  .blogliste { grid-template-columns: 1fr; }
   .abschnitt-kopf { flex-direction: column; align-items: flex-start; }
   .fuss-innen { grid-template-columns: 1fr; }
   .knopf { width: 100%; }
@@ -786,15 +811,14 @@ form.kuendigen[hidden], .kuendigen-ersatz[hidden] { display: none; }
    schmaler (1 : 1,2). Das Video ist 94 % hoch, also 75,2 % der Feldhöhe breit (Seitenverhältnis 864:1080); der freie
    Platz daneben wird zu 55 % links gegeben -- so steht der Kopf knapp rechts der Feldmitte. Reicht der Platz nicht
    (kleiner Laptop, Tablet), rückt das Video von selbst wieder an die Textfläche (max(0px, …)). */
-.folie:has(.folie-avatar) { grid-template-columns: 1fr 1.2fr; }
+.folie:has(.folie-avatar) { grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); }
 .folie-medium.folie-avatar { container-type: size; }
 .folie-medium.folie-avatar > video, .folie.aktiv .folie-medium.folie-avatar > video {
   inset: auto auto 0 max(0px, calc((100cqw - 75.2cqh) * .55)); height: 94%; width: auto; max-width: none;
   object-fit: contain; object-position: left bottom; transform: none; transition: none; }
 .folie-medium.folie-avatar .ton-knopf { z-index: 3; }
 @media (max-width: 900px) {
-  .folie:has(.folie-avatar) { grid-template-rows: 48% 52%; }
-  .folie:has(.folie-avatar) { grid-template-columns: 1fr; }
+  .folie:has(.folie-avatar) { grid-template-columns: minmax(0, 1fr); }
   .folie-medium.folie-avatar > video, .folie.aktiv .folie-medium.folie-avatar > video { left: 0; transform: none; height: 92%; }
 }
 
@@ -863,7 +887,7 @@ form.kuendigen[hidden], .kuendigen-ersatz[hidden] { display: none; }
 .al-raster p { margin: 0; font-size: 16px; line-height: 1.55; color: var(--text-leise); }
 .al-raster.vier { grid-template-columns: repeat(4, 1fr); }
 
-.al-befunde { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
+.al-befunde { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; }
 .al-befunde article { display: flex; flex-direction: column; background: var(--flaeche-2); padding: 28px; min-width: 0; }
 .al-befunde small { font-size: 13.5px; color: var(--text-leise); }
 .al-befunde h3 { margin: 10px 0 10px; font-size: 22px; font-weight: 500; letter-spacing: -.015em; line-height: 1.2; }
@@ -889,12 +913,11 @@ form.kuendigen[hidden], .kuendigen-ersatz[hidden] { display: none; }
 .al-klein { font-size: 14px; color: var(--text-leise); line-height: 1.5; margin: 14px 0 0; }
 .al-schluss .leitsatz { max-width: 40ch; margin-bottom: 36px; }
 
-@media (max-width: 1000px) {
-  .al-raster, .al-raster.vier, .al-befunde, .al-wege { grid-template-columns: 1fr 1fr; }
-}
+@media (max-width: 1180px) { .al-raster.vier { grid-template-columns: 1fr 1fr; } }   /* vier Spalten erst, wenn „Rahmenbedingungen“ hineinpasst */
+@media (max-width: 1000px) { .al-zwei, .al-gesetze { gap: 24px 36px; } .al-befunde, .al-wege, .al-regeln { gap: 28px 22px; } .al-befunde article, .al-raster > div { padding: 22px 20px; } }
 @media (max-width: 760px) {
   .al-zwei, .al-gesetze, .al-regeln { grid-template-columns: 1fr; }
-  .al-raster, .al-raster.vier, .al-befunde, .al-wege { grid-template-columns: 1fr; }
+  .al-raster, .al-befunde, .al-wege { grid-template-columns: 1fr; }
   .al-drei { grid-template-columns: 1fr; }
   .al-drei > div, .al-drei > div + div { border-right: 0; border-bottom: 1px solid var(--linie); padding: 22px 0; }
   .al-zeit::before { left: 5px; }
@@ -959,3 +982,18 @@ form.kuendigen[hidden], .kuendigen-ersatz[hidden] { display: none; }
 .netz-knoepfe { display: flex; flex-wrap: wrap; align-items: center; gap: 18px; margin-top: 20px; }
 .netz-zu { font: inherit; font-size: 15px; font-weight: 600; padding: 10px 22px; border: 0; border-radius: 999px; background: var(--schwarz); color: #fff; cursor: pointer; }
 .netz-trotzdem { font-size: 15px; color: var(--text-leise); }
+
+/* ---------- Fenstergrößen, Rest (25.12.2026) ---------- */
+@media (max-width: 520px) {
+  .spot, .spot a.gross:first-child, .blogliste { grid-template-columns: minmax(0, 1fr); }
+  .spot a, .spot a.gross:first-child { grid-column: auto; }
+  .al-raster.vier { grid-template-columns: 1fr; }
+}
+/* Lange deutsche Wörter trennen, statt die Seite breiter zu machen */
+@media (max-width: 900px) {
+  h1, h2, h3, h4, .leitsatz, .fliess p, .fliess li, .bildkarte span, .blogkarte strong { overflow-wrap: break-word; hyphens: auto; }
+  .folie-text h1, .folie-text h2 { hyphens: manual; }
+}
+.fliess table { display: block; max-width: 100%; overflow-x: auto; }
+/* Endet eine Seite ohne Aufruf-Band, bleibt Luft vor der Fußzeile (sonst stießen Kacheln direkt daran) */
+main > .abschnitt:last-of-type:not(.monitor-erklaer):not(:has(~ *:not(script):not(style))), main > .baustein:last-child, main > .kwf:last-of-type { padding-bottom: clamp(48px, 6vw, 88px); }
