@@ -126,7 +126,7 @@ function aktionen() {
   // Anmelden als schlichter Textlink (Veiko, 18.12.: oben darf nichts dominant hervorstechen). Seit 22.12.2026 immer sichtbar
   // (Veiko): am Firmennotebook erreichte die Abfrage der Library den Dienst nicht, und das Symbol fehlte ganz.
   // data-vorschau sagt dem Skript, dass es nichts abfragen darf (abgeschottete Vorschau).
-  const konto = LIB ? `<a class="konto-link" href="${esc(LIB)}/konto?sprache=${SP}" data-pruefen="${esc(LIB)}/status"${VORSCHAU ? ' data-vorschau' : ''} aria-label="${W('Anmelden')}" title="${W('Anmelden')}"><svg viewBox="0 0 22 22" aria-hidden="true"><circle cx="11" cy="5.6" r="4.2"/><path d="M1.6 22c0-5.2 4.2-8 9.4-8s9.4 2.8 9.4 8"/></svg></a>` : '';
+  const konto = LIB ? `<a class="konto-link" href="${esc(LIB)}/konto?sprache=${SP}" data-pruefen="${esc(LIB)}/status"${VORSCHAU ? ' data-vorschau' : ''} aria-label="${W('Anmelden')}" title="${W('Anmelden')}"><svg viewBox="0 0 22 22" aria-hidden="true"><circle cx="11" cy="5.4" r="5.4"/><path d="M0 22c0-6.2 4.6-9.6 11-9.6s11 3.4 11 9.6z"/></svg></a>` : '';
   // Sprachwahl (25.12.2026, Veiko): DE und EN stehen immer beide da, die gewählte fett. Die andere führt auf dieselbe Seite dort.
   const sprachen = [['de', 'DE', 'Diese Seite auf Deutsch'], ['en', 'EN', 'This page in English']].map(([s, kurz, sagt]) => s === SP
     ? `<span lang="${s}" aria-current="true">${kurz}</span>`

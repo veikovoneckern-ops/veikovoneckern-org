@@ -728,7 +728,7 @@ form.kuendigen[hidden], .kuendigen-ersatz[hidden] { display: none; }
 .sprachwahl [aria-current] { font-weight: 700; }
 .sprachwahl a:hover, .sprachwahl a:focus-visible { background: var(--flaeche-2); }
 .kopf .konto-link { padding: 14px 10px; opacity: 1; }
-.kopf .konto-link svg { display: block; width: var(--kopf-zeichen); height: var(--kopf-zeichen); stroke-width: 2.9; stroke-linecap: butt; }
+.kopf .konto-link svg { display: block; width: var(--kopf-zeichen); height: var(--kopf-zeichen); fill: currentColor; stroke: none; }   /* gefüllt, nicht als Umriss: in dieser Größe hebt es sich sonst neben der fetten Schrift nicht ab */
 .aktionen { gap: 4px; margin-right: -10px; }
 .menuknopf span { width: 20px; margin: 0; }
 .menuknopf span + span { margin-top: calc((var(--kopf-zeichen) - 4.5px) / 2); }
