@@ -10,6 +10,8 @@
 // Optional "sichtbarkeit" (03.11.2026): "oeffentlich" (Vorgabe), "link" (gebaut und per Adresse
 // erreichbar, aber nicht im Menü, nicht in Blogliste und Sitemap, für Suchmaschinen gesperrt) oder
 // "entwurf" (im öffentlichen Bau gar nicht vorhanden, nur in der Vorschau des WebSpace).
+// Optional "sprachen" (25.12.2026): ["de"] oder ["en"] -- die Seite gibt es dann nur in dieser Sprache, auch in Menü, Übersichten
+// und Sitemap. Ohne Angabe: beide. Eine Folie der Bühne trägt dasselbe als data-sprachen="de". Die Startseite hat immer beide.
 // Die Datei inhalt/x/y.html wird zu _site/x/y.html; GitHub Pages liefert sie
 // auch unter /x/y (ohne Endung) aus, so bleiben die alten Adressen gültig.
 // Jede Seite entsteht zusätzlich auf Englisch unter _site/en/x/y.html (sprache.js, Wörterbücher in sprachen/en/).
@@ -73,6 +75,8 @@ function mitFassung(html, ort) {
   return html.replace('<meta name="theme-color"', () => `<meta name="fassung" content="${seite}.${FASSUNGEN[seite]}">\n<meta name="theme-color"`);
 }
 const stufe = kopf => (kopf.sichtbarkeit === 'entwurf' || kopf.sichtbarkeit === 'link') ? kopf.sichtbarkeit : 'oeffentlich';
+// Sprachen einer Seite: nur eine eindeutige Angabe schränkt ein, alles andere heißt beide
+const sprachenVon = s => s.rel === 'index.html' ? ['de', 'en'] : sprache.sprachen(s.kopf);
 const HINWEIS = {
   entwurf: 'Entwurf: diese Seite ist nicht veröffentlicht. Sichtbar machen in den Seiteneinstellungen.',
   link: 'Nur per Link: erreichbar, aber nicht im Menü, nicht in der Blogübersicht und nicht bei Google.',
@@ -116,8 +120,10 @@ function adresse(rel) {
 let verborgen = new Set();
 // Entwürfe gibt es im öffentlichen Bau gar nicht: ihre Fußlinks fallen dann weg (nur-per-Link-Seiten wie Impressum bleiben).
 let verborgenFuss = new Set();
+// Adressen, die es in der gerade gebauten Sprache nicht gibt (nur in der anderen)
+let NUR_ANDERE = new Set();
 function sichtbareNavigation(liste) {
-  return liste.filter(p => !verborgen.has(p.href)).map(p => p.unter ? { ...p, unter: sichtbareNavigation(p.unter) } : p)
+  return liste.filter(p => !verborgen.has(p.href) && !NUR_ANDERE.has(p.href)).map(p => p.unter ? { ...p, unter: sichtbareNavigation(p.unter) } : p)
     .map(p => (p.unter && !p.unter.length) ? (({ unter, ...rest }) => rest)(p) : p);
 }
 
@@ -231,7 +237,10 @@ function kartenErgaenzen(html, rel) {
 }
 
 function seiteBauen(s, artikel) {
-  let inhalt = kartenErgaenzen(flaechenSetzen(s.inhalt), s.rel);
+  let inhalt = s.inhalt.replace(/[ \t]*<article class="folie"[^>]*\sdata-sprachen="(de|en)"[^>]*>[\s\S]*?<\/article>[ \t]*\n*/g, (ganz, nur) => nur === SP ? ganz : '');
+  // Karten von Hand auf Seiten, die es in dieser Sprache nicht gibt
+  if (NUR_ANDERE.size) inhalt = inhalt.replace(/[ \t]*<a class="bildkarte" href="([^"#?]+)[^>]*>[\s\S]*?<\/a>[ \t]*\n?/g, (ganz, ziel) => NUR_ANDERE.has(ziel) ? '' : ganz);
+  inhalt = kartenErgaenzen(flaechenSetzen(inhalt), s.rel);
   if (s.kopf.blog && s.kopf.blog.kopfbild && s.kopf.blog.bild) {
     // Bildkopf (03.11.2026, Veiko: "das Bild sollte auch im Blogbeitrag ganz oben mit dem Titel enthalten sein"):
     // das Titelbild über die volle Breite, darauf Rücksprung und Titel. Nur mit "kopfbild": true im Kopf -- die
@@ -271,18 +280,20 @@ function seiteBauen(s, artikel) {
     }
   }
   // Links in die Library tragen die Sprache der Seite: der Dienst merkt sie sich und antwortet auf Deutsch oder Englisch
-  inhalt = inhalt.replace(/((?:href|action)="\{\{library\}\}\/[a-z\/]*)"/g, `$1?sprache=${SP}"`).replace(/\{\{library\}\}/g, esc(LIB));
+  inhalt = inhalt.replace(/((?:href|action)="\{\{library\}\}\/[a-z0-9\/-]*)"/g, `$1?sprache=${SP}"`).replace(/\{\{library\}\}/g, esc(LIB));
   const st = stufe(s.kopf);
   if (VORSCHAU && st !== 'oeffentlich') {
-    inhalt = `<div style="position:sticky;top:0;z-index:50;background:#7a4b00;color:#fff;font:600 14px/1.4 system-ui,sans-serif;padding:8px 16px;text-align:center">${HINWEIS[st]}</div>\n` + inhalt;
+    inhalt = vorschauHinweis(HINWEIS[st]) + inhalt;
   }
+  const hat = sprachenVon(s), wechselDa = hat.includes(SP === 'en' ? 'de' : 'en');
+  if (VORSCHAU && !hat.includes(SP)) inhalt = vorschauHinweis(SP === 'en' ? 'Diese Seite gibt es nur auf Deutsch. Die englische Fassung wird nicht veröffentlicht.' : 'Diese Seite gibt es nur auf Englisch. Die deutsche Fassung wird nicht veröffentlicht.') + inhalt;
   if (SP === 'en' && RECHTLICH.has(s.rel)) {
     const satz = '<p class="sprach-hinweis">This English version is provided for convenience. The German version is legally binding.</p>';
     inhalt = /<div class="fliess[^>]*>/.test(inhalt) ? inhalt.replace(/<div class="fliess[^>]*>/, m => m + '\n' + satz) : satz + inhalt;
   }
   const url = adresse(s.rel);
   const urlHier = (SP === 'en' ? '/en' : '') + url;
-  const sprachen = s.rel === '404.html' ? '' : `\n<link rel="alternate" hreflang="de" href="${cfg.domain}${url}">\n<link rel="alternate" hreflang="en" href="${cfg.domain}/en${url}">\n<link rel="alternate" hreflang="x-default" href="${cfg.domain}${url}">\n<meta property="og:locale" content="${SP === 'en' ? 'en_GB' : 'de_DE'}">`;
+  const sprachen = s.rel === '404.html' ? '' : hat.map(x => `\n<link rel="alternate" hreflang="${x}" href="${cfg.domain}${x === 'en' ? '/en' : ''}${url}">`).join('') + `\n<link rel="alternate" hreflang="x-default" href="${cfg.domain}${hat.includes('de') ? '' : '/en'}${url}">\n<meta property="og:locale" content="${SP === 'en' ? 'en_GB' : 'de_DE'}">`;
   const bild = s.kopf.bild || (s.kopf.blog && s.kopf.blog.bild);
   const werte = {
     titel: esc(s.kopf.titel),
@@ -292,7 +303,7 @@ function seiteBauen(s, artikel) {
     og_bild: (bild ? `<meta property="og:image" content="${cfg.domain}${bild}">` : '')
       + (st !== 'oeffentlich' ? '\n<meta name="robots" content="noindex, nofollow">' : '') + sprachen,
     navigation: navigation(url),
-    aktionen: aktionen(),
+    aktionen: wechselDa ? aktionen() : aktionen().replace('Diese Seite auf Deutsch', 'Website auf Deutsch').replace('This page in English', 'Website in English'),
     fuss: fuss(),
     fuss_text: esc(W(cfg.fuss_text || '')),
     inhalt,
@@ -304,16 +315,24 @@ function seiteBauen(s, artikel) {
     auffrischen: AUFFRISCHEN,
   };
   const html = VORLAGEN[SP].replace(/\{\{(\w+)\}\}/g, (_, k) => (k in werte ? werte[k] : `{{${k}}}`));
-  const hier = SP === 'en' ? englischeLinks(html) : html;
+  const hier = sprachLinks(html);
+  // Gibt es die Seite in der anderen Sprache nicht, führt der Wechsel dort auf die Übersicht statt ins Leere
+  const dort = s.kopf.blog ? '/inspiration-blog/' : '/';
+  if (!wechselDa) return hier.replace(/\{\{wechsel\}\}/g, SP === 'en' ? dort : '/en' + dort);
   return hier.replace(/\{\{wechsel\}\}/g, s.rel.startsWith('_') || s.rel === '404.html' ? (SP === 'en' ? '/' : '/en/') : (SP === 'en' ? url : '/en' + url));
 }
 
 // Rechtstexte: die englische Fassung trägt oben einen Satz dazu, welche gilt.
 const RECHTLICH = new Set(['agb.html', 'widerruf.html', 'datenschutz.html', 'impressum.html', 'abo-kuendigen.html']);
 // Interne Links der englischen Seiten (auch in Skripten) zeigen auf die englische Fassung; Bilder, Schrift und Daten bleiben gemeinsam.
+// Gibt es ein Ziel nur in der anderen Sprache, führt der Link dorthin.
 let ADRESSEN = new Set();
-function englischeLinks(html) {
+function sprachLinks(html) {
+  if (!ADRESSEN.size) return html;
   return html.replace(/(\shref=\\?["'])(\/[^"'\\#?]*)(?=[#?"'\\])/g, (g, vor, ziel) => (ADRESSEN.has(ziel) || ADRESSEN.has(ziel + '/') ? vor + '/en' + ziel : g));
+}
+function vorschauHinweis(text) {
+  return `<div style="position:sticky;top:0;z-index:50;background:#7a4b00;color:#fff;font:600 14px/1.4 system-ui,sans-serif;padding:8px 16px;text-align:center">${text}</div>\n`;
 }
 // Eine Seite in Englisch: gleiche Datei, Texte aus dem Wörterbuch der Seite
 function aufEnglisch(s) {
@@ -340,19 +359,26 @@ if (!VORSCHAU) verborgen = new Set(alle.filter(s => s.rel !== 'index.html' && st
 const oeffentlich = seiten.filter(s => s.rel === 'index.html' || stufe(s.kopf) === 'oeffentlich');
 const artikel = (VORSCHAU ? seiten : oeffentlich).filter(s => s.kopf.blog);
 
-ADRESSEN = new Set(seiten.map(s => adresse(s.rel)));
 const englisch = seiten.map(aufEnglisch);
 const artikelEn = englisch.filter((s, n) => artikel.includes(seiten[n]));
-for (const [sp, liste, art] of [['de', seiten, artikel], ['en', englisch, artikelEn]]) {
+const inSprache = (liste, sp) => liste.filter(s => sprachenVon(s).includes(sp));
+// Menü, Übersichten und Links für eine Sprache einstellen. ADRESSEN: Ziele, deren Links unter /en liegen.
+function spracheWaehlen(sp) {
   SP = sp;
-  BEREICHSSEITEN = liste.filter(s => s.rel.includes('/') && !s.rel.endsWith('/index.html') && !s.kopf.blog && s.kopf.karte !== false && stufe(s.kopf) === 'oeffentlich');
+  NUR_ANDERE = new Set(seiten.filter(s => !sprachenVon(s).includes(sp)).map(s => adresse(s.rel)));
+  ADRESSEN = new Set(seiten.filter(s => sp === 'en' ? sprachenVon(s).includes('en') : !sprachenVon(s).includes('de')).map(s => adresse(s.rel)));
+}
+for (const [sp, alleSeiten, alleArtikel] of [['de', seiten, artikel], ['en', englisch, artikelEn]]) {
+  spracheWaehlen(sp);
+  const liste = VORSCHAU ? alleSeiten : inSprache(alleSeiten, sp), art = inSprache(alleArtikel, sp);
+  BEREICHSSEITEN = inSprache(liste, sp).filter(s => s.rel.includes('/') && !s.rel.endsWith('/index.html') && !s.kopf.blog && s.kopf.karte !== false && stufe(s.kopf) === 'oeffentlich');
   for (const s of liste) {
     const ziel = path.join(AUS, sp === 'en' ? 'en' : '', s.rel);
     fs.mkdirSync(path.dirname(ziel), { recursive: true });
     fs.writeFileSync(ziel, mitFassung(mitBasis(bildAdressen(seiteBauen(s, art))), sp + '/' + s.rel));
   }
 }
-SP = 'de';
+spracheWaehlen('de');
 kopieren(path.join(WURZEL, 'bilder'), path.join(AUS, 'bilder'));
 kopieren(path.join(WURZEL, 'schrift'), path.join(AUS, 'schrift'));
 // daten/: kleine Dateien, die Bausteine zur Laufzeit lesen (z. B. daten/asi.json für den ASI-Baum, nachts erneuert)
@@ -363,7 +389,7 @@ if (fs.existsSync(path.join(WURZEL, 'CNAME'))) fs.copyFileSync(path.join(WURZEL,
 fs.writeFileSync(path.join(AUS, '.nojekyll'), '');
 
 // Sitemap und robots.txt
-const urls = oeffentlich.flatMap(s => ['', '/en'].map(v => `  <url><loc>${cfg.domain}${v}${adresse(s.rel)}</loc></url>`)).join('\n');
+const urls = oeffentlich.flatMap(s => sprachenVon(s).map(x => `  <url><loc>${cfg.domain}${x === 'en' ? '/en' : ''}${adresse(s.rel)}</loc></url>`)).join('\n');
 fs.writeFileSync(path.join(AUS, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls}\n</urlset>\n`);
 fs.writeFileSync(path.join(AUS, 'robots.txt'), `User-agent: *\nAllow: /\nSitemap: ${cfg.domain}/sitemap.xml\n`);
 
@@ -371,9 +397,9 @@ fs.writeFileSync(path.join(AUS, 'robots.txt'), `User-agent: *\nAllow: /\nSitemap
 // wie auf der echten Seite, an Stelle des Inhalts die Marke <!--EDITOR-->.
 if (process.env.EDITOR_RAHMEN) {
   fs.writeFileSync(path.join(AUS, '_editor.html'), mitBasis(seiteBauen({ rel: '_editor.html', kopf: { titel: 'Editor' }, inhalt: '<!--EDITOR-->' }, artikel)));
-  SP = 'en';
+  spracheWaehlen('en');
   fs.writeFileSync(path.join(AUS, '_editor.en.html'), mitBasis(seiteBauen({ rel: '_editor.html', kopf: { titel: 'Editor' }, inhalt: '<!--EDITOR-->' }, artikelEn)));
-  SP = 'de';
+  spracheWaehlen('de');
 }
 
 // 404-Seite

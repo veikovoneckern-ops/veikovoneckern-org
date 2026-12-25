@@ -73,6 +73,9 @@ H2 42 px, H3 32 px, Text 18 px. Abweichende Größen stehen direkt am Element
 - `<!--baustein name-->` setzt einen interaktiven Baustein aus `bausteine/name.html` ein
   (bringt sein eigenes CSS und Skript mit; die Seite selbst bleibt dadurch kurz)
 
+**Nur eine Sprache:** Jede Seite gibt es auf Deutsch und Englisch. Steht im Kopf `"sprachen": ["de"]` oder `["en"]`, erscheint sie nur
+in dieser Sprache, auch in Menü, Übersichten und Sitemap. Eine Folie der Bühne trägt dafür `data-sprachen="de"` bzw. `"en"`.
+
 Der Dateipfad ist die Adresse: `inhalt/ki-ani-agi-asi/alignment.html` wird zu
 `/ki-ani-agi-asi/alignment`, `inhalt/x/index.html` zu `/x/`.
 Neue Menüpunkte trägt man in `seiten.json` ein.

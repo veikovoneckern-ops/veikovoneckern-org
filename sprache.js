@@ -232,6 +232,11 @@ function alleHtml(dir, basis = '') {
     return e.isDirectory() ? alleHtml(path.join(dir, e.name), rel) : e.name.endsWith('.html') ? [rel] : [];
   });
 }
+// In welchen Sprachen es eine Seite gibt: "sprachen" im Kopf, ["de"] oder ["en"]; alles andere heißt beide
+function sprachen(kopf) {
+  const l = Array.isArray(kopf && kopf.sprachen) ? ['de', 'en'].filter(x => kopf.sprachen.includes(x)) : [];
+  return l.length ? l : ['de', 'en'];
+}
 // Kopf einer Seite: diese Felder sind Text
 function kopfTexte(kopf) {
   const b = kopf.blog || {};
@@ -265,7 +270,7 @@ function quellen() {
   for (const rel of alleHtml(path.join(WURZEL, 'inhalt'))) {
     const { kopf, inhalt } = seiteLesen(rel), m = new Map(kopfTexte(kopf).map(t => [t, 'kopf']));
     stuecke(inhalt, 'html').forEach(x => m.has(x.de) || m.set(x.de, x.art));
-    aus.push({ buch: 'seiten/' + rel.replace(/\.html$/, '.json'), name: kopf.titel || rel, seite: rel, texte: [...m].map(([de, art]) => ({ de, art })) });
+    aus.push({ buch: 'seiten/' + rel.replace(/\.html$/, '.json'), name: kopf.titel || rel, seite: rel, nurDeutsch: !sprachen(kopf).includes('en'), texte: [...m].map(([de, art]) => ({ de, art })) });
   }
   for (const f of alleHtml(path.join(WURZEL, 'bausteine')))
     aus.push({ buch: 'bausteine/' + f.replace(/\.html$/, '.json'), name: 'Baustein ' + f.replace(/\.html$/, ''), texte: stuecke(fs.readFileSync(path.join(WURZEL, 'bausteine', f), 'utf8').replace(/\r\n/g, '\n'), 'html') });
@@ -277,12 +282,13 @@ function quellen() {
 function offen() {
   return quellen().map(q => {
     const b = buch(q.buch), da = new Set(q.texte.map(t => t.de));
-    return { buch: q.buch, name: q.name, seite: q.seite, gesamt: q.texte.length, fehlt: q.texte.filter(t => !(t.de in b)),
-      alt: Object.keys(b).filter(k => !da.has(k)) };
+    return { buch: q.buch, name: q.name, seite: q.seite, gesamt: q.texte.length, fehlt: q.nurDeutsch ? [] : q.texte.filter(t => !(t.de in b)),   // nur deutsch: nichts zu übersetzen
+     
+      alt: q.nurDeutsch ? [] : Object.keys(b).filter(k => !da.has(k)) };
   }).filter(q => q.fehlt.length || q.alt.length);
 }
 
-module.exports = { stuecke, folge, setzen, buch, quellen, offen, seiteLesen, teile };
+module.exports = { sprachen, stuecke, folge, setzen, buch, quellen, offen, seiteLesen, teile };
 
 if (require.main === module) {
   const was = process.argv[2];
