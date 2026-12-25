@@ -720,15 +720,15 @@ form.kuendigen[hidden], .kuendigen-ersatz[hidden] { display: none; }
 .konto-link svg { width: 22px; height: 22px; }
 .konto-link:hover { background: var(--flaeche-2); text-decoration: none; }
 /* Kopfzeile rechts (25.12.2026, Veiko): alles gleich hoch, oben und unten bündig. Maß ist die Höhe eines Großbuchstabens
-   (Inter: 0,727 der Schriftgröße) -- Menü, DE/EN, Menüsymbol und Personen-Symbol haben genau diese Höhe und dieselbe Mitte.
+   (Inter: 0,727 der Schriftgröße) -- Menü, DE/EN und Menüsymbol haben genau diese Höhe und dieselbe Mitte; nur das Personen-Symbol ist größer.
    Größer oder kleiner macht alles zusammen: --kopf-schrift. */
 .kopf { --kopf-schrift: 15px; --kopf-zeichen: calc(var(--kopf-schrift) * .727); }
 .sprachwahl { display: flex; align-items: center; }
 .sprachwahl > * { display: block; padding: 10px 7px; font-size: var(--kopf-schrift); line-height: 22px; letter-spacing: .04em; font-weight: 400; color: var(--text); text-decoration: none; border-radius: 999px; }
 .sprachwahl [aria-current] { font-weight: 700; }
 .sprachwahl a:hover, .sprachwahl a:focus-visible { background: var(--flaeche-2); }
-.kopf .konto-link { padding: 14px 10px; opacity: 1; }
-.kopf .konto-link svg { display: block; width: var(--kopf-zeichen); height: var(--kopf-zeichen); fill: currentColor; stroke: none; }   /* gefüllt, nicht als Umriss: in dieser Größe hebt es sich sonst neben der fetten Schrift nicht ab */
+.kopf .konto-link { padding: 10px; opacity: 1; }
+.kopf .konto-link svg { display: block; width: calc(var(--kopf-schrift) * 1.2); height: calc(var(--kopf-schrift) * 1.2); fill: currentColor; stroke: none; }   /* gefüllt und bewusst höher als die Großbuchstaben, mit derselben Mitte: in Buchstabenhöhe wirkte es zu schwach (25.12.2026, Veiko) */
 .aktionen { gap: 4px; margin-right: -10px; }
 .menuknopf span { width: 20px; margin: 0; }
 .menuknopf span + span { margin-top: calc((var(--kopf-zeichen) - 4.5px) / 2); }
