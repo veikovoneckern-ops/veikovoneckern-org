@@ -150,3 +150,11 @@ Solange in diesem Repo **keine** Datei `CNAME` liegt, ist die Seite nur unter
 (Probebetrieb). Zum Umschalten: Datei `CNAME` mit dem Inhalt
 `veikovoneckern.org` anlegen und bei one.com die DNS-Einträge umstellen.
 Die MX-Einträge (Mail) bleiben unverändert.
+
+## Offene Seiten bleiben aktuell
+
+`bauen.js` gibt jeder Seite eine Kennung aus ihrem Inhalt und schreibt alle nach `/stand.json` (die Seiten stehen dort nur
+als Prüfsumme). `vorlage/auffrischen.js` fragt diese Datei beim Zurückkehren zum Tab und sonst alle fünf Minuten ab. Hat sich
+genau diese Seite geändert, lädt sie sich beim Zurückkehren still neu; wer gerade liest, tippt oder etwas abspielt, sieht nur
+einen Hinweis. Gestaltung und Bilder tragen `?v=<Kennung>` und bekommen nur bei geändertem Inhalt eine neue Adresse. In der
+Vorschau ist beides aus.

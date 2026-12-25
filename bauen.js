@@ -15,6 +15,7 @@
 // Jede Seite entsteht zusätzlich auf Englisch unter _site/en/x/y.html (sprache.js, Wörterbücher in sprachen/en/).
 const fs = require('fs');
 const path = require('path');
+const crypto = require('crypto');
 const sprache = require('./sprache.js');
 
 const WURZEL = __dirname;
@@ -29,7 +30,6 @@ const RAHMEN = sprache.buch('rahmen.json');
 const VORLAGEN = { de: vorlage, en: sprache.setzen(vorlage, 'html', RAHMEN).replace('<html lang="de">', '<html lang="en">') };
 let SP = 'de';
 const W = t => (SP === 'en' && RAHMEN[t]) || t;
-const stand = Date.now().toString(36);
 // Vorspann für den Probebetrieb unter https://<konto>.github.io/<repo>/:
 // dort liegt die Seite nicht an der Wurzel. Mit eigener Domain (Datei CNAME)
 // ist BASIS leer. Der Workflow setzt die Variable, lokal bleibt sie leer.
@@ -45,6 +45,33 @@ function mitBasis(html) {
 // Vorschau = jeder Bau mit eigenem Ausgabeordner (WebSpace). Der Bau für GitHub Pages
 // setzt AUSGABE nicht -- nur dort fallen Entwürfe weg. Die Vorschau zeigt sie, mit Hinweis oben.
 const VORSCHAU = !!process.env.AUSGABE && process.env.AUSGABE !== '_site';
+// Fassungen (25.12.2026): eine Datei bekommt nur dann eine neue Adresse (?v=…), wenn sich ihr Inhalt geändert hat -- vorher
+// lud jeder Besucher die Gestaltung nach jedem Veröffentlichen neu. Die Vorschau bleibt bei der Uhrzeit und ohne Bildkennung,
+// damit der Editor nie eine Kennung in eine Seite speichert.
+const kennung = x => crypto.createHash('sha1').update(x).digest('hex').slice(0, 8);
+const BILDER = new Map();
+function bildAdressen(text) {
+  if (VORSCHAU) return text;
+  return text.replace(/((?:\s(?:src|poster)=\\?["'])|url\((?:["']|&quot;|&#39;)?)(\/bilder\/[^"'()\\?#&\s]+)(?=["'\\)&])/g, (ganz, vor, adr) => {
+    if (!BILDER.has(adr)) {
+      const f = path.join(WURZEL, decodeURI(adr));
+      BILDER.set(adr, fs.existsSync(f) && fs.statSync(f).isFile() ? kennung(fs.readFileSync(f)) : '');
+    }
+    return BILDER.get(adr) ? vor + adr + '?v=' + BILDER.get(adr) : ganz;
+  });
+}
+const STIL = mitBasis(bildAdressen(fs.readFileSync(path.join(WURZEL, 'vorlage', 'stil.css'), 'utf8').replace(/\r\n/g, '\n')));
+const stand = VORSCHAU ? Date.now().toString(36) : kennung(STIL);
+// Kennung je Seite für vorlage/auffrischen.js. In stand.json steht jede Seite nur als Prüfsumme ihrer Adresse: „nur per
+// Link“ erreichbare Seiten sollen dort nicht aufgelistet sein.
+const FASSUNGEN = {};
+const AUFFRISCHEN = VORSCHAU ? '' : '<script>' + fs.readFileSync(path.join(WURZEL, 'vorlage', 'auffrischen.js'), 'utf8').replace(/\r\n/g, '\n').replace("'/stand.json'", `'${BASIS}/stand.json'`) + '</script>';
+function mitFassung(html, ort) {
+  if (VORSCHAU) return html;
+  const seite = kennung(ort);
+  FASSUNGEN[seite] = kennung(html);
+  return html.replace('<meta name="theme-color"', () => `<meta name="fassung" content="${seite}.${FASSUNGEN[seite]}">\n<meta name="theme-color"`);
+}
 const stufe = kopf => (kopf.sichtbarkeit === 'entwurf' || kopf.sichtbarkeit === 'link') ? kopf.sichtbarkeit : 'oeffentlich';
 const HINWEIS = {
   entwurf: 'Entwurf: diese Seite ist nicht veröffentlicht. Sichtbar machen in den Seiteneinstellungen.',
@@ -274,6 +301,7 @@ function seiteBauen(s, artikel) {
     jahr: new Date().getFullYear(),
     stand,
     zaehler: ZAEHLER,
+    auffrischen: AUFFRISCHEN,
   };
   const html = VORLAGEN[SP].replace(/\{\{(\w+)\}\}/g, (_, k) => (k in werte ? werte[k] : `{{${k}}}`));
   const hier = SP === 'en' ? englischeLinks(html) : html;
@@ -321,7 +349,7 @@ for (const [sp, liste, art] of [['de', seiten, artikel], ['en', englisch, artike
   for (const s of liste) {
     const ziel = path.join(AUS, sp === 'en' ? 'en' : '', s.rel);
     fs.mkdirSync(path.dirname(ziel), { recursive: true });
-    fs.writeFileSync(ziel, mitBasis(seiteBauen(s, art)));
+    fs.writeFileSync(ziel, mitFassung(mitBasis(bildAdressen(seiteBauen(s, art))), sp + '/' + s.rel));
   }
 }
 SP = 'de';
@@ -329,7 +357,8 @@ kopieren(path.join(WURZEL, 'bilder'), path.join(AUS, 'bilder'));
 kopieren(path.join(WURZEL, 'schrift'), path.join(AUS, 'schrift'));
 // daten/: kleine Dateien, die Bausteine zur Laufzeit lesen (z. B. daten/asi.json für den ASI-Baum, nachts erneuert)
 kopieren(path.join(WURZEL, 'daten'), path.join(AUS, 'daten'));
-fs.writeFileSync(path.join(AUS, 'stil.css'), mitBasis(fs.readFileSync(path.join(WURZEL, 'vorlage', 'stil.css'), 'utf8')));
+fs.writeFileSync(path.join(AUS, 'stil.css'), STIL);
+if (!VORSCHAU) fs.writeFileSync(path.join(AUS, 'stand.json'), JSON.stringify(FASSUNGEN));
 if (fs.existsSync(path.join(WURZEL, 'CNAME'))) fs.copyFileSync(path.join(WURZEL, 'CNAME'), path.join(AUS, 'CNAME'));
 fs.writeFileSync(path.join(AUS, '.nojekyll'), '');
 

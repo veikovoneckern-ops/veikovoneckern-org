@@ -19,10 +19,14 @@
   }
   var u = {}, m = location.search.match(/[?&]utm_(source|medium|campaign)=([^&#]*)/g) || [];
   m.forEach(function (x) { var t = x.slice(1).split('='); try { u[t[0].slice(4)] = decodeURIComponent(t[1]).slice(0, 80); } catch (e) { /* egal */ } });
-  senden({ a: 'v', id: id, p: location.pathname, t: document.title, r: document.referrer, w: innerWidth, l: navigator.language || '', u: u });
+  // Hat auffrischen.js die Seite selbst neu geladen, ist das kein neuer Besuch: Kennung, Lesezeit und Tiefe reisen im
+  // Verlaufseintrag dieses Tabs mit (history.state, kein Speicher) und werden hier einmal übernommen.
+  var weiter = history.state && history.state.vveBesuch;
+  if (weiter) { id = weiter.id; try { history.replaceState(null, ''); } catch (e) { /* egal */ } }
+  else senden({ a: 'v', id: id, p: location.pathname, t: document.title, r: document.referrer, w: innerWidth, l: navigator.language || '', u: u });
 
   // Lesezeit = Zeit, in der die Seite sichtbar im Vordergrund war; Tiefe = wie weit nach unten gescrollt wurde.
-  var sicht = 0, seit = document.hidden ? 0 : Date.now(), tiefe = 0;
+  var sicht = weiter ? weiter.sicht : 0, seit = document.hidden ? 0 : Date.now(), tiefe = weiter ? weiter.tiefe : 0;
   function messen() {
     var h = Math.max(document.documentElement.scrollHeight, document.body.scrollHeight) || 1;
     tiefe = Math.max(tiefe, Math.min(100, Math.round(100 * (scrollY + innerHeight) / h)));
@@ -35,6 +39,10 @@
   }
   document.addEventListener('visibilitychange', function () { if (document.hidden) zwischenstand(); else seit = Date.now(); });
   addEventListener('pagehide', zwischenstand);
+  addEventListener('vve-auffrischen', function () {
+    zwischenstand();
+    try { history.replaceState({ vveBesuch: { id: id, sicht: sicht, tiefe: tiefe } }, ''); } catch (e) { /* zählt dann neu */ }
+  });
 
   // Klicks, die etwas aussagen: nach aussen, Downloads, Mail, Telefon, Library, Newsletter, Termin, Videos
   document.addEventListener('click', function (e) {
@@ -52,7 +60,8 @@
   document.addEventListener('play', function (e) {
     var v = e.target, s = v && (v.currentSrc || v.src);
     if (!s || videos[s] || v.muted) return;   // stumm laufende Bühnenvideos zählen nicht, nur ein bewusstes Abspielen
-    videos[s] = 1;
+    s = s.split('?')[0];   // ohne Fassungskennung (?v=…), sonst zählte dasselbe Video doppelt
+    videos[v.currentSrc || v.src] = 1;
     senden({ a: 'x', id: id, p: location.pathname, k: 'video', z: s });
   }, true);
 })();
