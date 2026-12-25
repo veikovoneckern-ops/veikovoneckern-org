@@ -126,9 +126,12 @@ function aktionen() {
   // Anmelden als schlichter Textlink (Veiko, 18.12.: oben darf nichts dominant hervorstechen). Seit 22.12.2026 immer sichtbar
   // (Veiko): am Firmennotebook erreichte die Abfrage der Library den Dienst nicht, und das Symbol fehlte ganz.
   // data-vorschau sagt dem Skript, dass es nichts abfragen darf (abgeschottete Vorschau).
-  const konto = LIB ? `<a class="konto-link" href="${esc(LIB)}/konto?sprache=${SP}" data-pruefen="${esc(LIB)}/status"${VORSCHAU ? ' data-vorschau' : ''} aria-label="${W('Anmelden')}" title="${W('Anmelden')}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4.5 21a7.5 7.5 0 0 1 15 0"/></svg></a>` : '';
-  // Sprachwechsel: ein Globus und das Kürzel der ANDEREN Sprache, führt immer auf dieselbe Seite dort.
-  return knoepfe + `<a class="sprach-link" href="{{wechsel}}" hreflang="${SP === 'en' ? 'de' : 'en'}" lang="${SP === 'en' ? 'de' : 'en'}" aria-label="${SP === 'en' ? 'Diese Seite auf Deutsch' : 'This page in English'}" title="${SP === 'en' ? 'Auf Deutsch' : 'In English'}"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.6 2.4 3.9 5.2 3.9 8.5s-1.3 6.1-3.9 8.5c-2.6-2.4-3.9-5.2-3.9-8.5s1.3-6.1 3.9-8.5z"/></svg><span>${SP === 'en' ? 'DE' : 'EN'}</span></a>` + konto;
+  const konto = LIB ? `<a class="konto-link" href="${esc(LIB)}/konto?sprache=${SP}" data-pruefen="${esc(LIB)}/status"${VORSCHAU ? ' data-vorschau' : ''} aria-label="${W('Anmelden')}" title="${W('Anmelden')}"><svg viewBox="0 0 22 22" aria-hidden="true"><circle cx="11" cy="5.6" r="4.2"/><path d="M1.6 22c0-5.2 4.2-8 9.4-8s9.4 2.8 9.4 8"/></svg></a>` : '';
+  // Sprachwahl (25.12.2026, Veiko): DE und EN stehen immer beide da, die gewählte fett. Die andere führt auf dieselbe Seite dort.
+  const sprachen = [['de', 'DE', 'Diese Seite auf Deutsch'], ['en', 'EN', 'This page in English']].map(([s, kurz, sagt]) => s === SP
+    ? `<span lang="${s}" aria-current="true">${kurz}</span>`
+    : `<a href="{{wechsel}}" hreflang="${s}" lang="${s}" aria-label="${sagt}">${kurz}</a>`).join('');
+  return knoepfe + `<div class="sprachwahl">${sprachen}</div>` + konto;
 }
 function fuss() {
   // Eine Zeile (19.12.2026, Veiko: „viel zu hoch … nebeneinander unten“): die Links aller Fußspalten hintereinander, ohne Überschriften

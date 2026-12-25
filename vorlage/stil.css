@@ -492,7 +492,7 @@ p { margin: 0 0 1em; }
   .aktionen { grid-column: 3; }
   .menuknopf { display: block; grid-column: 2; justify-self: end; }
   .nav {
-    position: fixed; left: 0; right: 0; top: var(--kopfhoehe); bottom: 0; overflow-y: auto;
+    position: fixed; left: 0; right: 0; top: var(--kopfhoehe); bottom: 0; overflow-y: auto; justify-self: stretch;
     background: var(--grund); padding: 12px var(--rand) 40px;
     opacity: 0; visibility: hidden; transform: translateY(-8px); transition: opacity .25s, transform .3s var(--weich), visibility .25s;
   }
@@ -508,9 +508,9 @@ p { margin: 0 0 1em; }
   .nav li:hover > ul, .nav li:focus-within > ul { display: none; }
   .nav li.offen:hover > ul, .nav li.offen:focus-within > ul { display: block; }
   .nav ul ul a { font-size: 18px; padding: 8px 0; }
-  .menu-offen .menuknopf span:nth-child(1) { transform: translateY(6.5px) rotate(45deg); }
+  .menu-offen .menuknopf span:nth-child(1) { transform: translateY(calc((var(--kopf-zeichen) - 1.5px) / 2)) rotate(45deg); }
   .menu-offen .menuknopf span:nth-child(2) { opacity: 0; }
-  .menu-offen .menuknopf span:nth-child(3) { transform: translateY(-6.5px) rotate(-45deg); }
+  .menu-offen .menuknopf span:nth-child(3) { transform: translateY(calc((1.5px - var(--kopf-zeichen)) / 2)) rotate(-45deg); }
   .menu-offen { overflow: hidden; }
 }
 @media (max-width: 900px) {
@@ -719,10 +719,21 @@ form.kuendigen[hidden], .kuendigen-ersatz[hidden] { display: none; }
 .konto-link { padding: 8px; border-radius: 999px; }
 .konto-link svg { width: 22px; height: 22px; }
 .konto-link:hover { background: var(--flaeche-2); text-decoration: none; }
-/* Sprachwechsel: Globus und Kürzel, so zurückhaltend wie das Personen-Symbol daneben */
-.sprach-link { display: inline-flex; align-items: center; gap: 6px; padding: 8px; border-radius: 999px; font-size: 13.5px; font-weight: 500; letter-spacing: .06em; color: var(--text); text-decoration: none; opacity: .85; }
-.sprach-link svg { width: 21px; height: 21px; fill: none; stroke: currentColor; stroke-width: 1.5; }
-.sprach-link:hover, .sprach-link:focus-visible { opacity: 1; background: var(--flaeche-2); }
+/* Kopfzeile rechts (25.12.2026, Veiko): alles gleich hoch, oben und unten bündig. Maß ist die Höhe eines Großbuchstabens
+   (Inter: 0,727 der Schriftgröße) -- Menü, DE/EN, Menüsymbol und Personen-Symbol haben genau diese Höhe und dieselbe Mitte.
+   Größer oder kleiner macht alles zusammen: --kopf-schrift. */
+.kopf { --kopf-schrift: 15px; --kopf-zeichen: calc(var(--kopf-schrift) * .727); }
+.sprachwahl { display: flex; align-items: center; }
+.sprachwahl > * { display: block; padding: 10px 7px; font-size: var(--kopf-schrift); line-height: 22px; letter-spacing: .04em; font-weight: 400; color: var(--text); text-decoration: none; border-radius: 999px; }
+.sprachwahl [aria-current] { font-weight: 700; }
+.sprachwahl a:hover, .sprachwahl a:focus-visible { background: var(--flaeche-2); }
+.kopf .konto-link { padding: 14px 10px; opacity: 1; }
+.kopf .konto-link svg { display: block; width: var(--kopf-zeichen); height: var(--kopf-zeichen); stroke-width: 2.9; stroke-linecap: butt; }
+.aktionen { gap: 4px; margin-right: -10px; }
+.menuknopf span { width: 20px; margin: 0; }
+.menuknopf span + span { margin-top: calc((var(--kopf-zeichen) - 4.5px) / 2); }
+.menuknopf { padding: 15px 10px; }
+@media (min-width: 1181px) { .nav > ul > li > a, .nav > ul > li > .eintrag > a { font-size: var(--kopf-schrift); } }
 .sprach-hinweis { font-size: 15px; color: var(--text-leise); }
 /* Neuester Beitrag oben (19.12.2026, Veiko: „muss sich deutlicher vom Rest abheben, aber dezent“): kleine Marke
    „AKTUELL“ mit blauem Strich, darunter mehr Luft und eine feine Linie, bevor die übrigen Beiträge beginnen. */
