@@ -1,12 +1,10 @@
 {
  "Library": "",
- "Die Library von veikovoneckern.org: vollständige Unterlagen, Bundles und Hintergründe für Unterstützerinnen und Unterstützer.": "The library on veikovoneckern.org: complete documents, bundles and background material for supporters.",
+ "Die Library von veikovoneckern.org: White Papers, Präsentationen, Artikel und Podcasts zu KI, Arbeit und Organisation, frei mit kostenlosem Konto.": "The library on veikovoneckern.org: white papers, presentations, articles and podcasts on AI, work and organisation, free with an account.",
  "Die Library": "The library",
- "Vollständige Unterlagen, Bundles und Hintergründe – entsteht gerade.": "Complete documents, bundles and background material – coming soon.",
- "Hier entsteht ein Ort für alles, was auf einer Website zu lang ist. <span>White Papers, Präsentationen und Arbeitsmaterialien in voller Länge, thematisch gebündelt.</span>": "A home for everything that is too long for a web page. <span>White papers, presentations and working materials, in full and grouped by topic.</span>",
- "Mit einem kostenlosen Konto stehen Dir alle frei gekennzeichneten Unterlagen offen. Wer diese Seite mit einem Jahresbeitrag unterstützt, erhält Zugang zu allen Unterlagen und Bundles; in der zweiten Stufe zusätzlich Termine mit einem Avatar für Consult und Moderation.": "A free account gives you access to all documents marked as free. Support this site with an annual contribution and you can access every document and bundle; the second tier also includes appointments with an avatar for consulting or facilitation.",
- "veikovoneckern.org ist nicht gewinnorientiert: die Beiträge decken die laufenden Kosten, Überschüsse werden gespendet.": "veikovoneckern.org is not run for profit: contributions cover the running costs, and anything left over is donated.",
- "<a class=\"knopf\" href=\"{{library}}/katalog\">Zum Katalog</a> <a class=\"knopf hell\" href=\"{{library}}/abo\">Unterstützer werden</a>": "<a class=\"knopf\" href=\"{{library}}/katalog\">Open the catalogue</a> <a class=\"knopf hell\" href=\"{{library}}/abo\">Become a supporter</a>",
- "Die Library ist noch nicht freigeschaltet. Wenn Du benachrichtigt werden möchtest, sobald sie öffnet, schreib eine kurze Mail.": "The library isn’t open yet. If you’d like to hear when it is, just send a short email.",
- "Benachrichtigt werden": "Notify me"
+ "Unterlagen, Artikel und Podcasts in voller Länge.": "Documents, articles and podcasts in full.",
+ "Ein Ort für alles, was auf einer Website zu lang ist. <span>White Papers, Präsentationen, Artikel und Podcasts, nach Themen geordnet und bis in den Text durchsuchbar.</span>": "A home for everything that is too long for a web page. <span>White papers, presentations, articles and podcasts, arranged by topic and searchable right down to the text.</span>",
+ "Mit einem kostenlosen Konto steht Dir die Library offen: alle Beiträge aus „Inspiration“, die letzten Folgen von Morning Veiko mit ihren Themen und nach und nach White Papers, Präsentationen und Bundles.": "A free account opens up the library: every article from “Inspiration”, the latest episodes of the Morning Veiko podcast (in German) with their topics and, over time, white papers, presentations and bundles.",
+ "<a class=\"knopf\" href=\"{{library}}/\">Zur Library</a> <a class=\"knopf hell\" href=\"{{library}}/newsletter\">Newsletter abonnieren</a>": "<a class=\"knopf\" href=\"{{library}}/\">Go to the library</a> <a class=\"knopf hell\" href=\"{{library}}/newsletter\">Subscribe to the newsletter</a>",
+ "Die Library ist gerade nicht erreichbar. Bitte versuch es später noch einmal.": "The library can’t be reached right now. Please try again later."
 }

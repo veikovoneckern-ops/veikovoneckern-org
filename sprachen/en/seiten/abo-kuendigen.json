@@ -6,12 +6,12 @@
  "Vor- und Nachname": "First and last name",
  "E-Mail-Adresse Deines Kontos": "The email address for your account",
  "Welcher Vertrag": "What you are cancelling",
- "Unterstützer-Abo (Stufe 1 oder 2)": "Supporter subscription (Tier 1 or 2)",
  "Art der Kündigung": "Type of cancellation",
  "Ordentlich, zum nächstmöglichen Zeitpunkt": "Standard cancellation, at the earliest possible date",
  "Außerordentlich (fristlos)": "For good cause (with immediate effect)",
  "Grund (nur bei außerordentlicher Kündigung)": "Reason (only if you are cancelling for good cause)",
  "Gewünschter Zeitpunkt (leer = nächstmöglich)": "Preferred end date (leave blank for the earliest possible)",
  "Jetzt kündigen": "Cancel now",
- "Die Kündigung über dieses Formular ist gerade nicht erreichbar. Schreib bitte eine E-Mail an <a href=\"mailto:info@veikovoneckern.org?subject=K%C3%BCndigung%20Unterst%C3%BCtzer-Abo\">info@veikovoneckern.org</a> mit Namen und E-Mail-Adresse Deines Kontos; Du bekommst die Bestätigung per E-Mail.": "The cancellation form is currently unavailable. Please send an email to <a href=\"mailto:info@veikovoneckern.org?subject=K%C3%BCndigung%20Unterst%C3%BCtzer-Abo\">info@veikovoneckern.org</a> giving your name and the email address for your account. You will receive confirmation by email."
+ "Die Kündigung über dieses Formular ist gerade nicht erreichbar. Schreib bitte eine E-Mail an <a href=\"mailto:info@veikovoneckern.org?subject=K%C3%BCndigung%20Unterst%C3%BCtzer-Abo\">info@veikovoneckern.org</a> mit Namen und E-Mail-Adresse Deines Kontos; Du bekommst die Bestätigung per E-Mail.": "The cancellation form is currently unavailable. Please send an email to <a href=\"mailto:info@veikovoneckern.org?subject=K%C3%BCndigung%20Unterst%C3%BCtzer-Abo\">info@veikovoneckern.org</a> giving your name and the email address for your account. You will receive confirmation by email.",
+ "Unterstützer-Abo": "Supporter subscription"
 }
