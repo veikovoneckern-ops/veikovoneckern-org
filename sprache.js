@@ -160,14 +160,14 @@ const einpacken = (s, q) => {
 const EINZELN = new Set(['gemischt', 'katastrophal', 'moderiert', 'von', 'bis', '— umdrehen', '(optional)']);
 // Sieht eine Zeichenkette nach sichtbarem Text aus? Großzügig: im Zweifel vorlegen, ein leerer Eintrag lässt sie stehen.
 // Zahlen- und Datumsformate in Skripten: immer gleich, braucht kein Wörterbuch
-const IMMER = { 'de-DE': 'en-GB' };
+const IMMER = { 'de-DE': 'en-GB', ' %': '%' };
 function nachText(s) {
   if (IMMER[s]) return true;
   if (s.length > 20000 || /^(data:|https?:|mailto:|\/|#[\w-]+$|\.[\w-]+)/.test(s)) return false;
   if (/\s(?:alt|title|aria-label|placeholder)=["'][^"']*[A-Za-zÄÖÜäöüß]{3}/.test(s)) return true;
   const ohne = s.replace(/<[^>]*>?/g, ' ').replace(/&[a-z#0-9]+;/gi, ' ').replace(/^[^<]*>/, ' ').trim();
   if (!/[A-Za-zÄÖÜäöüß]{2}/.test(ohne)) return false;
-  if (/^[MmLlHhVvCcSsQqTtAaZz\d\s.,-]+$/.test(ohne)) return false;                       // SVG-Pfad
+  if (/\d/.test(ohne) && /^[MmLlHhVvCcSsQqTtAaZz\d\s.,-]+$/.test(ohne)) return false;    // SVG-Pfad (ohne Ziffer ist es ein Wort: „Macht“)
   if (/^[\w-]+\s*:\s*[^;]+;/.test(ohne) || /^[a-z-]+\([^)]*\)$/i.test(ohne)) return false;  // CSS
   if (/[äöüÄÖÜß]/.test(ohne) || s.includes('<') || EINZELN.has(ohne)) return true;
   if (/^[a-z][\w.:-]*$/.test(ohne) || /^[A-Z_0-9]+$/.test(ohne) && ohne.length > 5) return false;   // Kennung

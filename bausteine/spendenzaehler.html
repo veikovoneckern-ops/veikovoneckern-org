@@ -26,6 +26,9 @@
     return parseFloat(s.replace(/[.\s\u00a0](?=\d{3}(?!\d))/g, '').replace(',', '.')) || 0;
   };
   var fmt = function (n, stellen) { return n.toLocaleString('de-DE', { minimumFractionDigits: stellen || 0, maximumFractionDigits: stellen || 0 }); };
+  var EN = document.documentElement.lang === 'en';  // englisch: €46.86 und 24/12/2026; die Liste selbst steht deutsch in der Seite
+  var geld = function (n) { var t = fmt(n, n % 1 ? 2 : 0); return EN ? '€' + t : t + '\u00a0€'; };
+  var tag = function (d) { return EN ? d[1].padStart(2, '0') + '/' + d[2].padStart(2, '0') + '/' + d[3] : d[0]; };
   var Z = '(\\d[\\d.\\u00a0]*(?:,\\d+)?)';
   function rechnen() {
     var summe = 0, baeume = 0, anzahl = 0, zuletzt = null;
@@ -34,11 +37,12 @@
       if (!b) return;
       anzahl++; summe += zahl(b[1]); if (n) baeume += zahl(n[1]);
       var d = t.match(/(\d{1,2})\.(\d{1,2})\.(\d{4})/);
-      if (d) { var k = d[3] + d[2].padStart(2, '0') + d[1].padStart(2, '0'); if (!zuletzt || k > zuletzt.k) zuletzt = { k: k, t: d[0] }; }
+      if (d) { var k = d[3] + d[2].padStart(2, '0') + d[1].padStart(2, '0'); if (!zuletzt || k > zuletzt.k) zuletzt = { k: k, t: tag(d) }; }
+      if (EN && d && /^[\d.]+:\s*[\d.,\u00a0]+\s*€$/.test(t.trim())) li.textContent = tag(d) + ': ' + geld(zahl(b[1]));
     });
     var setze = function (n, t) { document.querySelectorAll('[data-spz="' + n + '"]').forEach(function (e) { e.textContent = t; }); };
     if (!anzahl) return;
-    setze('summe', fmt(summe, summe % 1 ? 2 : 0) + '\u00a0€');
+    setze('summe', geld(summe));
     setze('anzahl', fmt(anzahl));
     setze('wort', anzahl === 1 ? 'Spende' : 'Spenden');
     setze('letzte', zuletzt ? zuletzt.t : '–');

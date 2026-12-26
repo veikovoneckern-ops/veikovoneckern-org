@@ -266,7 +266,8 @@ function seiteBauen(s, artikel) {
     const f = path.join(WURZEL, 'bausteine', name + '.html');
     if (!fs.existsSync(f)) throw new Error(`${s.rel}: Baustein "${name}" fehlt (bausteine/${name}.html)`);
     const roh = fs.readFileSync(f, 'utf8').replace(/\r\n/g, '\n');
-    const fertig = SP === 'en' ? sprache.setzen(roh, 'html', sprache.buch(`bausteine/${name}.json`)) : roh;
+    const fertig = SP === 'en' ? sprache.setzen(roh, 'html', sprache.buch(`bausteine/${name}.json`)).replace(/' %(?=['<)])/g, "'%") : roh;
+    // Englisch schreibt Prozent ohne Leerzeichen (4.8%); die Skripte der Bausteine setzen sonst das deutsche ' %'.
     return `<div class="baustein">\n${fertig.replace(/\n$/, '')}\n</div>`;
   });
   // ASI-Daten direkt in die Seite (nur wo sie gebraucht werden): die abgeschottete Vorschau im WebSpace darf keine
