@@ -171,7 +171,9 @@ function fuss() {
   return (cfg.fuss || []).flatMap(sp => (sp.links || []).filter(l => !verborgenFuss.has(l.href))).map(l =>
     `<a href="${esc(l.href)}"${/^https?:/.test(l.href) ? ' target="_blank" rel="noopener"' : ''}>${esc(W(l.text))}</a>`).join('')
     // Newsletter (19.12.2026): nur, wenn die Library antwortet (data-lib-offen, siehe seite.html) -- vorher führte er ins Leere.
-    + (LIB ? `<a href="${esc(LIB)}/?sprache=${SP}" data-lib-offen${VORSCHAU ? '' : ' hidden'}>Library</a><a href="${esc(LIB)}/newsletter?sprache=${SP}" data-lib-offen${VORSCHAU ? '' : ' hidden'}>Newsletter</a>` : '');
+    // Library führt seit 26.12.2026 auf die eigene Seite /library/ -- sie sagt vor der Anmeldung, was es dort gibt.
+    + (verborgenFuss.has('/library/') ? '' : '<a href="/library/">Library</a>')
+    + (LIB ? `<a href="${esc(LIB)}/newsletter?sprache=${SP}" data-lib-offen${VORSCHAU ? '' : ' hidden'}>Newsletter</a>` : '');
 }
 
 // Spotlight auf der Startseite: <!--blogauswahl 5--> setzt die neuesten Beiträge ein (Reihenfolge wie in der

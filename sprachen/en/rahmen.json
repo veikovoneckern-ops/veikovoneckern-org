@@ -54,5 +54,6 @@
  " freizugeben.</p>": ".</p>",
  "<div class=\"netz-knoepfe\"><button type=\"button\" class=\"netz-zu\">Verstanden</button>": "<div class=\"netz-knoepfe\"><button type=\"button\" class=\"netz-zu\">Got it</button>",
  "<a class=\"netz-trotzdem\" rel=\"noopener\">Trotzdem versuchen</a></div></div>": "<a class=\"netz-trotzdem\" rel=\"noopener\">Try anyway</a></div></div>",
- "Escape": ""
+ "Escape": "",
+ "Library": ""
 }
