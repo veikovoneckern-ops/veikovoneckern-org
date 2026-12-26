@@ -47,6 +47,12 @@
   .asi-baum:has(.asi-steuer) svg { top: 52px; height: calc(100% - 52px); }
 }
 .asi-regler { position: absolute; z-index: 2; left: 22px; right: 22px; bottom: 14px; accent-color: #fff; }
+/* Sehr schmal: Titel und Datum in EINER Zeile, sonst rutscht das Datum in den Baum */
+@container (max-width: 420px) {
+  .asi-baum .kopfzeile { font-size: 11px; letter-spacing: .01em; gap: 8px; left: 14px; right: 14px; top: 12px; flex-wrap: nowrap; }
+  .asi-baum .kopfzeile > span:first-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+}
+@container (max-width: 330px) { .asi-baum .kopfzeile { font-size: 10px; letter-spacing: 0; } }
 .asi-baum .blatt:hover .treffer, .asi-baum .blatt:focus .treffer, .asi-baum .blatt.gewaehlt .treffer { fill: rgba(255,255,255,.07); }
 .asi-baum .blatt:focus { outline: none; }
 @media (prefers-reduced-motion: reduce) { .asi-baum .lauf { display: none; } }
@@ -77,7 +83,9 @@
     var klein = box.clientWidth < 560 || box.clientHeight < 440, schmal = klein && box.clientWidth / Math.max(1, box.clientHeight) < .9;
     // Breite der Zeichenfläche nach dem Seitenverhältnis des Kastens: so bleibt die Schrift in der Bühne (halbe Breite)
     // genauso groß wie auf der ASI-Seite (volle Breite), statt mitzuschrumpfen.
-    var H = schmal ? Math.max(960, Math.round(640 * box.clientHeight / box.clientWidth)) : 780, oben = klein ? Math.max(70, 30 * H / Math.max(1, box.clientHeight)) : 70, unten = 30;
+    // Mittlere Breite (Foldable aufgeklappt, kleines Tablet): Schrift größer, dafür ohne Kurzsätze -- sie waren dort 9 Punkt klein.
+    var eng = !klein && box.clientWidth < 720 && !!box.closest('[data-asi-steuerung]');
+    var H = schmal ? Math.max(960, Math.round(640 * box.clientHeight / box.clientWidth)) : 780, oben = klein ? Math.max(70, 38 * H / Math.max(1, box.clientHeight)) : 70, unten = 30;
     var W = schmal ? 640 : Math.max(880, Math.min(1500, Math.round(H * box.clientWidth / Math.max(1, box.clientHeight))));
     // Schrift der Szenarien, wenn wenig Platz ist: auf dem Bildschirm mindestens gut 10 Punkt (25.12.2026, vorher rund 7).
     // Im hohen, schmalen Kasten stehen Wert und Name untereinander, damit dem Baum daneben Breite bleibt.
@@ -134,7 +142,7 @@
     var mitTop = {}; (function mark(n) { var t = n.blatt ? !!top[n.blatt.id] : n.kinder.map(mark).some(Boolean); mitTop[n.k] = t; return t; })(wurzel);
     var abst = (H - oben - unten) / blaetter.length;
     blaetter.forEach(function (b, i) { b.y = oben + abst * (i + .5); });
-    var maxT = 4, xBlatt = schmal ? 215 : W - (klein ? fs * 22.5 : 410);
+    var maxT = 4, xBlatt = schmal ? 215 : W - (klein ? fs * 22.5 : eng ? 490 : 410);
     var spalte = function (t) { return 40 + t * ((xBlatt - 40) / (maxT + 1)); };
     (function lage(n) { n.kinder.forEach(lage); if (!n.blatt) n.y = n.kinder.reduce(function (a, c) { return a + c.y; }, 0) / n.kinder.length; n.x = n.blatt ? xBlatt : spalte(n.tiefe); })(wurzel);
     // Im Verlauf: Weichen stehen (oben gerechnet), die Szenarien bekommen den Platz ihres Rangs in dieser Woche.
@@ -175,12 +183,12 @@
       ebene.appendChild(g);
       if (!klein && n.tiefe) {
         var sg = el('g', { 'class': 'schrift ast-knopf', 'data-k': n.k }); sg.style.setProperty('--v', (n.tiefe * .22 + .4) + 's');
-        var t = el('text', { x: n.x + 14, y: n.y - 12, fill: 'rgba(232,238,255,.9)', 'font-size': 12.5 });
-        if (n.ast) t.appendChild(el('tspan', { x: n.x + 14, dy: -15, fill: '#fff', 'font-size': 13.5, 'font-weight': mitTop[n.k] ? 600 : 500 }, n.ast));
-        t.appendChild(el('tspan', { x: n.x + 14, dy: n.ast ? 15 : 0 }, n.name + ' · ' + Math.round(n.p) + ' %'));
+        var t = el('text', { x: n.x + 14, y: n.y - 12, fill: 'rgba(232,238,255,.9)', 'font-size': eng ? 15.5 : 12.5 });
+        if (n.ast) t.appendChild(el('tspan', { x: n.x + 14, dy: eng ? -18 : -15, fill: '#fff', 'font-size': eng ? 16.5 : 13.5, 'font-weight': mitTop[n.k] ? 600 : 500 }, n.ast));
+        t.appendChild(el('tspan', { x: n.x + 14, dy: n.ast ? (eng ? 18 : 15) : 0 }, n.name + ' · ' + Math.round(n.p) + ' %'));
         sg.appendChild(t); ebene.appendChild(sg);
         // Schild hinter die Schrift, nach der gemessenen Textbreite
-        try { var bb = t.getBBox(); sg.insertBefore(el('rect', { x: bb.x - 7, y: bb.y - 3, width: bb.width + 14, height: bb.height + 6, rx: 6, 'class': 'schild' }), t); } catch (e) {}
+        try { var bb = t.getBBox(), zuviel = bb.x + bb.width + 16 - xBlatt; if (zuviel > 0) sg.setAttribute('transform', 'translate(' + -zuviel + ',0)'); sg.insertBefore(el('rect', { x: bb.x - 7, y: bb.y - 3, width: bb.width + 14, height: bb.height + 6, rx: 6, 'class': 'schild' }), t); } catch (e) {}
       }
     });
     if (!klein) { var h = el('text', { x: wurzel.x - 6, y: wurzel.y + 32, fill: 'rgba(255,255,255,.8)', 'font-size': 13, 'class': 'schrift' }, 'Heute'); ebene.appendChild(h); }
@@ -193,15 +201,15 @@
       var rang = top[s.id], blass = rang ? 1 : .62;
       g.appendChild(el('circle', { cx: b.x, cy: b.y, r: rang ? 7 : 5, fill: f }));
       if (rang) g.appendChild(el('circle', { cx: b.x, cy: b.y, r: 11, fill: 'none', stroke: f, 'stroke-opacity': .5 }));
-      g.appendChild(el('rect', { x: b.x + 14, y: b.y + (schmal ? 30 : klein ? fs / 2 : 26), height: rang ? 3.5 : 2.5, rx: 1.2, width: Math.max(4, (s.p / maxP) * (W - b.x - 40)), fill: f, opacity: rang ? .8 : .35 }));
-      g.appendChild(el('text', { x: b.x + (schmal ? 20 : 14), y: b.y + (schmal ? -8 : 1), fill: '#fff', 'fill-opacity': blass, 'font-size': klein ? fs : 17, 'font-weight': rang ? 700 : 500 }, pz(s.p)));
-      var name = el('text', { x: b.x + (schmal ? 20 : klein ? fs * 4.7 : 84), y: b.y + (schmal ? 20 : 1), fill: '#fff', 'fill-opacity': blass, 'font-size': klein ? fs : 16.5, 'font-weight': rang ? 700 : 400 }, (rang ? rang + '. ' : '') + s.name.replace(/:.*$/, ''));
+      g.appendChild(el('rect', { x: b.x + 14, y: b.y + (schmal ? 30 : klein ? fs / 2 : eng ? 12 : 26), height: rang ? 3.5 : 2.5, rx: 1.2, width: Math.max(4, (s.p / maxP) * (W - b.x - 40)), fill: f, opacity: rang ? .8 : .35 }));
+      g.appendChild(el('text', { x: b.x + (schmal ? 20 : 14), y: b.y + (schmal ? -8 : 1), fill: '#fff', 'fill-opacity': blass, 'font-size': klein ? fs : eng ? 20 : 17, 'font-weight': rang ? 700 : 500 }, pz(s.p)));
+      var name = el('text', { x: b.x + (schmal ? 20 : klein ? fs * 4.7 : eng ? 98 : 84), y: b.y + (schmal ? 20 : 1), fill: '#fff', 'fill-opacity': blass, 'font-size': klein ? fs : eng ? 20 : 16.5, 'font-weight': rang ? 700 : 400 }, (rang ? rang + '. ' : '') + s.name.replace(/:.*$/, ''));
       g.appendChild(name);
-      if (!klein) g.appendChild(el('text', { x: b.x + 84, y: b.y + 19, fill: 'rgba(219,229,255,.6)', 'font-size': 13, 'class': 'satz' }, s.satz));
+      if (!klein && !eng) g.appendChild(el('text', { x: b.x + 84, y: b.y + 19, fill: 'rgba(219,229,255,.6)', 'font-size': 13, 'class': 'satz' }, s.satz));
       // (satz ohne Schattenrand: dort liegt kein Ast darunter, der Rand machte die Schrift nur unscharf)
       var tr = s.vor30 == null ? null : s.p - s.vor30;
       if (!klein && tr != null && Math.abs(tr) >= .3) {
-        g.appendChild(el('text', { x: W - 18, y: b.y + 1, 'text-anchor': 'end', fill: tr > 0 ? '#ffb0a0' : '#9fe7c4', 'font-size': klein ? 19 : 13 }, (tr > 0 ? '▲ ' : '▼ ') + Math.abs(tr).toLocaleString('de-DE', { maximumFractionDigits: 1 })));
+        g.appendChild(el('text', { x: W - 18, y: b.y + 1, 'text-anchor': 'end', fill: tr > 0 ? '#ffb0a0' : '#9fe7c4', 'font-size': klein ? 19 : eng ? 15 : 13 }, (tr > 0 ? '▲ ' : '▼ ') + Math.abs(tr).toLocaleString('de-DE', { maximumFractionDigits: 1 })));
       }
       var titel = el('title', {}, s.name + ': ' + pz(s.p) + ' – ' + s.satz); g.appendChild(titel);
       ebene.appendChild(g);

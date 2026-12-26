@@ -127,6 +127,20 @@ die Technik (Wechsel, Reiter-Knöpfe, Pfeile) setzt die Vorlage selbst dazu.
 In `seiten.json` stehen außerdem die Knöpfe oben rechts (`aktionen`, `art: "blau"` für den Hauptknopf), der Text
 links im Fuß (`fuss_text`) und die Fußspalten (`fuss`).
 
+## Alle Geräte
+
+Jede Seite muss auf Telefon (hoch und quer), Foldable (zu und auf), Tablet, Notebook und großem Bildschirm passen. Die Regeln
+dafür stehen gesammelt am Ende von `vorlage/stil.css` („Geräte“). Beim Ändern gilt:
+
+- Reihen und Spalten nur mit den Bausteinen hier, nicht mit festen Breiten in Pixeln. Raster immer mit
+  `minmax(0, 1fr)` oder `minmax(min(280px, 100%), 1fr)`, sonst schiebt ein langes Wort die Seite auf.
+- Die Bühne steht unter 900 Punkt Breite übereinander, am Telefon im **Querformat** aber nebeneinander. Die Bedingung
+  `(max-width: 900px) and (min-height: 480px), (max-width: 560px)` steht in `stil.css` und in `seite.html`: immer beide ändern.
+- Ein `<button>` erbt keine Schriftfarbe: bei `currentColor` immer `color: inherit` dazusetzen.
+- Fensterhöhen als `svh`, nicht `vh`, wo etwas genau ins Fenster passen soll (Adressleiste am Telefon).
+- Prüfgrößen: 280, 320, 393, 690, 744, 820, 884, 1032, 1180, 1280×600, 1440, 1920, 2560 und quer 667×331, 852×340.
+  Der Editor misst geänderte Seiten vor jedem Veröffentlichen von selbst nach.
+
 ## Blogartikel
 
 Eine Datei unter `inhalt/inspiration-blog/`, im Kopf zusätzlich:

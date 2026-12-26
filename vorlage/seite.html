@@ -395,7 +395,7 @@ window.asiHauptweg = function (d) {
     var m = el.querySelector('.folie-medium video, .folie-medium img, .thema-buehne > div:last-child img');
     if (!m) return;
     function setzen(bild) {
-      var schmal = matchMedia('(max-width: 900px)').matches && el.classList.contains('folie');
+      var schmal = matchMedia('(max-width: 900px) and (min-height: 480px), (max-width: 560px)').matches && el.classList.contains('folie');
       var t = ton(bild, schmal ? 'unten' : 'links', (m.parentNode || m).getBoundingClientRect());
       if (!t) return;
       el.style.setProperty('--flaechenfarbe', t.farbe);

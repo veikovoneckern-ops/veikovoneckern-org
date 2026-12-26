@@ -243,7 +243,7 @@ p { margin: 0 0 1em; }
 .ueber-raster { display: grid; grid-template-columns: minmax(260px, 5fr) minmax(0, 7fr); gap: clamp(28px, 4vw, 64px); align-items: center; }
 /* Avatar auf „Über“ (19.12.2026, wie auf der Startseite): ganz zeigen statt zuschneiden -- bei cover lag der Kopf an der
    Oberkante, weil er schon in der Aufnahme fast oben beginnt. Unten aufgesetzt, oben Luft, Weiß wie der Grund der Aufnahme. */
-.ueber-video { background: #fff; aspect-ratio: 4 / 4.6; width: 100%; max-width: min(460px, 68svh); overflow: hidden; display: flex; align-items: flex-end; justify-content: center; }
+.ueber-video { background: #fff; aspect-ratio: 4 / 4.6; width: 100%; max-width: min(460px, max(68svh, 320px)); overflow: hidden; display: flex; align-items: flex-end; justify-content: center; }
 .ueber-video video { display: block; height: 90%; width: auto; max-width: 100%; object-fit: contain; object-position: center bottom; }
 .ueber h1 { margin: 6px 0 0; }
 @media (max-width: 700px) { .ueber-raster { grid-template-columns: 1fr; } }
@@ -447,7 +447,7 @@ p { margin: 0 0 1em; }
 /* ---------- Karten ---------- */
 .karten {
   max-width: var(--breite); margin: 0 auto; padding: 32px var(--rand) 64px;
-  display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 40px 24px;
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(min(280px, 100%), 1fr)); gap: 40px 24px;
 }
 .karte { text-align: left; min-width: 0; }
 .karte img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; transition: transform 1s var(--weich); }
@@ -545,7 +545,9 @@ p { margin: 0 0 1em; }
   .menu-offen .menuknopf span:nth-child(3) { transform: translateY(calc((1.5px - var(--kopf-zeichen)) / 2)) rotate(-45deg); }
   .menu-offen { overflow: hidden; }
 }
-@media (max-width: 900px) {
+/* Nicht am Telefon im Querformat: dort ist das Fenster so flach, dass unter dem Bild kein Text mehr zu sehen war (siehe
+   „Geräte“ am Ende dieser Datei). Dieselbe Bedingung steht im Bühnen-Skript in seite.html. */
+@media (max-width: 900px) and (min-height: 480px), (max-width: 560px) {
   /* Bild so hoch, dass ein Querformat (16:9) fast ganz zu sehen ist, höchstens knapp das halbe Fenster */
   .folie { grid-template-columns: minmax(0, 1fr); grid-template-rows: clamp(200px, 49vw, 46svh) 1fr; }
   .folie-text h1, .folie-text h2 { font-size: clamp(28px, 2.4vw + 20px, 40px); max-width: none; }
@@ -556,6 +558,8 @@ p { margin: 0 0 1em; }
   .folie-medium { order: -1; }
   .folie-medium::before { inset: auto 0 0 0; width: auto; height: 26%; background: linear-gradient(to top, var(--flaechenfarbe, var(--blau)), transparent); }
   .buehne-flaeche { min-height: min(860px, calc(100svh - var(--kopfhoehe) - 70px)); }
+}
+@media (max-width: 900px) {
   .spot { grid-template-columns: 1fr 1fr; }
   .spot a, .spot a.gross { grid-column: span 1; }
   .spot a.gross:first-child { grid-column: 1 / -1; }
@@ -681,7 +685,7 @@ form.kuendigen[hidden], .kuendigen-ersatz[hidden] { display: none; }
 .buehne.leiste-dunkel .buehne-marken button::before { background: rgba(0,0,0,.16); }
 .buehne.leiste-dunkel .buehne-leiste .rund { background: rgba(0,0,0,.05); border-color: rgba(0,0,0,.12); }
 .nur-vorlesen { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-@media (max-width: 900px) { .buehne-leiste { width: auto; right: var(--rand); left: var(--rand); bottom: 16px; } .buehne-flaeche { margin-bottom: 0; } }
+@media (max-width: 900px) and (min-height: 480px), (max-width: 560px) { .buehne-leiste { width: auto; right: var(--rand); left: var(--rand); bottom: 16px; } .buehne-flaeche { margin-bottom: 0; } }
 
 /* Fuß als eine schmale Zeile: links das Copyright, rechts Kontakt und Rechtliches */
 .fuss-zeile { max-width: var(--breite); margin: 0 auto; padding: 16px var(--rand); display: flex; align-items: center; justify-content: space-between; gap: 10px 28px; flex-wrap: wrap; }
@@ -715,7 +719,7 @@ form.kuendigen[hidden], .kuendigen-ersatz[hidden] { display: none; }
 .monitor-erklaer-spalten p { margin: 0; }
 @media (max-width: 900px) { .monitor-erklaer-spalten { grid-template-columns: 1fr; gap: 16px; } }
 /* Die Lage (19.12.2026): oben groß und fett das wahrscheinlichste Szenario, darunter die Top 3 seines Zweigs. */
-.monitor-lage-text h2.monitor-lage-titel { font-size: clamp(34px, 3.6vw, 54px); font-weight: 650; line-height: 1.08; hyphens: manual; }
+.monitor-lage-text h2.monitor-lage-titel { font-size: min(9vw, clamp(34px, 3.6vw, 54px)); font-weight: 650; line-height: 1.08; hyphens: manual; }
 .monitor-top3 { margin: 24px 0 26px; }
 .monitor-top3 .monitor-zweig { color: var(--text); }
 .monitor-top3 ol { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--linie); }
@@ -727,7 +731,7 @@ form.kuendigen[hidden], .kuendigen-ersatz[hidden] { display: none; }
 .monitor-rang ol { list-style: none; margin: 0; padding: 0; counter-reset: rang; }
 :is(.monitor-rang, .monitor-top3) li { border-bottom: 1px solid var(--linie); }
 :is(.monitor-rang, .monitor-top3) li.leer { padding: 10px 0; color: var(--text-leise); border: 0; }
-:is(.monitor-rang, .monitor-top3) button { display: grid; grid-template-columns: 26px 1fr auto; gap: 2px 10px; align-items: baseline; width: 100%; padding: 11px 0; background: none; border: 0; text-align: left; font: inherit; color: inherit; cursor: pointer; }
+:is(.monitor-rang, .monitor-top3) button { display: grid; grid-template-columns: 26px minmax(0, 1fr) auto; gap: 2px 10px; align-items: baseline; width: 100%; padding: 11px 0; background: none; border: 0; text-align: left; font: inherit; color: inherit; cursor: pointer; }
 :is(.monitor-rang, .monitor-top3) button:hover .rang-name { color: var(--blau); }
 :is(.monitor-rang, .monitor-top3) .rang-nr { font-size: 14px; color: var(--text-hauch); font-variant-numeric: tabular-nums; }
 :is(.monitor-rang, .monitor-top3) .rang-name { font-size: 16.5px; font-weight: 500; }
@@ -736,7 +740,7 @@ form.kuendigen[hidden], .kuendigen-ersatz[hidden] { display: none; }
 :is(.monitor-rang, .monitor-top3) .rang-satz, :is(.monitor-rang, .monitor-top3) .rang-trend { grid-column: 2; font-size: 13.5px; color: var(--text-leise); }
 :is(.monitor-rang, .monitor-top3) .rang-trend { grid-column: 3; text-align: right; white-space: nowrap; }
 .monitor-rang-fuss { margin: 12px 0 0; font-size: 13.5px; color: var(--text-leise); }
-@media (max-width: 900px) { .monitor-raster { grid-template-columns: 1fr; } .monitor-baum .asi-gross { height: 74vh; min-height: 480px; border-radius: 12px; } }
+@media (max-width: 900px) { .monitor-raster { grid-template-columns: minmax(0, 1fr); } .monitor-baum .asi-gross { height: 74vh; min-height: 480px; border-radius: 12px; } }
 
 /* Blogübersicht: Filter nach Kategorie */
 .blog-filter { display: flex; flex-wrap: wrap; gap: 8px; max-width: var(--breite); margin: 0 auto; padding: 40px var(--rand) 0; }
@@ -773,7 +777,7 @@ form.kuendigen[hidden], .kuendigen-ersatz[hidden] { display: none; }
 .blogeintrag.aktuell { padding-bottom: 56px; margin-bottom: 20px; border-bottom: 1px solid var(--linie); }
 @media (max-width: 760px) { .blogeintrag.aktuell { padding-bottom: 36px; margin-bottom: 8px; } }
 /* Schmal liegt das Medium über dem Text: dort mittig, die Unterkante sitzt auf der Kante zur Textfläche */
-@media (max-width: 900px) { .folie-medium.medium-ganz > video { right: 0; margin: 0 auto; transform-origin: center bottom; } }
+@media (max-width: 900px) and (min-height: 480px), (max-width: 560px) { .folie-medium.medium-ganz > video { right: 0; margin: 0 auto; transform-origin: center bottom; } }
 /* Grundregel Banner (20.12.2026, Veiko: „das sieht wie reingeschnitten aus“): ist ein Bild oder Video schmaler als sein
    Feld, füllt ein weicher Hof aus demselben Medium den Rand (weichgezeichnet, abgedunkelt, in der Farbe der Textfläche
    getönt), das Medium läuft links und rechts darin aus und die Kante zur Textfläche bleibt ein Verlauf. So gibt es
@@ -823,7 +827,7 @@ form.kuendigen[hidden], .kuendigen-ersatz[hidden] { display: none; }
   inset: auto auto 0 max(0px, calc((100cqw - 75.2cqh) * .55)); height: 94%; width: auto; max-width: none;
   object-fit: contain; object-position: left bottom; transform: none; transition: none; }
 .folie-medium.folie-avatar .ton-knopf { z-index: 3; }
-@media (max-width: 900px) {
+@media (max-width: 900px) and (min-height: 480px), (max-width: 560px) {
   .folie:has(.folie-avatar) { grid-template-columns: minmax(0, 1fr); }
   .folie-medium.folie-avatar > video, .folie.aktiv .folie-medium.folie-avatar > video { left: 0; transform: none; height: 92%; }
 }
@@ -997,12 +1001,14 @@ form.kuendigen[hidden], .kuendigen-ersatz[hidden] { display: none; }
 }
 /* Lange deutsche Wörter trennen, statt die Seite breiter zu machen */
 @media (max-width: 900px) {
-  h1, h2, h3, h4, .leitsatz, .fliess p, .fliess li, .bildkarte span, .blogkarte strong { overflow-wrap: break-word; hyphens: auto; }
+  h1, h2, h3, h4, .leitsatz, .fliess p, .fliess li, .bildkarte span, .blogkarte strong { overflow-wrap: break-word; hyphens: auto;
+    /* nur wirklich lange Wörter, und nie nach zwei Buchstaben („ge-meinsam“, „ver-stehen“) */
+    hyphenate-limit-chars: 13 5 5; -webkit-hyphenate-limit-before: 5; -webkit-hyphenate-limit-after: 5; }
   .folie-text h1, .folie-text h2 { hyphens: manual; }
 }
 .fliess table { display: block; max-width: 100%; overflow-x: auto; }
 /* Endet eine Seite ohne Aufruf-Band, bleibt Luft vor der Fußzeile (sonst stießen Kacheln direkt daran) */
-main > .abschnitt:last-of-type:not(.monitor-erklaer):not(:has(~ *:not(script):not(style))), main > .baustein:last-child, main > .kwf:last-of-type { padding-bottom: clamp(48px, 6vw, 88px); }
+main > .abschnitt:last-of-type:not(.monitor-erklaer):not(:has(~ *:not(script):not(style))), main > .baustein:last-child, main > .kwf:last-of-type, main > .blogliste:last-child { padding-bottom: clamp(48px, 6vw, 88px); }
 
 /* Hinweis „Diese Seite wurde aktualisiert“ (vorlage/auffrischen.js) */
 .neu-hinweis { position: fixed; z-index: 60; left: 50%; bottom: max(20px, env(safe-area-inset-bottom)); transform: translateX(-50%); display: flex; align-items: center; gap: 12px;
@@ -1011,3 +1017,59 @@ main > .abschnitt:last-of-type:not(.monitor-erklaer):not(:has(~ *:not(script):no
 .neu-hinweis .neu-laden { padding: 0 16px; background: #fff; color: #161616; font-weight: 600; white-space: nowrap; }
 .neu-hinweis .neu-weg { width: 36px; flex: none; padding: 0; background: none; color: #fff; font-size: 20px; }
 @media print { .neu-hinweis { display: none; } }
+
+/* ---------- Geräte (26.12.2026) ----------
+   Durchgemessen auf 38 Größen: Telefon hoch und quer, Foldable zu und auf, Tablet, Notebook, sehr breiter Bildschirm. */
+/* Fortschritt der Bühne: ein <button> erbt die Schriftfarbe nicht -- die Striche waren schwarz und auf dunklen Folien unsichtbar */
+.buehne-marken button { color: inherit; }
+/* Die Avatar-Folie hat eine schmalere Textfläche (1 : 1,2). Die Steuerung richtet sich auf allen Folien danach, sonst lag
+   ihr letzter Knopf dort halb auf dem Bild; gleich breit auf allen, damit beim Wechsel nichts springt. */
+@media (min-width: 901px), (min-width: 561px) and (max-height: 479px) {
+  .buehne:has(.folie-avatar) .buehne-leiste { width: calc(100% / 2.2 - 2 * clamp(24px, 3vw, 48px)); }
+}
+/* Breite Fenster: Text im Kopfbild steht auf derselben linken Kante wie der Inhalt darunter */
+@media (min-width: 1416px) { .band-innen { padding: 0 var(--rand); } }
+/* Tablet und aufgeklapptes Foldable: Avatar nicht an den Rand gedrückt, sondern im Feld wie am Rechner */
+@media (min-width: 600px) and (max-width: 900px) and (min-height: 480px) {
+  .folie-medium.folie-avatar > video, .folie.aktiv .folie-medium.folie-avatar > video { left: max(0px, calc((100cqw - 73.6cqh) * .5)); }
+}
+/* Szenario-Baum hochkant: der Kasten ist so hoch wie der Baum, statt darüber und darunter leer zu stehen */
+@media (min-width: 620px) and (max-width: 900px) {
+  .monitor-baum .asi-gross { height: min(74vh, calc((100vw - 2 * var(--rand)) * .89 + 56px)); }
+}
+/* Telefon im Querformat: flache Kopfzeile, Bühne passt ganz ins Fenster */
+@media (min-width: 561px) and (max-width: 1000px) and (max-height: 479px) {
+  :root { --kopfhoehe: 56px; }
+  .marke img { height: 36px; }
+  .buehne-flaeche { min-height: max(264px, calc(100svh - var(--kopfhoehe) - 12px)); }
+  .folie-text { padding: 18px 20px 56px; gap: 8px; }
+  .folie-text h1, .folie-text h2 { font-size: clamp(20px, 3vw, 28px); line-height: 1.12; max-width: none; }
+  .folie-text .folie-ober { font-size: 12px; margin-bottom: 6px; }
+  .folie-text .folie-unter { font-size: 14px; line-height: 1.4; margin-top: 8px; max-width: none; }
+  .folie-link a { font-size: 15px; }
+  .buehne-leiste, .buehne:has(.folie-avatar) .buehne-leiste { left: 20px; bottom: 12px; width: calc(100% / 2.2 - 40px); }
+  .ton-knopf { right: 10px; bottom: 8px; }
+}
+@media (min-width: 561px) and (max-width: 1000px) and (max-height: 345px) { .folie-text { padding-top: 12px; padding-bottom: 48px; gap: 4px; } .folie-text .folie-unter { margin-top: 5px; } .buehne-leiste, .buehne:has(.folie-avatar) .buehne-leiste { bottom: 8px; } }
+/* Netz für neue Inhalte: Bild, Video, Rahmen, Tabelle oder Code aus dem Editor macht eine Seite nie breiter als das Gerät */
+main :is(img, video, iframe, svg, canvas, object, embed) { max-width: 100%; }
+main .folie-medium > :is(img, video), main .bandvideo { max-width: none; }
+main :is(.fliess, .abschnitt, .spalten, .karte) :is(p, li, h1, h2, h3, h4, td, a) { overflow-wrap: break-word; }
+main pre { max-width: 100%; overflow-x: auto; }
+main .fliess [style*="width"] { max-width: 100%; }
+/* Sehr schmal (zugeklapptes Foldable): Logo nicht stauchen, Menü passt */
+.marke img { max-width: none; }
+@media (max-width: 360px) {
+  .kopf-innen { gap: 12px; }
+  .abo-knopf { white-space: normal; text-align: center; }
+  .nav a, .nav .klapp { font-size: clamp(16px, 5.6vw, 20px); }
+}
+/* Finger statt Maus: kleine Links und Knöpfe bekommen eine größere Trefferfläche, ohne dass sich das Bild ändert */
+@media (pointer: coarse) {
+  .fuss-zeile a, .blogkopf > a, .blogband .blogzurueck, .al-befunde article > a, .mehr { position: relative; }
+  .fuss-zeile a::before, .blogkopf > a::before, .blogband .blogzurueck::before, .al-befunde article > a::before, .mehr::before { content: ""; position: absolute; inset: -11px -8px; }
+  .fuss-zeile nav { row-gap: 16px; }
+  .buehne-marken button { height: 40px; }
+  .buehne-marken button::before, .buehne-marken button i { top: 19px; }
+}
+@media (pointer: coarse) and (min-width: 1181px) { .nav .klapp { padding: 12px 14px 12px 8px; } }

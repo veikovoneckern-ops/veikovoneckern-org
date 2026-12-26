@@ -22,6 +22,7 @@
 .asi-m-wirkt { display: flex; flex-wrap: wrap; gap: 6px 14px; margin-top: 6px; font-size: 14px; color: var(--text-leise); }
 /* Steigt oder fällt -- ohne Wertung: steigen kann auch ein gutes Szenario, deshalb kein Rot und Grün */
 .asi-hoch, .asi-runter { white-space: nowrap; }
+@media (max-width: 440px) { .asi-hoch, .asi-runter { white-space: normal; } }
 .asi-m-voll { display: none; padding: 0 20px 20px; font-size: 16px; line-height: 1.6; max-width: 90ch; }
 .asi-meldungen.offen .asi-m-voll { display: block; }
 .asi-m-voll h4, .asi-panel h4 { margin: 14px 0 4px; font-size: 12.5px; letter-spacing: .07em; text-transform: uppercase; color: var(--text-leise); font-weight: 600; }
