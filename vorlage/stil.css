@@ -391,6 +391,12 @@ p { margin: 0 0 1em; }
   animation: heranfahren 12s var(--weich) both;
 }
 @keyframes heranfahren { from { transform: scale(1.08); } }
+/* Helles Titelbild: der dunkle Verlauf liegt nur hinter dem Text; --telefon = welcher Bildteil am Telefon zu sehen ist */
+.band.hell::after { background: linear-gradient(75deg, rgba(6,28,66,.62), rgba(6,28,66,.28) 30%, rgba(6,28,66,0) 52%); }
+@media (max-width: 700px) {
+  .band.hell .band-bild { background-position: var(--telefon, 50%) 50%; }
+  .band.hell::after { background: linear-gradient(to top, rgba(6,28,66,.72), rgba(6,28,66,.45) 30%, rgba(6,28,66,0) 58%); }
+}
 .bandvideo { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; object-fit: cover; z-index: 0; }
 .band-innen { position: relative; z-index: 2; width: 100%; max-width: var(--breite); margin: 0 auto; padding: 0 clamp(24px, 3vw, 48px); }
 .band h1, .band h2, .band h3 { margin: .1em 0; text-align: left !important; max-width: 22ch; text-transform: none; }
