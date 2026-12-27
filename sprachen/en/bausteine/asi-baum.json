@@ -1,7 +1,7 @@
 {
- "ASI Szenario-Tree: Weichen und Szenarien mit ihren aktuellen Wahrscheinlichkeiten": "AI scenario tree: forks and scenarios with their current probabilities",
- "Der Szenario-Tree wird geladen …": "Loading the scenario tree …",
- "<span><b>KI-SZENARIO-TREE</b> · bis ": "<span><b>AI SCENARIO TREE</b> · to ",
+ "ASI Scenario-Tree: Weichen und Szenarien mit ihren aktuellen Wahrscheinlichkeiten": "AI scenario tree: forks and scenarios with their current probabilities",
+ "Der Scenario-Tree wird geladen …": "Loading the scenario tree …",
+ "<span><b>KI-SCENARIO-TREE</b> · bis ": "<span><b>AI SCENARIO TREE</b> · to ",
  "<span class=\"asi-steuer\" role=\"group\" aria-label=\"Ansicht\"><button data-modus=\"weg\"": "<span class=\"asi-steuer\" role=\"group\" aria-label=\"View\"><button data-modus=\"weg\"",
  ">nach Weg</button>": ">by path</button>",
  ">nach Wahrscheinlichkeit</button>": ">by probability</button>",
@@ -16,5 +16,5 @@
  "Heute": "Today",
  " – Details": "",
  "Enter": "",
- "Der aktuelle Stand des Szenario-Trees ist gerade nicht abrufbar.": "The latest data for the scenario tree is not available right now."
+ "Der aktuelle Stand des Scenario-Trees ist gerade nicht abrufbar.": "The latest data for the scenario tree is not available right now."
 }

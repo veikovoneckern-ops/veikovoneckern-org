@@ -1,9 +1,9 @@
-<!-- ASI Szenario-Tree, live aus daten/asi.json (wird nach jedem Nachtlauf neu geschrieben).
+<!-- ASI Scenario-Tree, live aus daten/asi.json (wird nach jedem Nachtlauf neu geschrieben).
      Der Baum zeigt die Weichen (Tempo, Kontrolle, Macht, Anpassung) und die zwölf Szenarien bis zum Stichtag. Strichstärke
      (stark gespreizt, die drei wahrscheinlichsten Szenarien hervorgehoben) und die fließenden Lichtpunkte folgen der Wahrscheinlichkeit; die Farbe des Endes sagt, wie gut es für die Menschheit
      ausginge (grün gut … rot katastrophal). Ohne Daten steht das da -- es wird nichts erfunden.
      Mehrfach auf einer Seite einsetzbar (Bühne und ASI-Seite); das Skript läuft nur einmal. -->
-<div class="asi-baum" role="group" aria-label="ASI Szenario-Tree: Weichen und Szenarien mit ihren aktuellen Wahrscheinlichkeiten"><p class="asi-leer">Der Szenario-Tree wird geladen …</p></div>
+<div class="asi-baum" role="group" aria-label="ASI Scenario-Tree: Weichen und Szenarien mit ihren aktuellen Wahrscheinlichkeiten"><p class="asi-leer">Der Scenario-Tree wird geladen …</p></div>
 <style>
 .asi-baum { position: relative; width: 100%; height: 100%; min-height: 360px; background: radial-gradient(120% 90% at 15% 50%, #0d1f6b 0%, #060d33 55%, #03061a 100%); color: #dbe5ff; overflow: hidden; font-family: inherit; }
 .folie-medium .asi-baum { min-height: 0; }
@@ -95,7 +95,7 @@
     var tag = new Date(d.zeit * 1000).toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric' });
     if (vp) tag = new Date(vp[0]).toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric' });
     var steuern = !!box.closest('[data-asi-steuerung]') && !klein;
-    kz.innerHTML = '<span><b>KI-SZENARIO-TREE</b> · bis ' + d.stichtag + '</span>'
+    kz.innerHTML = '<span><b>KI-SCENARIO-TREE</b> · bis ' + d.stichtag + '</span>'
       + (steuern ? '<span class="asi-steuer" role="group" aria-label="Ansicht"><button data-modus="weg"' + (z.modus === 'weg' && z.punkt == null ? ' class="an"' : '') + '>nach Weg</button>'
         + '<button data-modus="wkt"' + (z.modus === 'wkt' && z.punkt == null ? ' class="an"' : '') + '>nach Wahrscheinlichkeit</button>'
         + '<button data-modus="verlauf"' + (z.punkt != null ? ' class="an"' : '') + '>' + (z.uhr ? '❚❚ Anhalten' : '▶ Verlauf') + '</button></span>' : '')
@@ -311,7 +311,7 @@
   if (window.ASI_DATEN) los(window.ASI_DATEN);
   else document.addEventListener('asi-daten', function (e) { los(e.detail); }, { once: true });
   document.addEventListener('asi-fehler', function () {
-    document.querySelectorAll('.asi-baum .asi-leer').forEach(function (p) { p.textContent = 'Der aktuelle Stand des Szenario-Trees ist gerade nicht abrufbar.'; });
+    document.querySelectorAll('.asi-baum .asi-leer').forEach(function (p) { p.textContent = 'Der aktuelle Stand des Scenario-Trees ist gerade nicht abrufbar.'; });
   }, { once: true });
 })();
 </script>
